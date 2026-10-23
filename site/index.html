@@ -474,6 +474,16 @@
     .tl-event.is-past:hover .tl-hit, .tl-event.is-past.is-open .tl-hit { outline-color: var(--done); }
     .tl-event.is-past .tl-more { background: var(--done); }
     .tl-check { position: absolute; left: 50%; top: 50%; width: 20px; height: 16px; transform: translate(-50%, -50%); color: var(--done); }
+    /* the next upcoming event: soft glow, card open by default (a clear call to action) */
+    .tl-event.is-next { z-index: 19; }
+    .tl-event.is-next .tl-dot, .tl-event.is-next:hover .tl-dot, .tl-event.is-next.is-open .tl-dot {
+      animation: tlglow 2s ease-in-out infinite;
+    }
+    .tl-event.is-next .tl-label { text-shadow: 0 0 10px rgba(238,83,64,.55); }
+    @keyframes tlglow {
+      0%, 100% { box-shadow: 0 0 6px 2px rgba(238,83,64,.55), 0 0 0 0 rgba(238,83,64,.35); }
+      50%      { box-shadow: 0 0 16px 6px rgba(238,83,64,.75), 0 0 0 9px rgba(238,83,64,0); }
+    }
     @keyframes tlpulse {
       0%   { box-shadow: 0 0 0 0 rgba(238,83,64,.45); }
       70%  { box-shadow: 0 0 0 11px rgba(238,83,64,0); }
@@ -1277,8 +1287,23 @@
           if (!open) ev.classList.add("is-open");
         });
       });
+      // First event that isn't past = the next one: glow, open its card, bring it into view.
+      const next = evs.find(function (ev) { return !ev.classList.contains("is-past"); });
+      if (next) {
+        next.classList.add("is-next", "is-open");
+        const scroller = stage.parentNode;
+        function reveal() {
+          const r = next.getBoundingClientRect(), c = scroller.getBoundingClientRect();
+          // narrow screens: park the event near the left so its open card fits on screen
+          const want = c.width < 700 ? 40 : (c.width - r.width) / 2;
+          scroller.scrollLeft += (r.left - c.left) - want;
+        }
+        if (stage.querySelector(".tl-img").complete) reveal();
+        else window.addEventListener("load", reveal);
+      }
+
       document.addEventListener("click", function (e) {
-        if (!e.target.closest(".tl-event")) evs.forEach(function (o) { o.classList.remove("is-open"); });
+        if (touch && !e.target.closest(".tl-event")) evs.forEach(function (o) { o.classList.remove("is-open"); });
       });
     })();
 
