@@ -135,7 +135,7 @@
     .polquiz-explanation { margin: 18px 0 6px; }
     .polquiz-source { font-size: 13px; }
 
-    /* ---- îlot ---- */
+    /* ---- tablée ---- */
     [data-stage="ilots"] { text-align: center; }
     .island-badge {
       position: fixed;
@@ -390,15 +390,15 @@
 <body>
   <div class="conn" id="conn"></div>
 
-  <!-- Exigence §1.4 : le numéro d'îlot reste accessible depuis TOUS les
-       écrans, pas seulement pendant la phase « îlots ». Quelqu'un qui revient
+  <!-- Exigence §1.4 : le numéro de tablée reste accessible depuis TOUS les
+       écrans, pas seulement pendant la phase « tablées ». Quelqu'un qui revient
        des toilettes à 20h30 doit le retrouver sans naviguer. -->
   <button class="island-badge" id="islandBadge" hidden type="button">
-    Îlot <strong id="islandBadgeN"></strong>
+    Tablée <strong id="islandBadgeN"></strong>
   </button>
 
   <!-- Discret à dessein : sert à la régie pour retrouver quelqu'un en cas de
-       souci (paire cassée, îlot égaré) — pas fait pour attirer l'œil du
+       souci (paire cassée, tablée égarée) — pas fait pour attirer l'œil du
        participant. Même code que shortName() dans regie.html, pour que ce
        qu'on lit ici corresponde directement à ce que la régie voit dans son
        roster. -->
@@ -466,14 +466,14 @@
     <section class="panel" data-stage="consigne">
       <h1>Trouvez quelqu'un qui…</h1>
       <p id="consigne" class="consigne"></p>
-      <p class="muted">Puis rejoignez votre îlot.</p>
+      <p class="muted">Puis rejoignez votre tablée.</p>
     </section>
 
     <section class="panel" data-stage="ilots">
-      <p class="step muted">Votre îlot</p>
+      <p class="step muted">Votre tablée</p>
       <div class="island-big" id="islandBig">—</div>
       <p class="muted" id="islandHint">Rejoignez la table qui porte ce numéro.</p>
-      <img class="island-art" src="assets/Island 3.png" alt="" />
+      <img class="island-art" src="assets/Table 3.png" alt="" />
     </section>
 
     <section class="panel" data-stage="polquiz">
@@ -486,7 +486,7 @@
           <p id="polquizIntroText"></p>
         </div>
 
-        <!-- Question en cours : la régie décide laquelle, pas l'îlot. -->
+        <!-- Question en cours : la régie décide laquelle, pas la tablée. -->
         <div id="polquizQuestion" hidden>
           <p class="q-intro muted" id="polquizCategory"></p>
           <h1 id="polquizText"></h1>
@@ -515,7 +515,7 @@
       <p class="closed" data-when-closed="propositions_open">La saisie n'est pas encore ouverte.</p>
       <div id="propsWrap" hidden>
         <p class="muted">
-          Deux propositions pour votre îlot. N'importe qui à votre table peut
+          Deux propositions pour votre tablée. N'importe qui à votre table peut
           les écrire ou les corriger — le texte se synchronise entre vos
           téléphones.
         </p>
@@ -610,13 +610,13 @@
      * « consigne », juste recouvert par cet overlay tant que la régie a
      * ouvert l'appariement. `me.pair_color`/`me.pair_code` arrivent via
      * App.refreshParticipant(), déjà appelé à chaque session (spec §3 —
-     * même plomberie que pour l'îlot, rien de nouveau à interroger). */
+     * même plomberie que pour la tablée, rien de nouveau à interroger). */
     var matchingOverlay = document.getElementById('matchingOverlay');
     var matchingCode = document.getElementById('matchingCode');
     var matchingHint = document.getElementById('matchingHint');
 
     // Dernière session connue — le Pol' quiz (plus bas) s'en sert pour se
-    // redessiner dès que sa propre fiche îlot change, sans attendre le
+    // redessiner dès que sa propre fiche tablée change, sans attendre le
     // prochain `App.onSession`.
     var lastSession = null;
 
@@ -677,7 +677,7 @@
         el.hidden = s[el.dataset.whenClosed] === true;
       });
 
-      /* Ce qui NE dépend pas de l'îlot est traité ici, en dehors de la
+      /* Ce qui NE dépend pas de la tablée est traité ici, en dehors de la
        * relecture de la fiche participant. Ces deux ouvertures y étaient
        * imbriquées : elles n'arrivaient donc que si `refreshParticipant()`
        * aboutissait, et son `.catch` avale les erreurs en silence. Un
@@ -691,7 +691,7 @@
       // questions à l'écran qu'un panneau vide. L'envoi, lui, exige le compte.
       if (s.feedback_open) openFeedback();
 
-      // La régie peut déplacer quelqu'un d'îlot à la main : à chaque
+      // La régie peut déplacer quelqu'un de tablée à la main : à chaque
       // changement de session on relit sa fiche, pour que le numéro affiché
       // sur le téléphone suive sans qu'on ait à recharger.
       if (App.participant) {
@@ -708,7 +708,7 @@
             if (s.polquiz_open && myIsland > 0) {
               polquizWrap.hidden = false;
               // Rendu immédiat avec ce qu'on a déjà (la question/phase a pu
-              // changer même si notre fiche îlot, elle, n'a pas bougé) ; la
+              // changer même si notre fiche tablée, elle, n'a pas bougé) ; la
               // fiche à jour arrive juste après et redessine si besoin.
               renderPolquiz(s);
               loadPolquiz().then(watchPolquiz);
@@ -861,13 +861,13 @@
        *
        * L'affectation est calculée par le serveur, dans une transaction : deux
        * personnes qui terminent en même temps ne peuvent pas déséquilibrer les
-       * îlots (spec §5). Idempotent, donc sans risque à réessayer. */
+       * tablées (spec §5). Idempotent, donc sans risque à réessayer. */
       App.assignIsland()
         .then(function (r) { setIsland(r.island); })
-        .catch(function (e) { console.warn('îlot non attribué', e); });
+        .catch(function (e) { console.warn('tablée non attribuée', e); });
     }
 
-    /* ---- Îlot ------------------------------------------------------------ */
+    /* ---- Tablée ------------------------------------------------------------ */
     var islandBadge = document.getElementById('islandBadge');
     var islandBadgeN = document.getElementById('islandBadgeN');
     var islandBig = document.getElementById('islandBig');
@@ -881,7 +881,7 @@
       islandBig.textContent = myIsland || '—';
     }
 
-    // Appuyer sur la pastille amène à l'écran d'îlot en grand.
+    // Appuyer sur la pastille amène à l'écran de tablée en grand.
     islandBadge.addEventListener('click', function () {
       panels.forEach(function (p) {
         p.classList.toggle('is-active', p.dataset.stage === 'ilots');
@@ -927,7 +927,7 @@
         renderConsigne();
         App.flushQueue();
 
-        // Déjà arrivé au bout lors d'une visite précédente mais sans îlot
+        // Déjà arrivé au bout lors d'une visite précédente mais sans tablée
         // (mission finie hors ligne, ou hook indisponible) : on rattrape.
         if (index >= QUESTIONS.length && !myIsland) {
           App.assignIsland()
@@ -945,7 +945,7 @@
       });
 
     /* ---- Propositions -----------------------------------------------------
-     * Pas de rôle « rapporteur » (spec §6.1) : tout l'îlot peut écrire. Deux
+     * Pas de rôle « rapporteur » (spec §6.1) : toute la tablée peut écrire. Deux
      * téléphones sur la même proposition, c'est donc normal — d'où la
      * synchronisation en direct, et la règle de ne jamais écraser un champ
      * que quelqu'un est en train de remplir. */
@@ -954,7 +954,7 @@
 
     var propsWrap = document.getElementById('propsWrap');
     var propsEl = document.getElementById('props');
-    var propRecords = [];        // enregistrements de mon îlot
+    var propRecords = [];        // enregistrements de ma tablée
     var propsBuilt = false;
     var saveTimers = {};
 
@@ -1051,7 +1051,7 @@
       if (!f.problem) return;
 
       // Ne jamais écraser le champ que quelqu'un est en train de remplir :
-      // deux personnes du même îlot peuvent écrire en même temps.
+      // deux personnes de la même tablée peuvent écrire en même temps.
       [['problem', f.problem], ['description', f.description], ['effect', f.effect]]
         .forEach(function (pair) {
           var el = pair[1];
@@ -1101,7 +1101,7 @@
      * avant. Mais depuis le 12 oct. c'est la RÉGIE qui mène le tempo : quelle
      * question est à l'écran et dans quelle phase ('question' | 'reveal')
      * vit dans `session.polquiz_question`/`polquiz_phase`, pas dans la
-     * progression de l'îlot. L'îlot répond à la question courante, pas à
+     * progression de la tablée. La tablée répond à la question courante, pas à
      * « la première sans réponse » — s'il change d'avis avant la révélation,
      * retaper une autre option réécrit la même clé (verrouillé seulement une
      * fois `polquiz_phase === 'reveal'`, côté client — confiance comparable
@@ -1122,7 +1122,7 @@
     var polquizSourceEl = document.getElementById('polquizSource');
     var polquizDoneEl = document.getElementById('polquizDone');
 
-    var polquizRecord = null;      // enregistrement de mon îlot, ou null
+    var polquizRecord = null;      // enregistrement de ma tablée, ou null
     var polquizSaving = false;     // anti-double-tap pendant l'écriture réseau
     var polquizCountdownTimer = null;
 

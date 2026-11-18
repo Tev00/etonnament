@@ -299,9 +299,9 @@
       accueil:      { kicker: 'Bienvenue',        head: 'Étonnamment d’accord', sub: 'La soirée va commencer' },
       mission:      { kicker: 'Mission d’entrée', head: 'Sortez votre téléphone', sub: 'app.etonnamment.fr' },
       consigne:     { kicker: 'Rencontre',        head: 'Trouvez quelqu’un qui…', sub: '' },
-      ilots:        { kicker: 'Îlots',            head: 'Rejoignez votre îlot',   sub: '' },
-      polquiz:      { kicker: 'Pol’ quiz',        head: 'Répondez en îlot',       sub: 'Sur votre téléphone' },
-      propositions: { kicker: 'Propositions',     head: 'À vous d’écrire',      sub: 'Deux propositions par îlot' },
+      ilots:        { kicker: 'Tablées',            head: 'Rejoignez votre tablée',   sub: '' },
+      polquiz:      { kicker: 'Pol’ quiz',        head: 'Répondez en tablée',       sub: 'Sur votre téléphone' },
+      propositions: { kicker: 'Propositions',     head: 'À vous d’écrire',      sub: 'Deux propositions par tablée' },
       vote:         { kicker: 'Vote',             head: 'Votez',                  sub: 'Sur votre téléphone' },
       resultats:    { kicker: 'Résultats',        head: 'Ce sur quoi vous êtes (étonnamment!) d’accord', sub: '' },
       cloture:      { kicker: 'Merci',            head: 'À bientôt',              sub: '' }
@@ -316,7 +316,7 @@
     // Illustration du stage courant. Pour « ilots », plusieurs images
     // tournent pendant que la salle se déplace — un écran qui bouge un peu
     // pendant qu'on cherche sa table.
-    var ISLAND_ART = ['assets/Island 1.png', 'assets/Island 2.png', 'assets/Island 3.png'];
+    var ISLAND_ART = ['assets/Table 1.png', 'assets/Table 2.png', 'assets/Table 3.png', 'assets/Table 4.png'];
     var islandArtTimer = null;
     var lastArtStage = null;
 
@@ -602,7 +602,7 @@
           var row = document.createElement('div');
           row.className = 'pq-rank-row';
           var isl = document.createElement('span');
-          isl.textContent = 'Îlot ' + r.island;
+          isl.textContent = 'Tablée ' + r.island;
           var score = document.createElement('span');
           score.textContent = r.correct + ' bonne(s) réponse(s)';
           row.appendChild(isl); row.appendChild(score);

@@ -172,7 +172,7 @@
         margin: 0 0 10px;
       }
 
-      /* Un îlot ne doit jamais être coupé entre deux pages : on cherche une
+      /* Une tablée ne doit jamais être coupée entre deux pages : on cherche une
          table dans la salle, pas une ligne dans un tableau. */
       .pr-isl { break-inside: avoid; margin-bottom: 12px; }
       .pr-isl-h { font-weight: 700; font-size: 11pt; border-bottom: 1px solid #999; }
@@ -264,7 +264,7 @@
       <fieldset>
         <legend>Pol’ quiz — <code>polquiz_question</code> / <code>polquiz_phase</code></legend>
         <p class="note">
-          C'est ce bouton qui fait avancer la salle, pas les îlots : tant que
+          C'est ce bouton qui fait avancer la salle, pas les tablées : tant que
           vous ne cliquez pas, tout le monde reste sur la même question.
         </p>
         <p class="note" id="polquizState"></p>
@@ -316,8 +316,8 @@
       </fieldset>
 
       <fieldset>
-        <legend>Îlots</legend>
-        <label>Nombre d'îlots actifs
+        <legend>Tablées</legend>
+        <label>Nombre de tablées actives
           <input type="number" id="islands" min="1" max="30" style="width:5em" />
         </label>
         <button id="saveIslands">Enregistrer</button>
@@ -349,7 +349,7 @@
       <fieldset>
         <legend>Export papier</legend>
         <p class="note">
-          Les îlots avec leurs membres, et les énoncés retenus. À sortir
+          Les tablées avec leurs membres, et les énoncés retenus. À sortir
           <strong>vers 20h00, avant le vote</strong>&nbsp;: c'est le moment où une
           panne coûterait le plus cher (spec §7). S'il n'y a pas d'imprimante,
           « enregistrer en PDF » dans la boîte d'impression fait le même office.
@@ -363,7 +363,7 @@
       <fieldset>
         <legend>Propositions</legend>
         <p class="note">
-          Valider crée un énoncé <em>sans</em> numéro d'îlot et l'active pour le
+          Valider crée un énoncé <em>sans</em> numéro de tablée et l'active pour le
           vote. C'est cette copie qui coupe le lien&nbsp;: à partir de là, plus
           rien ne dit d'où vient la proposition.
         </p>
@@ -396,7 +396,7 @@
       accueil:      'Accueil',
       mission:      'Questionnaire | Intro',
       consigne:     'Paires',
-      ilots:        'Îlots',
+      ilots:        'Tablées',
       polquiz:      'Pol’ quiz',
       propositions: 'Propositions',
       vote:         'Vote',
@@ -406,7 +406,7 @@
     var FLAGS = [
       ['entry_open',        'Mission d’entrée'],
       ['matching_open',     'Appariement par couleur (consigne)'],
-      ['polquiz_open',      'Pol’ quiz (saisie par îlot)'],
+      ['polquiz_open',      'Pol’ quiz (saisie par tablée)'],
       ['propositions_open', 'Saisie des propositions'],
       ['vote_open',         'Vote'],
       ['feedback_open',     'Questionnaire de clôture']
@@ -571,7 +571,7 @@
       patch({ text_summary: '' }).catch(fail);
     });
 
-    /* Îlot 0 = « sans îlot ». Les îlots vides sont conservés dans le
+    /* Tablée 0 = « sans tablée ». Les tablées vides sont conservées dans le
      * regroupement : une table sans personne est une information, pas un
      * trou à masquer. Partagé par la console et par l'export papier. */
     function groupByIsland(rows, count) {
@@ -594,7 +594,7 @@
      * qui est à l'écran : la feuille sortie doit correspondre à l'instant où
      * on appuie, et non à la dernière fois que la console s'est rafraîchie.
      *
-     * Rien ici ne dit d'où vient un énoncé. `statements` ne porte pas d'îlot
+     * Rien ici ne dit d'où vient un énoncé. `statements` ne porte pas de tablée
      * (spec §1.4) et la feuille ne rapproche pas les deux listes — sinon
      * l'anonymat tomberait sur une photocopie. */
     var exportStats = document.getElementById('exportStats');
@@ -627,9 +627,9 @@
           'Édité le ' + new Date().toLocaleString('fr-FR')));
         printable.appendChild(head);
 
-        // --- îlots ---
+        // --- tablées ---
         var isl = el('div', 'pr-section');
-        isl.appendChild(el('h2', null, 'Îlots'));
+        isl.appendChild(el('h2', null, 'Tablées'));
 
         Object.keys(byIsland).map(Number).sort(function (a, b) { return a - b; })
           .forEach(function (n) {
@@ -637,9 +637,9 @@
             if (n === 0 && !members.length) return;
 
             var box = el('div', 'pr-isl');
-            var title = (n === 0 ? 'Sans îlot' : 'Îlot ' + n);
+            var title = (n === 0 ? 'Sans tablée' : 'Tablée ' + n);
 
-            // Un îlot vide reste listé — savoir qu'une table est vide fait
+            // Une tablée vide reste listée — savoir qu'une table est vide fait
             // partie de ce qu'on lit sur cette feuille — mais tient sur une
             // ligne, sans « 0 personne » suivi de « personne ».
             box.appendChild(el('div', 'pr-isl-h', members.length
@@ -721,11 +721,11 @@
     document.getElementById('saveIslands').addEventListener('click', function () {
       ok();
       var n = parseInt(islandsEl.value, 10);
-      if (!(n >= 1)) return fail('nombre d’îlots invalide');
+      if (!(n >= 1)) return fail('nombre de tablées invalide');
       patch({ islands_count: n }).catch(fail);
     });
 
-    /* --- Remplissage des îlots et réaffectation manuelle -------------------
+    /* --- Remplissage des tablées et réaffectation manuelle -------------------
      * Réaffecter, c'est un simple update du champ `island` (spec §5). On
      * n'affiche que le suffixe du username : la régie a besoin de distinguer
      * deux personnes, pas de les identifier. */
@@ -753,7 +753,7 @@
 
               var n = document.createElement('span');
               n.className = 'isl-n' + (isl === 0 ? ' unassigned' : '');
-              n.textContent = isl === 0 ? 'sans îlot' : 'îlot ' + isl;
+              n.textContent = isl === 0 ? 'sans tablée' : 'tablée ' + isl;
 
               var c = document.createElement('span');
               c.className = 'isl-count';
@@ -767,10 +767,10 @@
                 b.textContent = shortName(m.username);
                 b.title = 'Déplacer ' + m.username;
                 b.addEventListener('click', function () {
-                  var target = prompt('Déplacer ' + m.username + ' vers quel îlot ? (0 = aucun)', m.island || '');
+                  var target = prompt('Déplacer ' + m.username + ' vers quelle tablée ? (0 = aucun)', m.island || '');
                   if (target === null) return;
                   var num = parseInt(target, 10);
-                  if (isNaN(num) || num < 0) return fail('numéro d’îlot invalide');
+                  if (isNaN(num) || num < 0) return fail('numéro de tablée invalide');
                   ok();
                   R().collection('participants').update(m.id, { island: num })
                     .then(loadRoster)
@@ -992,11 +992,11 @@
      * description (la finale si `modified`, sinon l'initiale — voir
      * `effectiveText`), l'activer, puis noter la référence sur la
      * proposition. La frontière d'anonymat est là : `propositions` porte
-     * l'îlot, `statements` ne le porte pas, et rien dans `statements` ne
+     * la tablée, `statements` ne le porte pas, et rien dans `statements` ne
      * pointe vers `propositions` (spec §1.4).
      *
      * Édition régie (ajouté le 12 oct.) : la régie peut réécrire
-     * description/effet sans toucher à ce que l'îlot a écrit — l'édition va
+     * description/effet sans toucher à ce que la tablée a écrit — l'édition va
      * dans `description_final`/`effect_final`, jamais dans `description`/
      * `effect`, et bascule `modified` à `true`. Si la proposition est déjà
      * validée (un `statement` existe déjà), l'édition met aussi à jour le
@@ -1008,7 +1008,7 @@
 
     // Lignes dont le panneau d'édition est ouvert — survit aux rechargements
     // de la liste (déclenchés par le temps réel dès qu'une proposition
-    // bouge, y compris celle d'un autre îlot) pour ne pas refermer le
+    // bouge, y compris celle d'une autre tablée) pour ne pas refermer le
     // panneau sous les doigts de la régie.
     var propEditOpen = {};
 
@@ -1039,7 +1039,7 @@
             tag.className = 'tag ' + p.status;
             tag.textContent = p.status;
             var isl = document.createElement('strong');
-            isl.textContent = 'Îlot ' + p.island;
+            isl.textContent = 'Tablée ' + p.island;
             head.appendChild(isl); head.appendChild(tag);
             if (p.modified) {
               var mtag = document.createElement('span');
@@ -1259,7 +1259,7 @@
     /* ---- Pol' quiz ----------------------------------------------------------
      * C'est la régie qui mène le tempo (spec §2.6, révisé le 12 oct.) :
      * `session.polquiz_question`/`polquiz_phase` disent quelle question est
-     * à l'écran et dans quelle phase, pas la progression des îlots. Le
+     * à l'écran et dans quelle phase, pas la progression des tablées. Le
      * classement final est calculé ICI (régie, déjà authentifiée
      * `facilitators`, lit déjà toutes les réponses sans règle à assouplir)
      * et écrit dans `session.polquiz_ranking` — la projection, publique, le
@@ -1288,7 +1288,7 @@
         var row = document.createElement('div');
         row.className = 'pq-rank-row';
         var isl = document.createElement('span');
-        isl.textContent = 'Îlot ' + r.island;
+        isl.textContent = 'Tablée ' + r.island;
         var score = document.createElement('span');
         score.textContent = r.correct + ' bonne(s) réponse(s)';
         row.appendChild(isl); row.appendChild(score);
@@ -1302,7 +1302,7 @@
           var q = polquizByKey(s.polquiz_question);
           if (q && (s.polquiz_phase === 'question' || s.polquiz_phase === 'reveal')) {
             var answered = rows.filter(function (r) { return r.answers && r.answers[q.key]; }).length;
-            polquizAnsweredEl.textContent = answered + ' / ' + s.islands_count + ' îlot(s) ont répondu à cette question.';
+            polquizAnsweredEl.textContent = answered + ' / ' + s.islands_count + ' tablée(s) ont répondu à cette question.';
           } else {
             polquizAnsweredEl.textContent = '';
           }
@@ -1391,7 +1391,7 @@
     });
 
     App.onSession(function (s) {
-      now.textContent = 'stage : ' + s.stage + ' · îlots : ' + s.islands_count;
+      now.textContent = 'stage : ' + s.stage + ' · tablées : ' + s.islands_count;
 
       stagesEl.querySelectorAll('button').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.stage === s.stage));

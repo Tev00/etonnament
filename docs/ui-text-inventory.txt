@@ -29,7 +29,7 @@ COMMENT LIRE CE FICHIER
 ================================================================================
 
 --- Bandeau de connexion (tout en haut, visible seulement en cas de souci) ---
-"Connexion…"
+"ConneKxion…"
 "Connexion perdue — la page se rétablira toute seule"
 
 --- Accueil (stage = accueil) ---
@@ -88,9 +88,9 @@ P2.c (choix, même échelle qu'en partie 1) intro "L'espoir de coopération."
      problèmes."
 
 ⚠️ Ni ce jeu de questions ni aucune autre n'alimente plus l'algorithme de
-répartition en îlots (qui cherchait d'anciennes clés, q4/q6, disparues avec
+répartition en tablées (qui cherchait d'anciennes clés, q4/q6, disparues avec
 le reste du contenu de l'événement 1) : en attendant une décision, les
-îlots s'équilibrent uniquement par taille, sans dimension de diversité. La
+tablées s'équilibrent uniquement par taille, sans dimension de diversité. La
 consigne de rencontre ci-dessous a été repointée par défaut vers P1.1 et
 P2.c — à confirmer, ce sont des choix provisoires.
 
@@ -99,7 +99,7 @@ P2.c — à confirmer, ce sont des choix provisoires.
 "Trouvez quelqu'un qui…"
 "…a répondu « {réponse} » comme vous à : {texte de la question}"
 "…a répondu autrement que vous."  [si personne d'autre n'a cette réponse]
-"Puis rejoignez votre îlot."
+"Puis rejoignez votre tablée."
 
 --- Rencontre (stage = consigne) — mode "appariement par couleur", quand
     la régie l'active (spec §2.5) ---
@@ -108,16 +108,16 @@ caractères]
 "Pas encore de paire — allez voir la régie."  [si nombre impair ou pas
 encore apparié]
 
---- Îlot (stage = ilots) ---
-"Votre îlot"
+--- Tablée (stage = ilots) ---
+"Votre tablée"
 "Rejoignez la table qui porte ce numéro."
-[image Island 3.png sous le texte]
+[image Table 3.png sous le texte]
 Badge permanent en bas d'écran (visible à tout moment, pas juste sur cet
-écran) : "Îlot {n}"
+écran) : "Tablée {n}"
 
 --- Pol' quiz (stage = polquiz) — format jeu depuis le 12 oct. ---
 ⚠️ Depuis le 12 oct., c'est la RÉGIE qui fait avancer les questions (bouton
-"Question suivante" / "Révéler"), plus les îlots eux-mêmes — voir la section
+"Question suivante" / "Révéler"), plus les tablées eux-mêmes — voir la section
 régie plus bas. Chaque écran participant suit l'écran de la régie/projection
 en direct, il n'a plus son propre rythme.
 
@@ -207,7 +207,7 @@ Question de rechange (jamais jouée automatiquement — bouton dédié en régie
 --- Propositions (stage = propositions) ---
 "Vos propositions"
 "La saisie n'est pas encore ouverte."
-"Deux propositions pour votre îlot. N'importe qui à votre table peut les
+"Deux propositions pour votre tablée. N'importe qui à votre table peut les
 écrire ou les corriger — le texte se synchronise entre vos téléphones."
 
 Par proposition (×2) :
@@ -314,9 +314,9 @@ accueil       "Bienvenue" / "Étonnamment d'accord" / "La soirée va
 mission       "Mission d'entrée" / "Sortez votre téléphone" /
               "app.etonnamment.fr"
 consigne      "Rencontre" / "Trouvez quelqu'un qui…" / (pas de sous-titre)
-              [+ pendant l'appariement couleur : images d'îlots qui
+              [+ pendant l'appariement couleur : images de tablées qui
               tournent toutes les 4 secondes]
-ilots         "Îlots" / "Rejoignez votre îlot" / (pas de sous-titre)
+ilots         "Tablées" / "Rejoignez votre tablée" / (pas de sous-titre)
 polquiz       Ce titre générique n'apparaît QUE s'il n'y a pas encore de
               contenu de quiz à afficher — en pratique, dès que
               stage = polquiz la projection bascule automatiquement sur
@@ -325,7 +325,7 @@ polquiz       Ce titre générique n'apparaît QUE s'il n'y a pas encore de
               que la section Pol' quiz ci-dessus. Décrite en détail dans
               "Miroir du Pol' quiz" plus bas.
 propositions  "Propositions" / "À vous d'écrire" / "Deux propositions par
-              îlot"
+              tablée"
 vote          "Vote" / "Votez" / "Sur votre téléphone"
 resultats     "Résultats" / "Ce sur quoi vous êtes (étonnamment!)
               d'accord" / (pas de sous-titre)
@@ -357,7 +357,7 @@ minuteur "{n} s", les 4 options (lecture seule, pas cliquables).
 Pendant la révélation : la bonne réponse mise en valeur parmi les 4
 options, l'explication, la source.
 "Classement des tablées"  [titre de l'écran final]
-"Îlot {n}"  "{n} bonne(s) réponse(s)"  [une ligne par îlot, triées du
+"Tablée {n}"  "{n} bonne(s) réponse(s)"  [une ligne par tablée, triées du
 meilleur score au moins bon]
 
 
@@ -381,11 +381,11 @@ meilleur score au moins bon]
   9 oct. (la clé technique en base ne change pas, seul l'intitulé du bouton
   change — STAGE_LABELS dans regie.html) :
   "Accueil" / "Questionnaire | Intro" (mission) / "Paires" (consigne) /
-  "Îlots" / "Pol' quiz" (polquiz) / "Propositions" / "Vote" / "Résultats" /
+  "Tablées" / "Pol' quiz" (polquiz) / "Propositions" / "Vote" / "Résultats" /
   "Questionnaire | Fin" (cloture)
 
 Ce qui est permis — 6 bascules : "Mission d'entrée" / "Appariement par
-  couleur (consigne)" / "Pol' quiz (saisie par îlot)" / "Saisie des
+  couleur (consigne)" / "Pol' quiz (saisie par tablée)" / "Saisie des
   propositions" / "Vote" / "Questionnaire de clôture"
   "Indépendants du stage à dessein : rouvrir la mission d'entrée pour un
   retardataire ne fait pas reculer toute la salle."
@@ -397,19 +397,19 @@ Projection — boutons de vue : idle / entry / vote / programme
 
 Pol' quiz — fieldset ajouté le 12 oct., même onglet (c'est un contrôle de
   tempo en direct, comme Projection juste au-dessus) :
-  "C'est ce bouton qui fait avancer la salle, pas les îlots : tant que
+  "C'est ce bouton qui fait avancer la salle, pas les tablées : tant que
   vous ne cliquez pas, tout le monde reste sur la même question."
   État courant (texte généré) : "Pas commencé — les participants voient la
   consigne." / "En cours — question {n}/6 : « {texte} »" / "Réponse
   révélée — question {n}/6 : « {texte} »" / "Terminé — classement
   calculé, visible sur la projection."
-  "{n} / {n} îlot(s) ont répondu à cette question."  [compteur live,
+  "{n} / {n} tablée(s) ont répondu à cette question."  [compteur live,
   affiché seulement pendant une question ou sa révélation]
   Boutons : "Démarrer" (devient "Question suivante" une fois commencé) /
   "Révéler la réponse" (grisé hors d'une question en cours) / "Question de
   rechange" / "Terminer — calculer le classement" / "Recommencer"
   Classement (aperçu régie, calculé en même temps que celui envoyé à la
-  projection) : "Îlot {n}"  "{n} bonne(s) réponse(s)"
+  projection) : "Tablée {n}"  "{n} bonne(s) réponse(s)"
 
 Clôture — "Combien de questionnaires sont rentrés. Sert à décider quand
   fermer, pas à lire les réponses : le texte libre se lit après la
@@ -430,11 +430,11 @@ Appariement par couleur —
   "— sans paire —"
   "{n} groupe(s), {n} sans paire"
 
-Îlots —
-  "Nombre d'îlots actifs" / "Enregistrer"
+Tablées —
+  "Nombre de tablées actives" / "Enregistrer"
   "Remplissage —" / "Rafraîchir"
-  "sans îlot" (îlot 0)
-  "Déplacer {pseudo} vers quel îlot ? (0 = aucun)"  [fenêtre native du
+  "sans tablée" (tablée 0)
+  "Déplacer {pseudo} vers quelle tablée ? (0 = aucun)"  [fenêtre native du
   navigateur, pas une vraie boîte de dialogue stylée]
 
 --- Onglet Propositions & résumé ---
@@ -448,25 +448,25 @@ Résumé IA du vote —
   "Génération en cours…" / "Résumé généré — visible sur la projection."
 
 Export papier —
-  "Les îlots avec leurs membres, et les énoncés retenus. À sortir vers
+  "Les tablées avec leurs membres, et les énoncés retenus. À sortir vers
   20h00, avant le vote : c'est le moment où une panne coûterait le plus
   cher (spec §7). S'il n'y a pas d'imprimante, « enregistrer en PDF »
   dans la boîte d'impression fait le même office."
   "Préparer et imprimer"
   "{n} participant(s), {n} énoncé(s)"
   Feuille imprimée : "Étonnamment d'accord" / "Édité le {date}" / section
-  "Îlots" ("Sans îlot" ou "Îlot {n}" — "{n} personne(s)" ou "— vide") /
+  "Tablées" ("Sans tablée" ou "Tablée {n}" — "{n} personne(s)" ou "— vide") /
   section "Énoncés soumis au vote ({n})" ("Aucun énoncé actif. Rien ne
   partira au vote en l'état." si vide)
 
 Propositions —
-  "Valider crée un énoncé sans numéro d'îlot et l'active pour le vote.
+  "Valider crée un énoncé sans numéro de tablée et l'active pour le vote.
   C'est cette copie qui coupe le lien : à partir de là, plus rien ne dit
   d'où vient la proposition."
   "Rafraîchir"
   "{n} en attente, {n} retenue(s), {n} écartée(s), {n} modifiée(s) par la
   régie"  [ajouté le 12 oct.]
-  Par proposition : "Îlot {n}", étiquette de statut (⚠️ affiche
+  Par proposition : "Tablée {n}", étiquette de statut (⚠️ affiche
   actuellement le mot brut "draft" / "validated" / "rejected", pas encore
   traduit en français — dites-moi si vous voulez "en attente" / "retenue"
   / "écartée" à la place), étiquette "modifié" si la régie a édité cette
@@ -474,15 +474,15 @@ Propositions —
   "Valider → énoncé" / "Écarter" / "Remettre en attente"
 
   Édition régie (ajouté le 12 oct.) — la description/l'effet écrits par
-  l'îlot ne sont JAMAIS modifiés par ce chemin ; l'édition régie va dans des
+  la tablée ne sont JAMAIS modifiés par ce chemin ; l'édition régie va dans des
   champs séparés ("la version finale") et une étiquette dit qu'elle existe :
   "Modifier" / "Fermer l'édition"  [bouton qui ouvre/ferme le panneau]
   "Description (version finale)" / "Effet (version finale)"  [étiquettes
   des deux champs du panneau, pré-remplis par l'édition existante ou, à
-  défaut, par le texte de l'îlot]
+  défaut, par le texte de la tablée]
   "Enregistrer la modification" / "Annuler"
   "Revenir à la version initiale"  [bouton affiché seulement si modifiée —
-  repasse au texte de l'îlot sans effacer l'édition, qui reste récupérable]
+  repasse au texte de la tablée sans effacer l'édition, qui reste récupérable]
   "Version finale (régie), envoyée au vote"  [titre de l'encart affiché
   sous le texte d'origine quand la proposition est modifiée — toujours les
   deux versions visibles ensemble, jamais l'une à la place de l'autre]
