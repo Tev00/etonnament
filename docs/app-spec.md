@@ -124,9 +124,10 @@ régie fait la copie et coupe le lien.
 |---|---|---|
 | `participant` | relation → participants | |
 | `statement` | relation → statements | |
-| `value` | select | `agree` \| `neutral` \| `disagree` \| `skip` |
+| `value` | select | `disagree_strong` \| `disagree` \| `neutral` \| `agree` \| `agree_strong` \| `skip` |
 
 **Index unique** sur `(participant, statement)`.
+Échelle de Likert à 5 niveaux : `disagree_strong` (pouce bas, « pas du tout d'accord »), `disagree` (« plutôt pas d'accord »), `neutral` (« motus », au milieu), `agree` (« plutôt d'accord »), `agree_strong` (pouce haut, « tout à fait d'accord »).
 `neutral` = « motus ». `skip` = « passer » — on l'enregistre pour ne pas
 re-présenter la carte, mais il est exclu des agrégats.
 
@@ -210,9 +211,11 @@ demandés au §1.5 du brief.
 SELECT
   s.id AS id,
   s.text AS text,
-  SUM(CASE WHEN v.value = 'agree'    THEN 1 ELSE 0 END) AS agree,
-  SUM(CASE WHEN v.value = 'neutral'  THEN 1 ELSE 0 END) AS neutral,
-  SUM(CASE WHEN v.value = 'disagree' THEN 1 ELSE 0 END) AS disagree
+  SUM(CASE WHEN v.value IN ('agree','agree_strong')       THEN 1 ELSE 0 END) AS agree,
+  SUM(CASE WHEN v.value = 'neutral'                       THEN 1 ELSE 0 END) AS neutral,
+  SUM(CASE WHEN v.value IN ('disagree','disagree_strong') THEN 1 ELSE 0 END) AS disagree,
+  SUM(CASE WHEN v.value = 'agree_strong'                  THEN 1 ELSE 0 END) AS agree_strong,
+  SUM(CASE WHEN v.value = 'disagree_strong'               THEN 1 ELSE 0 END) AS disagree_strong
 FROM statements s
 LEFT JOIN votes v ON v.statement = s.id AND v.value != 'skip'
 WHERE s.active = true

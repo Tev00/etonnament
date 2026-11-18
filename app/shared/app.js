@@ -552,7 +552,7 @@
       });
     },
 
-    /** Votes déjà émis : statement -> 'agree' | 'neutral' | 'disagree' | 'skip'.
+    /** Votes déjà émis : statement -> 'disagree_strong' | 'disagree' | 'neutral' | 'agree' | 'agree_strong' | 'skip'.
      *  Sert à reprendre la pile où on l'avait laissée après un rechargement. */
     loadVotes: function () {
       var pid = pb.authStore.model && pb.authStore.model.id;

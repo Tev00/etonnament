@@ -100,6 +100,9 @@ routerAdd('POST', '/api/summarize-votes', function (e) {
     votes.forEach(function (v) {
       var sid = v.getString('statement');
       var val = v.getString('value');
+      // Échelle à 5 niveaux : les avis forts comptent dans leur camp.
+      if (val === 'agree_strong') val = 'agree';
+      else if (val === 'disagree_strong') val = 'disagree';
       if (val !== 'agree' && val !== 'neutral' && val !== 'disagree') return;
       if (!tally[sid]) tally[sid] = { agree: 0, neutral: 0, disagree: 0 };
       tally[sid][val]++;

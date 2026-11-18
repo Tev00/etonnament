@@ -172,7 +172,7 @@
       line-height: 1.22;
       margin-bottom: 1vh;
     }
-    /* Barre empilée : d'accord | motus | pas d'accord. La longueur des trois
+    /* Barre empilée, de pas du tout d'accord à tout à fait d'accord. La longueur des trois
        segments dit la répartition, leur ordre reste le même d'une ligne à
        l'autre pour qu'on puisse comparer les lignes d'un coup d'œil. */
     .vbar {
@@ -183,9 +183,13 @@
       background: #F3E7D6;
     }
     .vbar span { transition: width .6s cubic-bezier(.22,.61,.36,1); }
-    .v-agree    { background: var(--ok); }
-    .v-neutral  { background: #D99F6B; }
-    .v-disagree { background: var(--accent); }
+    /* Échelle à 5 niveaux : les nuances claires sont « plutôt », les pleines
+       « tout à fait / pas du tout ». */
+    .v-agree-strong    { background: var(--ok); }
+    .v-agree           { background: color-mix(in srgb, var(--ok) 55%, #fff); }
+    .v-neutral         { background: #D99F6B; }
+    .v-disagree        { background: color-mix(in srgb, var(--accent) 55%, #fff); }
+    .v-disagree-strong { background: var(--accent); }
 
     .vmeta {
       display: flex;
@@ -277,9 +281,11 @@
     <div id="vrows"></div>
     <div class="vfoot">
       <div class="vlegend">
-        <span><i class="v-agree"></i>d'accord</span>
+        <span><i class="v-disagree-strong"></i>pas du tout d'accord</span>
+        <span><i class="v-disagree"></i>plutôt pas d'accord</span>
         <span><i class="v-neutral"></i>motus</span>
-        <span><i class="v-disagree"></i>pas d'accord</span>
+        <span><i class="v-agree"></i>plutôt d'accord</span>
+        <span><i class="v-agree-strong"></i>tout à fait d'accord</span>
       </div>
       <div id="vpage"></div>
     </div>
@@ -471,11 +477,16 @@
 
     function ranked() {
       var scored = voteRows.map(function (r) {
+        // `agree` / `disagree` de la vue incluent les avis forts
+        // (agree_strong / disagree_strong) : le classement ne change pas.
         var agree = r.agree || 0, disagree = r.disagree || 0, neutral = r.neutral || 0;
+        var agreeStrong = Math.min(r.agree_strong || 0, agree);
+        var disagreeStrong = Math.min(r.disagree_strong || 0, disagree);
         var n = agree + disagree;
         return {
           text: r.text,
           agree: agree, neutral: neutral, disagree: disagree,
+          agreeStrong: agreeStrong, disagreeStrong: disagreeStrong,
           n: n,
           lean: n ? Math.abs(agree - disagree) / n : 0
         };
@@ -504,7 +515,9 @@
 
         var bar = document.createElement('div');
         bar.className = 'vbar';
-        [['v-agree', r.agree], ['v-neutral', r.neutral], ['v-disagree', r.disagree]]
+        [['v-disagree-strong', r.disagreeStrong], ['v-disagree', r.disagree - r.disagreeStrong],
+         ['v-neutral', r.neutral],
+         ['v-agree', r.agree - r.agreeStrong], ['v-agree-strong', r.agreeStrong]]
           .forEach(function (pair) {
             var seg = document.createElement('span');
             seg.className = pair[0];
@@ -515,9 +528,9 @@
         var meta = document.createElement('div');
         meta.className = 'vmeta';
         meta.innerHTML =
-          '<span>' + r.agree + ' d’accord</span>' +
+          '<span>' + r.disagree + ' pas d’accord</span>' +
           '<span>' + r.neutral + ' motus</span>' +
-          '<span>' + r.disagree + ' pas d’accord</span>';
+          '<span>' + r.agree + ' d’accord</span>';
 
         row.appendChild(text);
         row.appendChild(bar);

@@ -225,9 +225,12 @@ Par proposition (×2) :
 --- Vote (stage = vote) ---
 "Vote"
 "Le vote n'est pas encore ouvert."
-Boutons : "D'accord" (icône Vote - Yes.png) / "Pas d'accord" (icône
-Vote - No.png) / "Motus" (icône Vote - Motus.png) / "Passer"
-"« Motus » compte comme un avis neutre. « Passer » retire la carte sans
+Échelle de Likert à 5 niveaux (une rangée) : "Pas du tout d'accord" (icône
+Vote - No.png) / "Plutôt pas d'accord" (point) / "Motus" (icône Vote - Motus.png)
+/ "Plutôt d'accord" (point) / "Tout à fait d'accord" (icône Vote - Yes.png) ;
+puis "Passer"
+"Choisissez sur l'échelle, du pouce vers le bas au pouce vers le haut.
+« Motus » compte comme un avis neutre. « Passer » retire la carte sans
 compter."
 "{n} en attente d'envoi"
 "Vous avez tout vu"

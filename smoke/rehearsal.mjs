@@ -47,10 +47,12 @@ function temperaments(ids) {
   return map;
 }
 function voteFor(kind) {
-  const r = Math.random();
-  if (kind === 'consensuel') return r < 0.78 ? 'agree' : r < 0.9 ? 'neutral' : 'disagree';
-  if (kind === 'clivant')    return r < 0.45 ? 'agree' : r < 0.55 ? 'neutral' : 'disagree';
-  return r < 0.3 ? 'agree' : r < 0.7 ? 'neutral' : 'disagree';   // tiède
+  // Échelle à 5 niveaux : on répartit chaque camp entre « plutôt » et « fort ».
+  const r = Math.random(), s = Math.random() < 0.5;
+  const yes = s ? 'agree_strong' : 'agree', no = s ? 'disagree_strong' : 'disagree';
+  if (kind === 'consensuel') return r < 0.78 ? yes : r < 0.9 ? 'neutral' : no;
+  if (kind === 'clivant')    return r < 0.45 ? yes : r < 0.55 ? 'neutral' : no;
+  return r < 0.3 ? yes : r < 0.7 ? 'neutral' : no;   // tiède
 }
 
 async function session() {
