@@ -292,10 +292,6 @@
       min-width: 0;
     }
     .vote-actions .lk img { width: 34px; height: 34px; object-fit: contain; }
-    .vote-actions .lk .dot { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
-    .vote-actions .lk .dot::before { content: ""; border-radius: 50%; background: currentColor; opacity: .45; }
-    .vote-actions .lk[data-vote="disagree"] .dot::before,
-    .vote-actions .lk[data-vote="agree"] .dot::before { width: 16px; height: 16px; }
     .vote-actions .lk span { font-size: 11px; line-height: 1.15; text-align: center; hyphens: auto; overflow-wrap: anywhere; }
     /* Motus reste le point d'ancrage : plus grand que ses voisins. */
     .vote-actions .lk[data-vote="neutral"] img { width: 40px; height: 40px; }
@@ -544,9 +540,9 @@
         <div class="card" id="voteCard"></div>
         <div class="vote-actions">
           <button type="button" class="lk" data-vote="disagree_strong"><img src="assets/Vote - No.png" alt="" /><span>Pas du tout d'accord</span></button>
-          <button type="button" class="lk" data-vote="disagree"><i class="dot"></i><span>Plutôt pas d'accord</span></button>
+          <button type="button" class="lk" data-vote="disagree"><img src="assets/Vote - plutot pas d'accord.png" alt="" /><span>Plutôt pas d'accord</span></button>
           <button type="button" class="lk" data-vote="neutral"><img src="assets/Vote - Motus.png" alt="" /><span>Motus</span></button>
-          <button type="button" class="lk" data-vote="agree"><i class="dot"></i><span>Plutôt d'accord</span></button>
+          <button type="button" class="lk" data-vote="agree"><img src="assets/Vote - plutot d'accord.png" alt="" /><span>Plutôt d'accord</span></button>
           <button type="button" class="lk" data-vote="agree_strong"><img src="assets/Vote - Yes.png" alt="" /><span>Tout à fait d'accord</span></button>
           <button type="button" class="skip" data-vote="skip">Passer</button>
         </div>
