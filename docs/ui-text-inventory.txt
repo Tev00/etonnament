@@ -212,7 +212,7 @@ Question de rechange (jamais jouée automatiquement — bouton dédié en régie
 
 Par proposition (×2) :
   "Proposition 1" / "Proposition 2"
-  "Le problème visé"
+  "Le constat"
   "La proposition, en deux phrases"
   "L'effet attendu"
   "{n} / 300"  [compteur de caractères]
