@@ -49,6 +49,10 @@
     .note { font-size: 14px; color: var(--ink-muted); }
 
     .roster { display: grid; gap: 6px; }
+    .ba-table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+    .ba-table th, .ba-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: right; }
+    .ba-table th:first-child, .ba-table td:first-child { text-align: left; }
+    .ba-table .delta { font-weight: 700; }
     .isl {
       display: grid;
       grid-template-columns: 5.5em 3em 1fr;
@@ -293,6 +297,23 @@
           <button id="refreshFb" type="button">Rafraîchir</button>
           <span id="fbStats"></span>
         </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Avant / après</legend>
+        <p class="note">
+          Les trois questions de la mission d'entrée, reposées à la clôture
+          (mêmes mots, même échelle). Seules les personnes ayant répondu aux
+          <strong>deux</strong> fois sont comptées : c'est ce qui rend la
+          comparaison honnête. Un changement positif = plus chaleureux / plus
+          d'accord à la fin.
+        </p>
+        <p class="note">
+          <button id="refreshBA" type="button">Calculer</button>
+          <button id="copyBA" type="button" disabled>Copier le tableau</button>
+          <span id="baStatus"></span>
+        </p>
+        <table id="baTable" class="ba-table" hidden></table>
       </fieldset>
     </div>
 
@@ -721,6 +742,118 @@
     }
     document.getElementById('refreshFb')
       .addEventListener('click', loadFeedbackCount);
+
+    /* ---- Avant / après (mission d'entrée ↔ clôture) -------------------------
+     * Les trois questions de la Partie 2 (p2_a, p2_b, p2_c) sont reposées mot
+     * pour mot à la clôture (f1, f2, f3 — voir questions.js). On apparie par
+     * participant : seules les personnes ayant répondu aux DEUX fois comptent,
+     * sinon on comparerait deux salles différentes (qui est resté jusqu'au bout
+     * n'est pas qui est arrivé). Lecture réservée à la régie : `entry_answers`
+     * et `feedback` ne sont pas publiques. */
+    var BA_PAIRS = [
+      { label: 'Thermomètre — le camp opposé', before: 'p2_a', after: 'f1', kind: 'scale', unit: '/100' },
+      { label: 'Thermomètre inversé', before: 'p2_b', after: 'f2', kind: 'scale', unit: '/100' },
+      { label: 'Espoir de coopération', before: 'p2_c', after: 'f3', kind: 'choice', unit: '/5' }
+    ];
+    var baStatus = document.getElementById('baStatus');
+    var baTable = document.getElementById('baTable');
+    var baCopy = document.getElementById('copyBA');
+    var baText = '';
+
+    // Valeur numérique d'une réponse : le nombre lui-même pour un curseur, le
+    // rang 1-5 (`..._c3` → 3) pour une question à choix.
+    function baValue(kind, raw) {
+      if (raw === undefined || raw === null || raw === '') return null;
+      if (kind === 'scale') {
+        var n = parseFloat(raw);
+        return isFinite(n) ? n : null;
+      }
+      var m = /_c(\d)$/.exec(String(raw));
+      return m ? Number(m[1]) : null;
+    }
+
+    function baStats(pair, before, after) {
+      var diffs = [], b = [], a = [], up = 0, down = 0, same = 0;
+      Object.keys(before).forEach(function (pid) {
+        if (after[pid] === undefined) return;
+        var d = after[pid] - before[pid];
+        diffs.push(d); b.push(before[pid]); a.push(after[pid]);
+        if (d > 0) up++; else if (d < 0) down++; else same++;
+      });
+      var n = diffs.length;
+      var mean = function (xs) { return xs.reduce(function (s, x) { return s + x; }, 0) / (xs.length || 1); };
+      var md = mean(diffs);
+      var sd = n > 1 ? Math.sqrt(diffs.reduce(function (s, x) { return s + (x - md) * (x - md); }, 0) / (n - 1)) : 0;
+      return {
+        label: pair.label, unit: pair.unit,
+        nBefore: Object.keys(before).length, nAfter: Object.keys(after).length, n: n,
+        meanBefore: mean(b), meanAfter: mean(a), meanDelta: md,
+        ci: n > 1 ? 1.96 * sd / Math.sqrt(n) : null,
+        up: up, down: down, same: same
+      };
+    }
+
+    function baFmt(x, digits) { return (Math.round(x * Math.pow(10, digits)) / Math.pow(10, digits)).toFixed(digits); }
+
+    function loadBeforeAfter() {
+      baStatus.textContent = 'calcul…';
+      var keys = BA_PAIRS.map(function (p) { return 'question="' + p.before + '"'; }).join(' || ');
+      return Promise.all([
+        R().collection('entry_answers').getFullList({ filter: keys, requestKey: null }),
+        R().collection('feedback').getFullList({ requestKey: null })
+      ]).then(function (r) {
+        var entry = r[0], fb = r[1];
+        var rows = BA_PAIRS.map(function (pair) {
+          var before = {}, after = {};
+          entry.forEach(function (e) {
+            if (e.question !== pair.before) return;
+            var v = baValue(pair.kind, e.choice);
+            if (v !== null) before[e.participant] = v;
+          });
+          fb.forEach(function (f) {
+            var v = baValue(pair.kind, f.answers && f.answers[pair.after]);
+            if (v !== null) after[f.participant] = v;
+          });
+          return baStats(pair, before, after);
+        });
+
+        baTable.textContent = '';
+        var head = el('tr');
+        ['Question', 'Avant', 'Après', 'Changement', '↑ / = / ↓', 'Paires'].forEach(function (h) {
+          head.appendChild(el('th', null, h));
+        });
+        baTable.appendChild(head);
+        var lines = ['Question\tAvant\tAprès\tChangement\tIC95 ±\tMonté\tIdentique\tBaissé\tPaires\tRépondu entrée\tRépondu clôture'];
+        rows.forEach(function (s) {
+          var tr = el('tr');
+          tr.appendChild(el('td', null, s.label));
+          tr.appendChild(el('td', null, s.n ? baFmt(s.meanBefore, 1) : '—'));
+          tr.appendChild(el('td', null, s.n ? baFmt(s.meanAfter, 1) : '—'));
+          tr.appendChild(el('td', 'delta', s.n
+            ? (s.meanDelta > 0 ? '+' : '') + baFmt(s.meanDelta, 1) + (s.ci !== null ? ' (±' + baFmt(s.ci, 1) + ')' : '')
+            : '—'));
+          tr.appendChild(el('td', null, s.n ? s.up + ' / ' + s.same + ' / ' + s.down : '—'));
+          tr.appendChild(el('td', null, s.n + ' (entrée ' + s.nBefore + ', clôture ' + s.nAfter + ')'));
+          baTable.appendChild(tr);
+          lines.push([s.label, s.n ? baFmt(s.meanBefore, 2) : '', s.n ? baFmt(s.meanAfter, 2) : '',
+            s.n ? baFmt(s.meanDelta, 2) : '', s.ci !== null ? baFmt(s.ci, 2) : '',
+            s.up, s.same, s.down, s.n, s.nBefore, s.nAfter].join('\t'));
+        });
+        baTable.hidden = false;
+        baText = lines.join('\n');
+        baCopy.disabled = false;
+        baStatus.textContent = 'à jour — ' + new Date().toLocaleTimeString('fr-FR');
+      }).catch(function (e) {
+        baStatus.textContent = 'illisible';
+        console.warn('avant/après illisible', e);
+      });
+    }
+    document.getElementById('refreshBA').addEventListener('click', loadBeforeAfter);
+    baCopy.addEventListener('click', function () {
+      window.navigator.clipboard.writeText(baText)
+        .then(function () { baStatus.textContent = 'tableau copié'; })
+        .catch(function () { baStatus.textContent = 'copie refusée par le navigateur'; });
+    });
 
     document.getElementById('saveIslands').addEventListener('click', function () {
       ok();
