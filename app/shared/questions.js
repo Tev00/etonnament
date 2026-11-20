@@ -224,115 +224,173 @@ window.FEEDBACK = [
  * qu'en phase `reveal`. `category` est le petit sous-titre de la question
  * (« Question N · … »).
  *
- * La dernière entrée, `spare: true`, est une question de secours — jamais
- * jouée dans l'enchaînement normal des 6 premières, sélectionnable à la
- * main par la régie si besoin (exæquo, question qui tombe à plat).
+ * Contenu remplacé le 20 nov. (thème jeunesse : 9 questions). Les deux
+ * dernières entrées, `spare: true`, sont des questions de secours — jamais
+ * jouées dans l'enchaînement normal des 9 premières, sélectionnables à la
+ * main par la régie (un bouton chacune) si besoin (exæquo, question qui
+ * tombe à plat). Les sources sont citées question par question
+ * (`source`), à la révélation.
  *
- * Sources : Cevipof (Baromètre de la confiance politique, vague 17, janvier
- * 2026), sauf Q2 (IPP, note n°87, févr. 2023 / Observatoire des inégalités)
- * et Q3 (étude Martial Foucault pour l'AMF, juin 2025, données ministère de
- * l'Intérieur) et Q4 (ministère de l'Intérieur, résultats officiels, 30 juin
- * 2024).
+ * ⚠️ Les clés (`pq1_c3`…) sont réutilisées avec un autre contenu : vider
+ * `polquiz_answers` avant l'événement, sinon d'anciennes réponses pointeraient
+ * sur le nouveau libellé.
  */
 window.POLQUIZ = [
   {
     key: 'pq1',
-    category: 'Question 1 · La relation entre élus et citoyens',
-    text: 'Quel responsable politique inspire le plus confiance aux Français ?',
+    category: 'Question 1 · Les conditions d’étude',
+    text: 'Qui est responsable de la construction et de l’entretien des lycées publics ?',
     options: [
-      { key: 'pq1_c1', label: 'Le président de la République' },
-      { key: 'pq1_c2', label: 'Le député' },
-      { key: 'pq1_c3', label: 'Le maire' },
-      { key: 'pq1_c4', label: 'Le conseiller régional' }
+      { key: 'pq1_c1', label: 'Le département' },
+      { key: 'pq1_c2', label: 'La commune' },
+      { key: 'pq1_c3', label: 'L’État' },
+      { key: 'pq1_c4', label: 'La région' }
     ],
-    correct: 'pq1_c3',
-    explanation: '60 % des Français font confiance au maire de leur commune, contre 34 % à leur député et 18 % au président de la République. Plus l’élu est proche, plus on lui fait confiance.',
-    source: 'Cevipof, Baromètre de la confiance politique, vague 17, janvier 2026.'
+    correct: 'pq1_c4',
+    explanation: 'Depuis les lois de décentralisation, les lycées relèvent des régions, les collèges des départements et les écoles des communes. L’État recrute et paie les enseignants.',
+    source: 'Code de l’éducation, articles L. 214-6 (lycées), L. 213-2 (collèges) et L. 212-4 (écoles).'
   },
   {
     key: 'pq2',
-    category: 'Question 2 · Le profil des responsables politiques',
-    text: 'Sur les 577 députés élus en 2022, combien sont ouvriers ?',
+    category: 'Question 2 · L’orientation et l’accès aux études supérieures',
+    text: 'Parmi les bacheliers qui s’inscrivent en licence juste après le bac, quelle part obtient sa licence en 3 ou 4 ans ?',
     options: [
-      { key: 'pq2_c1', label: '8' },
-      { key: 'pq2_c2', label: '35' },
-      { key: 'pq2_c3', label: '72' },
-      { key: 'pq2_c4', label: '110' }
+      { key: 'pq2_c1', label: '20 %' },
+      { key: 'pq2_c2', label: '40 %' },
+      { key: 'pq2_c3', label: '60 %' },
+      { key: 'pq2_c4', label: '80 %' }
     ],
-    correct: 'pq2_c1',
-    explanation: '8 députés sur 577 sont ouvriers, soit 1,4 %, alors que les ouvriers représentent 19 % de la population active. Les cadres supérieurs et professions intellectuelles supérieures représentent environ 70 % des députés.',
-    source: 'Institut des politiques publiques, note n°87, février 2023, reprise par l’Observatoire des inégalités.'
+    correct: 'pq2_c2',
+    explanation: '40,3 % des bacheliers 2020 inscrits en première année de licence l’ont obtenue en 3 ou 4 ans, soit 5,4 points de moins que la génération précédente.',
+    source: 'Ministère de l’Enseignement supérieur, SIES, Note Flash « Parcours et réussite en licence », novembre 2025.'
   },
   {
     key: 'pq3',
-    category: 'Question 3 · L’attractivité des fonctions politiques',
-    text: 'Combien de maires ont démissionné entre juillet 2020 et mars 2025 ?',
+    category: 'Question 3 · La relation entre les jeunes et les forces de l’ordre',
+    text: 'Quelle part des Français fait confiance à la police ?',
     options: [
-      { key: 'pq3_c1', label: 'Environ 200' },
-      { key: 'pq3_c2', label: 'Environ 700' },
-      { key: 'pq3_c3', label: 'Plus de 2 000' },
-      { key: 'pq3_c4', label: 'Plus de 6 000' }
+      { key: 'pq3_c1', label: '35 %' },
+      { key: 'pq3_c2', label: '50 %' },
+      { key: 'pq3_c3', label: '65 %' },
+      { key: 'pq3_c4', label: '80 %' }
     ],
     correct: 'pq3_c3',
-    explanation: '2 189 maires ont démissionné, soit 417 par an en moyenne, contre 129 par an pendant le mandat 2009-2014.',
-    source: 'Étude de Martial Foucault (Cevipof) pour l’Association des maires de France, juin 2025, à partir des données du ministère de l’Intérieur.'
+    explanation: '65 % des Français font confiance à la police, contre 45 % aux tribunaux et 15 % aux partis politiques. C’est au-dessus de la moyenne des pays de l’OCDE.',
+    source: 'OCDE, Enquête sur les déterminants de la confiance dans les institutions publiques, résultats 2026 pour la France.'
   },
   {
     key: 'pq4',
-    category: 'Question 4 · La relation entre élus et citoyens',
-    text: 'Quel a été le taux de participation au premier tour des élections législatives de 2024 ?',
+    category: 'Question 4 · La relation des jeunes à l’autorité',
+    text: 'Depuis quand la loi française interdit-elle explicitement aux parents les violences éducatives (fessée, gifle, humiliation) ?',
     options: [
-      { key: 'pq4_c1', label: '47 %' },
-      { key: 'pq4_c2', label: '57 %' },
-      { key: 'pq4_c3', label: '67 %' },
-      { key: 'pq4_c4', label: '77 %' }
+      { key: 'pq4_c1', label: '1989' },
+      { key: 'pq4_c2', label: '2005' },
+      { key: 'pq4_c3', label: '2019' },
+      { key: 'pq4_c4', label: 'Il n’existe aucune interdiction explicite' }
     ],
     correct: 'pq4_c3',
-    explanation: '66,7 % des inscrits ont voté au premier tour, contre 47,5 % en 2022. C’est la participation la plus forte à des législatives depuis 1997.',
-    source: 'Ministère de l’Intérieur, résultats officiels du premier tour, 30 juin 2024.'
+    explanation: 'La loi du 10 juillet 2019 a inscrit dans le Code civil que « l’autorité parentale s’exerce sans violences physiques ou psychologiques ».',
+    source: 'Loi n° 2019-721 du 10 juillet 2019 relative à l’interdiction des violences éducatives ordinaires (JO du 11 juillet 2019), article 371-1 du Code civil.'
   },
   {
     key: 'pq5',
-    category: 'Question 5 · La transparence de la vie publique',
-    text: 'En Allemagne, 49 % des citoyens jugent leurs élus et dirigeants politiques plutôt corrompus. Quelle est cette part en France ?',
+    category: 'Question 5 · Les jeunes et le numérique',
+    text: 'Quelle part des étudiants français a déjà utilisé l’IA générative dans le cadre de ses études ?',
     options: [
-      { key: 'pq5_c1', label: '36 %' },
-      { key: 'pq5_c2', label: '56 %' },
-      { key: 'pq5_c3', label: '76 %' },
-      { key: 'pq5_c4', label: '96 %' }
+      { key: 'pq5_c1', label: 'Environ 30 %' },
+      { key: 'pq5_c2', label: 'Environ 50 %' },
+      { key: 'pq5_c3', label: 'Environ 70 %' },
+      { key: 'pq5_c4', label: 'Plus de 90 %' }
     ],
-    correct: 'pq5_c3',
-    explanation: '76 % des Français jugent leurs élus et dirigeants politiques plutôt corrompus, et 22 % les jugent plutôt honnêtes. C’est 27 points de plus qu’en Allemagne.',
-    source: 'Cevipof, Baromètre de la confiance politique, vague 17, janvier 2026.'
+    correct: 'pq5_c4',
+    explanation: 'Plus de neuf étudiants sur dix ont déjà utilisé l’IA générative pour leurs études, près d’un sur deux au quotidien, et 40 % reconnaissent l’avoir utilisée pour produire tout ou partie d’un devoir.',
+    source: 'Ipsos pour l’EPITA, Observatoire des usages de l’IA par les étudiants, enquête du 2 au 18 janvier 2026 auprès de 1 000 étudiants.'
   },
   {
     key: 'pq6',
-    category: 'Question 6 · Le rôle des partis politiques',
-    text: 'Quelle part des Français fait confiance aux partis politiques ?',
+    category: 'Question 6 · La confiance des jeunes en leur avenir',
+    text: 'Selon une enquête menée cet été auprès de 3 000 jeunes de 18 à 29 ans, quelle part estime que les responsables politiques comprennent leurs difficultés quotidiennes ?',
     options: [
-      { key: 'pq6_c1', label: '15 %' },
-      { key: 'pq6_c2', label: '30 %' },
+      { key: 'pq6_c1', label: '10 %' },
+      { key: 'pq6_c2', label: '25 %' },
       { key: 'pq6_c3', label: '45 %' },
-      { key: 'pq6_c4', label: '60 %' }
+      { key: 'pq6_c4', label: '65 %' }
     ],
-    correct: 'pq6_c1',
-    explanation: '15 % des Français font confiance aux partis politiques, autant qu’aux réseaux sociaux. Ils sont 37 % à faire confiance aux syndicats et 82 % à la science.',
-    source: 'Cevipof, Baromètre de la confiance politique, vague 17, janvier 2026.'
+    correct: 'pq6_c2',
+    explanation: 'Un quart seulement des 18-29 ans jugent que les responsables politiques comprennent leurs difficultés quotidiennes, et 78 % estiment qu’ils préparent mal leur avenir.',
+    source: 'Ipsos BVA pour Aix-Marseille Université (consultation Jeunesse 2027), enquête du 23 juillet au 5 août 2026 auprès de 3 030 jeunes de 18 à 29 ans.'
+  },
+  {
+    key: 'pq7',
+    category: 'Question 7 · Les croyances et les valeurs des jeunes',
+    text: 'Combien d’adultes ont été baptisés dans l’Église catholique en France à Pâques 2026 ?',
+    options: [
+      { key: 'pq7_c1', label: 'Environ 1 300' },
+      { key: 'pq7_c2', label: 'Environ 4 000' },
+      { key: 'pq7_c3', label: 'Environ 13 000' },
+      { key: 'pq7_c4', label: 'Environ 40 000' }
+    ],
+    correct: 'pq7_c3',
+    explanation: '13 234 adultes ont été baptisés à Pâques 2026, plus du triple de 2016 (4 124), ainsi que plus de 8 000 adolescents. Un quart des adultes baptisés sont étudiants. Cette hausse contraste avec le recul général de la pratique catholique en France.',
+    source: 'Conférence des évêques de France, enquête annuelle sur le catéchuménat, mars 2026.'
+  },
+  {
+    key: 'pq8',
+    category: 'Question 8 · La manière dont les jeunes se font entendre',
+    text: 'Entre 1900 et 2006, comment les campagnes de résistance non violentes s’en sont-elles sorties, comparées aux campagnes violentes ?',
+    options: [
+      { key: 'pq8_c1', label: 'Elles ont réussi moitié moins souvent' },
+      { key: 'pq8_c2', label: 'Elles ont réussi aussi souvent' },
+      { key: 'pq8_c3', label: 'Elles ont réussi environ deux fois plus souvent' },
+      { key: 'pq8_c4', label: 'Elles ont réussi dix fois plus souvent' }
+    ],
+    correct: 'pq8_c3',
+    explanation: 'Sur plus de 300 campagnes étudiées, les campagnes non violentes ont atteint leurs objectifs dans 53 % des cas, contre 26 % pour les campagnes violentes.',
+    source: 'Erica Chenoweth et Maria J. Stephan, Why Civil Resistance Works, Columbia University Press, 2011.'
+  },
+  {
+    key: 'pq9',
+    category: 'Question 9 · La santé mentale des jeunes',
+    text: 'En 2024, quelle part des lycéens présente un risque important de dépression ?',
+    options: [
+      { key: 'pq9_c1', label: 'Environ 5 %' },
+      { key: 'pq9_c2', label: 'Environ 19 %' },
+      { key: 'pq9_c3', label: 'Environ 35 %' },
+      { key: 'pq9_c4', label: 'Environ 50 %' }
+    ],
+    correct: 'pq9_c2',
+    explanation: '18,9 % des lycéens présentent un risque important de dépression en 2024, contre 15,4 % en 2022. L’écart entre filles (25,7 %) et garçons (11,7 %) est d’environ 14 points.',
+    source: 'Santé publique France, « La santé mentale et le bien-être des collégiens et lycéens en France hexagonale », résultats de l’enquête EnCLASS 2024, juin 2026.'
   },
   {
     key: 'pq_spare',
     spare: true,
-    category: 'Question de rechange',
-    text: 'Quelle part des Français se dit intéressée par la politique ?',
+    category: 'Question de rechange 1',
+    text: 'Face à la mobilisation lycéenne, le gouvernement a annoncé le 26 octobre 2026 que Parcoursup serait remplacé. À partir de quand ?',
     options: [
-      { key: 'pq_spare_c1', label: '23 %' },
-      { key: 'pq_spare_c2', label: '38 %' },
-      { key: 'pq_spare_c3', label: '53 %' },
-      { key: 'pq_spare_c4', label: '68 %' }
+      { key: 'pq_spare_c1', label: '2027' },
+      { key: 'pq_spare_c2', label: '2028' },
+      { key: 'pq_spare_c3', label: '2030' },
+      { key: 'pq_spare_c4', label: 'Aucune date n’a été donnée' }
     ],
-    correct: 'pq_spare_c3',
-    explanation: '53 % des Français se disent intéressés par la politique, alors que 78 % déclarent ne pas lui faire confiance.',
-    source: 'Cevipof, Baromètre de la confiance politique, vague 17, janvier 2026.'
+    correct: 'pq_spare_c2',
+    explanation: 'Le gouvernement a annoncé le remplacement de Parcoursup à la rentrée 2028, avec des aménagements dès la session 2027. Un comité de lycéens et d’enseignants doit rendre ses conclusions fin novembre 2026.',
+    source: 'Ministère de l’Éducation nationale, communiqué du 26 octobre 2026.'
+  },
+  {
+    key: 'pq_spare2',
+    spare: true,
+    category: 'Question de rechange 2',
+    text: 'Le gouvernement a annoncé un plafond du nombre d’élèves par classe de seconde. Lequel ?',
+    options: [
+      { key: 'pq_spare2_c1', label: '24 élèves' },
+      { key: 'pq_spare2_c2', label: '28 élèves' },
+      { key: 'pq_spare2_c3', label: '32 élèves' },
+      { key: 'pq_spare2_c4', label: '35 élèves' }
+    ],
+    correct: 'pq_spare2_c2',
+    explanation: 'Le plafond de 28 élèves par classe de seconde fait partie des annonces du 26 octobre 2026.',
+    source: 'Ministère de l’Éducation nationale, communiqué du 26 octobre 2026.'
   }
 ];
 

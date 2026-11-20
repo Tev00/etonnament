@@ -143,66 +143,75 @@ bouton — rien n'est plus cliquable).
 lui-même ne s'affiche QUE sur la projection, jamais sur les téléphones —
 décision Paul, même logique que les résultats de vote]
 
-Les 6 questions + 1 question de rechange (window.POLQUIZ dans
+Les 9 questions + 2 questions de rechange (window.POLQUIZ dans
 shared/questions.js — "correct" marque la bonne réponse, "explanation"/
 "source" ne s'affichent qu'à la révélation) :
 
-Q1 · La relation entre élus et citoyens
-   "Quel responsable politique inspire le plus confiance aux Français ?"
-   → Le président de la République / Le député / **Le maire** / Le
-   conseiller régional
-   Explication : 60 % des Français font confiance au maire de leur
-   commune, contre 34 % à leur député et 18 % au président de la
-   République.
-   Source : Cevipof, Baromètre de la confiance politique, vague 17,
-   janvier 2026.
+Q1 · Les conditions d'étude
+   "Qui est responsable de la construction et de l'entretien des lycées publics ?"
+   → Le département / La commune / L'État / **La région**
+   Explication : Depuis les lois de décentralisation, les lycées relèvent des régions, les collèges des départements et les écoles des communes. L'État recrute et paie les enseignants.
+   Source : Code de l'éducation, articles L. 214-6 (lycées), L. 213-2 (collèges) et L. 212-4 (écoles).
 
-Q2 · Le profil des responsables politiques
-   "Sur les 577 députés élus en 2022, combien sont ouvriers ?"
-   → **8** / 35 / 72 / 110
-   Explication : 8 députés sur 577 sont ouvriers, soit 1,4 %, contre 19 %
-   dans la population active.
-   Source : Institut des politiques publiques, note n°87, février 2023.
+Q2 · L'orientation et l'accès aux études supérieures
+   "Parmi les bacheliers qui s'inscrivent en licence juste après le bac, quelle part obtient sa licence en 3 ou 4 ans ?"
+   → 20 % / **40 %** / 60 % / 80 %
+   Explication : 40,3 % des bacheliers 2020 inscrits en première année de licence l'ont obtenue en 3 ou 4 ans, soit 5,4 points de moins que la génération précédente.
+   Source : Ministère de l'Enseignement supérieur, SIES, Note Flash « Parcours et réussite en licence », novembre 2025.
 
-Q3 · L'attractivité des fonctions politiques
-   "Combien de maires ont démissionné entre juillet 2020 et mars 2025 ?"
-   → Environ 200 / Environ 700 / **Plus de 2 000** / Plus de 6 000
-   Explication : 2 189 maires ont démissionné, soit 417 par an en
-   moyenne, contre 129 par an pendant le mandat 2009-2014.
-   Source : étude Martial Foucault (Cevipof) pour l'AMF, juin 2025.
+Q3 · La relation entre les jeunes et les forces de l'ordre
+   "Quelle part des Français fait confiance à la police ?"
+   → 35 % / 50 % / **65 %** / 80 %
+   Explication : 65 % des Français font confiance à la police, contre 45 % aux tribunaux et 15 % aux partis politiques. C'est au-dessus de la moyenne des pays de l'OCDE.
+   Source : OCDE, Enquête sur les déterminants de la confiance dans les institutions publiques, résultats 2026 pour la France.
 
-Q4 · La relation entre élus et citoyens
-   "Quel a été le taux de participation au premier tour des élections
-   législatives de 2024 ?"
-   → 47 % / 57 % / **67 %** / 77 %
-   Explication : 66,7 % des inscrits ont voté, la plus forte participation
-   à des législatives depuis 1997.
-   Source : ministère de l'Intérieur, résultats officiels, 30 juin 2024.
+Q4 · La relation des jeunes à l'autorité
+   "Depuis quand la loi française interdit-elle explicitement aux parents les violences éducatives (fessée, gifle, humiliation) ?"
+   → 1989 / 2005 / **2019** / Il n'existe aucune interdiction explicite
+   Explication : La loi du 10 juillet 2019 a inscrit dans le Code civil que « l'autorité parentale s'exerce sans violences physiques ou psychologiques ».
+   Source : Loi n° 2019-721 du 10 juillet 2019 relative à l'interdiction des violences éducatives ordinaires (JO du 11 juillet 2019), article 371-1 du Code civil.
 
-Q5 · La transparence de la vie publique
-   "En Allemagne, 49 % jugent leurs élus plutôt corrompus. Quelle est
-   cette part en France ?"
-   → 36 % / 56 % / **76 %** / 96 %
-   Explication : 76 % des Français jugent leurs élus et dirigeants
-   politiques plutôt corrompus — 27 points de plus qu'en Allemagne.
-   Source : Cevipof, Baromètre de la confiance politique, vague 17,
-   janvier 2026.
+Q5 · Les jeunes et le numérique
+   "Quelle part des étudiants français a déjà utilisé l'IA générative dans le cadre de ses études ?"
+   → Environ 30 % / Environ 50 % / Environ 70 % / **Plus de 90 %**
+   Explication : Plus de neuf étudiants sur dix ont déjà utilisé l'IA générative pour leurs études, près d'un sur deux au quotidien, et 40 % reconnaissent l'avoir utilisée pour produire tout ou partie d'un devoir.
+   Source : Ipsos pour l'EPITA, Observatoire des usages de l'IA par les étudiants, enquête du 2 au 18 janvier 2026 auprès de 1 000 étudiants.
 
-Q6 · Le rôle des partis politiques
-   "Quelle part des Français fait confiance aux partis politiques ?"
-   → **15 %** / 30 % / 45 % / 60 %
-   Explication : autant qu'aux réseaux sociaux ; 37 % font confiance aux
-   syndicats, 82 % à la science.
-   Source : Cevipof, Baromètre de la confiance politique, vague 17,
-   janvier 2026.
+Q6 · La confiance des jeunes en leur avenir
+   "Selon une enquête menée cet été auprès de 3 000 jeunes de 18 à 29 ans, quelle part estime que les responsables politiques comprennent leurs difficultés quotidiennes ?"
+   → 10 % / **25 %** / 45 % / 65 %
+   Explication : Un quart seulement des 18-29 ans jugent que les responsables politiques comprennent leurs difficultés quotidiennes, et 78 % estiment qu'ils préparent mal leur avenir.
+   Source : Ipsos BVA pour Aix-Marseille Université (consultation Jeunesse 2027), enquête du 23 juillet au 5 août 2026 auprès de 3 030 jeunes de 18 à 29 ans.
 
-Question de rechange (jamais jouée automatiquement — bouton dédié en régie)
-   "Quelle part des Français se dit intéressée par la politique ?"
-   → 23 % / 38 % / **53 %** / 68 %
-   Explication : 53 % se disent intéressés, alors que 78 % déclarent ne
-   pas faire confiance à la politique.
-   Source : Cevipof, Baromètre de la confiance politique, vague 17,
-   janvier 2026.
+Q7 · Les croyances et les valeurs des jeunes
+   "Combien d'adultes ont été baptisés dans l'Église catholique en France à Pâques 2026 ?"
+   → Environ 1 300 / Environ 4 000 / **Environ 13 000** / Environ 40 000
+   Explication : 13 234 adultes ont été baptisés à Pâques 2026, plus du triple de 2016 (4 124), ainsi que plus de 8 000 adolescents. Un quart des adultes baptisés sont étudiants. Cette hausse contraste avec le recul général de la pratique catholique en France.
+   Source : Conférence des évêques de France, enquête annuelle sur le catéchuménat, mars 2026.
+
+Q8 · La manière dont les jeunes se font entendre
+   "Entre 1900 et 2006, comment les campagnes de résistance non violentes s'en sont-elles sorties, comparées aux campagnes violentes ?"
+   → Elles ont réussi moitié moins souvent / Elles ont réussi aussi souvent / **Elles ont réussi environ deux fois plus souvent** / Elles ont réussi dix fois plus souvent
+   Explication : Sur plus de 300 campagnes étudiées, les campagnes non violentes ont atteint leurs objectifs dans 53 % des cas, contre 26 % pour les campagnes violentes.
+   Source : Erica Chenoweth et Maria J. Stephan, Why Civil Resistance Works, Columbia University Press, 2011.
+
+Q9 · La santé mentale des jeunes
+   "En 2024, quelle part des lycéens présente un risque important de dépression ?"
+   → Environ 5 % / **Environ 19 %** / Environ 35 % / Environ 50 %
+   Explication : 18,9 % des lycéens présentent un risque important de dépression en 2024, contre 15,4 % en 2022. L'écart entre filles (25,7 %) et garçons (11,7 %) est d'environ 14 points.
+   Source : Santé publique France, « La santé mentale et le bien-être des collégiens et lycéens en France hexagonale », résultats de l'enquête EnCLASS 2024, juin 2026.
+
+Question de rechange 1 (jamais jouée automatiquement — bouton dédié en régie)
+   "Face à la mobilisation lycéenne, le gouvernement a annoncé le 26 octobre 2026 que Parcoursup serait remplacé. À partir de quand ?"
+   → 2027 / **2028** / 2030 / Aucune date n'a été donnée
+   Explication : Le gouvernement a annoncé le remplacement de Parcoursup à la rentrée 2028, avec des aménagements dès la session 2027. Un comité de lycéens et d'enseignants doit rendre ses conclusions fin novembre 2026.
+   Source : Ministère de l'Éducation nationale, communiqué du 26 octobre 2026.
+
+Question de rechange 2 (jamais jouée automatiquement — bouton dédié en régie)
+   "Le gouvernement a annoncé un plafond du nombre d'élèves par classe de seconde. Lequel ?"
+   → 24 élèves / **28 élèves** / 32 élèves / 35 élèves
+   Explication : Le plafond de 28 élèves par classe de seconde fait partie des annonces du 26 octobre 2026.
+   Source : Ministère de l'Éducation nationale, communiqué du 26 octobre 2026.
 
 --- Propositions (stage = propositions) ---
 "Vos propositions"
@@ -403,8 +412,8 @@ Pol' quiz — fieldset ajouté le 12 oct., même onglet (c'est un contrôle de
   "C'est ce bouton qui fait avancer la salle, pas les tablées : tant que
   vous ne cliquez pas, tout le monde reste sur la même question."
   État courant (texte généré) : "Pas commencé — les participants voient la
-  consigne." / "En cours — question {n}/6 : « {texte} »" / "Réponse
-  révélée — question {n}/6 : « {texte} »" / "Terminé — classement
+  consigne." / "En cours — question {n}/9 : « {texte} »" / "Réponse
+  révélée — question {n}/9 : « {texte} »" / "Terminé — classement
   calculé, visible sur la projection."
   "{n} / {n} tablée(s) ont répondu à cette question."  [compteur live,
   affiché seulement pendant une question ou sa révélation]

@@ -352,8 +352,8 @@ attirer l'œil du participant lui-même.
 jeu ajouté le 12 oct.)
 
 Quiz à choix unique sur la confiance politique, avec sources (questions.js,
-`window.POLQUIZ`, 6 questions + 1 question de rechange — `spare: true`,
-jamais jouée dans l'enchaînement normal), affiché sur le stage `polquiz`,
+`window.POLQUIZ`, 9 questions + 2 questions de rechange — `spare: true`,
+jamais jouées dans l'enchaînement normal ; une par bouton en régie), affiché sur le stage `polquiz`,
 gardé par le booléen `polquiz_open` comme les autres phases (§3, §4).
 
 **Une réponse par îlot** (le « scribe » de la tablée répond pour tous),

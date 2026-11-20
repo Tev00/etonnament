@@ -272,7 +272,8 @@
         <div class="grid">
           <button id="polquizNext" type="button">Démarrer</button>
           <button id="polquizReveal" type="button">Révéler la réponse</button>
-          <button id="polquizSpare" type="button">Question de rechange</button>
+          <button id="polquizSpare" type="button" data-spare="0">Rechange 1</button>
+          <button id="polquizSpare2" type="button" data-spare="1">Rechange 2</button>
           <button id="polquizFinish" type="button">Terminer — calculer le classement</button>
           <button id="polquizReset" type="button">Recommencer</button>
         </div>
@@ -1369,7 +1370,7 @@
         polquizStateEl.textContent = 'Pas commencé — les participants voient la consigne.';
       } else {
         var idx = POLQUIZ_MAIN.indexOf(q);
-        var label = q.spare ? 'question de rechange' : ('question ' + (idx + 1) + '/' + POLQUIZ_MAIN.length);
+        var label = q.spare ? ('question de rechange ' + (POLQUIZ.filter(function (x) { return x.spare; }).indexOf(q) + 1)) : ('question ' + (idx + 1) + '/' + POLQUIZ_MAIN.length);
         polquizStateEl.textContent = (phase === 'reveal' ? 'Réponse révélée — ' : 'En cours — ') +
           label + ' : « ' + q.text + ' »';
       }
@@ -1401,12 +1402,14 @@
       patch({ polquiz_phase: 'reveal' }).catch(fail);
     });
 
-    polquizSpareBtn.addEventListener('click', function () {
-      ok();
-      var spare = POLQUIZ.filter(function (q) { return q.spare; })[0];
-      if (!spare) return;
-      patch({ polquiz_question: spare.key, polquiz_phase: 'question', polquiz_started_at: Date.now() })
-        .catch(fail);
+    [polquizSpareBtn, document.getElementById('polquizSpare2')].forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ok();
+        var spare = POLQUIZ.filter(function (q) { return q.spare; })[Number(btn.dataset.spare)];
+        if (!spare) return fail('Pas de question de rechange ' + (Number(btn.dataset.spare) + 1));
+        patch({ polquiz_question: spare.key, polquiz_phase: 'question', polquiz_started_at: Date.now() })
+          .catch(fail);
+      });
     });
 
     polquizFinishBtn.addEventListener('click', function () {
