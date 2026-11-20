@@ -1036,9 +1036,7 @@
         projection_view: 'proposition',
         projection_proposition: {
           id: p.id,
-          problem: p.problem || '',
-          description: effectiveText(p),
-          effect: p.modified ? (p.effect_final || '') : (p.effect || '')
+          description: effectiveText(p)
         }
       }).catch(fail);
     }

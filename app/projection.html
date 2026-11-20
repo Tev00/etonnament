@@ -209,23 +209,13 @@
        tient aussi à ce qui passe par la salle (spec §1.4). */
     #propview { display: none; width: min(1400px, 90vw); text-align: left; }
     #propview.is-active { display: block; }
-    .pv-block { margin-bottom: 4vh; }
-    .pv-label {
-      font-size: clamp(14px, 1.6vw, 26px);
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      margin-bottom: 1vh;
-    }
     .pv-main {
       font-family: "Londrina Solid", sans-serif;
       font-weight: 900;
-      font-size: clamp(34px, 4.6vw, 78px);
-      line-height: 1.12;
+      font-size: clamp(38px, 5.4vw, 92px);
+      line-height: 1.15;
       margin: 0;
     }
-    .pv-text { font-size: clamp(20px, 2.6vw, 44px); line-height: 1.3; margin: 0; }
-    .pv-block[hidden] { display: none; }
 
     .vfoot {
       margin-top: 3vh;
@@ -296,18 +286,7 @@
 
   <div id="propview">
     <div class="kicker">Une proposition</div>
-    <div class="pv-block" id="pvProblemBlock">
-      <div class="pv-label">Le constat</div>
-      <p class="pv-text" id="pvProblem"></p>
-    </div>
-    <div class="pv-block">
-      <div class="pv-label">La proposition</div>
-      <p class="pv-main" id="pvDesc"></p>
-    </div>
-    <div class="pv-block" id="pvEffectBlock">
-      <div class="pv-label">L’effet attendu</div>
-      <p class="pv-text" id="pvEffect"></p>
-    </div>
+    <p class="pv-main" id="pvDesc"></p>
   </div>
 
   <div id="voteview">
@@ -600,10 +579,6 @@
      * n'interroge jamais `polquiz_answers` directement (spec §2.6 révisée). */
     var propview = document.getElementById('propview');
     var pvDescEl = document.getElementById('pvDesc');
-    var pvProblemEl = document.getElementById('pvProblem');
-    var pvEffectEl = document.getElementById('pvEffect');
-    var pvProblemBlock = document.getElementById('pvProblemBlock');
-    var pvEffectBlock = document.getElementById('pvEffectBlock');
     var polquizview = document.getElementById('polquizview');
     var pqIntroEl = document.getElementById('pqIntro');
     var pqIntroTextEl = document.getElementById('pqIntroText');
@@ -718,10 +693,6 @@
       propview.classList.toggle('is-active', showProp);
       if (showProp) {
         pvDescEl.textContent = pp.description;
-        pvProblemEl.textContent = pp.problem || '';
-        pvEffectEl.textContent = pp.effect || '';
-        pvProblemBlock.hidden = !(pp.problem && pp.problem.trim());
-        pvEffectBlock.hidden = !(pp.effect && pp.effect.trim());
       }
       entryview.classList.toggle('is-active', showEntry);
       voteview.classList.toggle('is-active', showVote);
