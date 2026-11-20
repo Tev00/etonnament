@@ -734,6 +734,7 @@
      * n'affiche que le suffixe du username : la régie a besoin de distinguer
      * deux personnes, pas de les identifier. */
     var rosterEl = document.getElementById('roster');
+    var lastIslandsCount = null;   // pour détecter un changement du nombre de tablées
 
     function shortName(u) {
       return u.length > 8 ? u.slice(-4) : u;
@@ -1472,6 +1473,10 @@
       summaryPreview.textContent = s.text_summary || '';
       syncProjectButtons();
 
+      // Le nombre de tablées a changé (cette régie ou l'autre) : le remplissage
+      // se redessine tout seul, sans attendre « Rafraîchir ».
+      if (lastIslandsCount !== null && lastIslandsCount !== s.islands_count) loadRoster();
+      lastIslandsCount = s.islands_count;
       if (!rosterEl.childElementCount) loadRoster();
       if (!propListEl.childElementCount) loadProps();
       if (!fbStats.textContent) loadFeedbackCount();
