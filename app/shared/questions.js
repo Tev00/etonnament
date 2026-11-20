@@ -211,6 +211,26 @@ window.FEEDBACK = [
 ];
 
 /* ---------------------------------------------------------------------------
+ * Thèmes des tablées (ajouté le 20 nov.) : un thème par tablée, dans l'ordre
+ * — tablée 1 = premier thème, etc. Ce sont aussi les thèmes des questions 1 à
+ * 9 du Pol' quiz. Une tablée au-delà de la neuvième n'a pas de thème : les
+ * surfaces n'affichent alors que son numéro. `islandTheme(n)` rend '' si
+ * rien n'est défini.
+ */
+window.ISLAND_THEMES = [
+  'Les conditions d’étude',
+  'L’orientation et l’accès aux études supérieures',
+  'La relation entre les jeunes et les forces de l’ordre',
+  'La relation des jeunes à l’autorité',
+  'Les jeunes et le numérique',
+  'La confiance des jeunes en leur avenir',
+  'Les croyances et les valeurs des jeunes',
+  'La manière dont les jeunes se font entendre',
+  'La santé mentale des jeunes'
+];
+window.islandTheme = function (n) { return window.ISLAND_THEMES[n - 1] || ''; };
+
+/* ---------------------------------------------------------------------------
  * Annexe C : « Pol' quiz » — entre Îlots et Propositions.
  *
  * Contenu entièrement remplacé le 12 oct. (format jeu, avec sources) et

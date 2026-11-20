@@ -214,6 +214,8 @@
       color: var(--accent);
       margin: 8px 0 16px;
     }
+    .island-theme { font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: clamp(22px, 6vw, 30px); line-height: 1.15; color: var(--accent); margin: 6px 0 10px; }
+    .island-theme[hidden] { display: none; }
     .island-art { display: block; width: min(70vw, 260px); height: auto; margin: 20px auto 0; }
     .accueil-art { display: block; max-width: 85%; max-height: 55vh; width: auto; height: auto; margin: 28px auto 0; border-radius: var(--radius); }
     .consigne {
@@ -491,6 +493,7 @@
     <section class="panel" data-stage="ilots">
       <p class="step muted">Votre tablée</p>
       <div class="island-big" id="islandBig">—</div>
+      <p class="island-theme" id="islandTheme" hidden></p>
       <p class="muted" id="islandHint">Rejoignez la table qui porte ce numéro.</p>
       <img class="island-art" src="assets/Table 3.png" alt="" />
     </section>
@@ -914,6 +917,7 @@
     var islandBadge = document.getElementById('islandBadge');
     var islandBadgeN = document.getElementById('islandBadgeN');
     var islandBig = document.getElementById('islandBig');
+    var islandThemeEl = document.getElementById('islandTheme');
     var consigneEl = document.getElementById('consigne');
     var myIsland = 0;
 
@@ -922,6 +926,9 @@
       islandBadge.hidden = !(myIsland > 0);
       islandBadgeN.textContent = myIsland || '';
       islandBig.textContent = myIsland || '—';
+      var theme = myIsland > 0 ? window.islandTheme(myIsland) : '';
+      islandThemeEl.textContent = theme;
+      islandThemeEl.hidden = !theme;
     }
 
     // Appuyer sur la pastille amène à l'écran de tablée en grand.

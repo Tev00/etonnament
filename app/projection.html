@@ -56,6 +56,22 @@
        pas la place. Voir la note pour Paul. */
     .stage-art--feedback { max-height: 56vh; }
 
+    /* Les tablées et leur thème (stage « ilots ») : une grille 3 colonnes à la
+       place de l'illustration, pour trouver sa table de loin. */
+    #islandThemes { display: none; grid-template-columns: repeat(3, 1fr); gap: 2vh 2vw; margin: 4vh auto 0; width: min(1500px, 92vw); text-align: left; }
+    #islandThemes.is-active { display: grid; }
+    .it-cell { display: flex; align-items: center; gap: 1.2vw; }
+    .it-n {
+      font-family: "Londrina Solid", sans-serif;
+      font-weight: 900;
+      font-size: clamp(34px, 4.4vw, 72px);
+      line-height: 1;
+      color: var(--accent);
+      min-width: 1.1em;
+      text-align: center;
+    }
+    .it-t { font-size: clamp(16px, 1.9vw, 32px); line-height: 1.2; }
+
     /* ---- miroir de la mission d'entrée ---- */
     #entryview { display: none; width: min(1500px, 92vw); }
     #entryview.is-active { display: block; }
@@ -187,7 +203,10 @@
        « tout à fait / pas du tout ». */
     .v-agree-strong    { background: var(--ok); }
     .v-agree           { background: color-mix(in srgb, var(--ok) 55%, #fff); }
-    .v-neutral         { background: #D99F6B; }
+    /* Motus : blanc (et non plus orangé). Un fin liseré le détache du fond
+       crème et des segments voisins ; il sert aussi à la pastille de la
+       légende, sinon invisible sur la page. */
+    .v-neutral         { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
     .v-disagree        { background: color-mix(in srgb, var(--accent) 55%, #fff); }
     .v-disagree-strong { background: var(--accent); }
 
@@ -247,6 +266,7 @@
     <h1 class="headline" id="headline">…</h1>
     <div class="sub" id="sub"></div>
     <img class="stage-art" id="stageArt" src="" alt="" hidden />
+    <div id="islandThemes"></div>
   </div>
 
   <div id="entryview">
@@ -337,26 +357,31 @@
     var sub = document.getElementById('sub');
     var stageArt = document.getElementById('stageArt');
 
-    // Illustration du stage courant. Pour « ilots », plusieurs images
-    // tournent pendant que la salle se déplace — un écran qui bouge un peu
-    // pendant qu'on cherche sa table.
-    var ISLAND_ART = ['assets/Table 1.png', 'assets/Table 2.png', 'assets/Table 3.png', 'assets/Table 4.png'];
-    var islandArtTimer = null;
+    // Illustration du stage courant. Pour « ilots », plus d'illustration
+    // (depuis le 20 nov.) : la grille des tablées et de leur thème prend la
+    // place — voir `renderIslandThemes`. Les images « Table n » ne sont plus
+    // utilisées ici (git garde l'ancien carrousel).
     var lastArtStage = null;
+    var islandThemesEl = document.getElementById('islandThemes');
 
-    function stopIslandArt() {
-      if (islandArtTimer) { clearInterval(islandArtTimer); islandArtTimer = null; }
-    }
-
-    function startIslandArt() {
-      var i = 0;
-      stageArt.src = ISLAND_ART[i];
-      stageArt.hidden = false;
-      stopIslandArt();
-      islandArtTimer = setInterval(function () {
-        i = (i + 1) % ISLAND_ART.length;
-        stageArt.src = ISLAND_ART[i];
-      }, 4000);
+    function renderIslandThemes(s) {
+      var on = s.stage === 'ilots';
+      islandThemesEl.classList.toggle('is-active', on);
+      if (!on) return;
+      var count = Math.min(s.islands_count || window.ISLAND_THEMES.length, window.ISLAND_THEMES.length);
+      islandThemesEl.textContent = '';
+      for (var n = 1; n <= count; n++) {
+        var cell = document.createElement('div');
+        cell.className = 'it-cell';
+        var num = document.createElement('div');
+        num.className = 'it-n';
+        num.textContent = String(n);
+        var t = document.createElement('div');
+        t.className = 'it-t';
+        t.textContent = window.islandTheme(n);
+        cell.appendChild(num); cell.appendChild(t);
+        islandThemesEl.appendChild(cell);
+      }
     }
 
     function updateStageArt(stage) {
@@ -364,19 +389,14 @@
       lastArtStage = stage;
       stageArt.classList.remove('stage-art--feedback', 'stage-art--qr');
       if (stage === 'accueil') {
-        stopIslandArt();
         stageArt.src = 'assets/QR_code.png';
         stageArt.classList.add('stage-art--qr');
         stageArt.hidden = false;
-      } else if (stage === 'ilots') {
-        startIslandArt();
       } else if (stage === 'cloture') {
-        stopIslandArt();
         stageArt.src = 'assets/feedback.png';
         stageArt.classList.add('stage-art--feedback');
         stageArt.hidden = false;
       } else {
-        stopIslandArt();
         stageArt.hidden = true;
       }
     }
@@ -635,7 +655,8 @@
           var row = document.createElement('div');
           row.className = 'pq-rank-row';
           var isl = document.createElement('span');
-          isl.textContent = 'Tablée ' + r.island;
+          isl.textContent = 'Tablée ' + r.island +
+            (window.islandTheme(r.island) ? ' · ' + window.islandTheme(r.island) : '');
           var score = document.createElement('span');
           score.textContent = r.correct + ' bonne(s) réponse(s)';
           row.appendChild(isl); row.appendChild(score);
@@ -718,6 +739,7 @@
       if (showEntry) renderEntry();
 
       updateStageArt(s.stage);
+      renderIslandThemes(s);
 
       var v = VUES[s.stage];
       if (!v) return;              // stage inconnu : on garde l'écran précédent

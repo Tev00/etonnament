@@ -638,7 +638,8 @@
             if (n === 0 && !members.length) return;
 
             var box = el('div', 'pr-isl');
-            var title = (n === 0 ? 'Sans tablée' : 'Tablée ' + n);
+            var title = (n === 0 ? 'Sans tablée' : 'Tablée ' + n +
+              (window.islandTheme(n) ? ' · ' + window.islandTheme(n) : ''));
 
             // Une tablée vide reste listée — savoir qu'une table est vide fait
             // partie de ce qu'on lit sur cette feuille — mais tient sur une
@@ -754,7 +755,8 @@
 
               var n = document.createElement('span');
               n.className = 'isl-n' + (isl === 0 ? ' unassigned' : '');
-              n.textContent = isl === 0 ? 'sans tablée' : 'tablée ' + isl;
+              n.textContent = isl === 0 ? 'sans tablée' : 'tablée ' + isl +
+                (window.islandTheme(isl) ? ' · ' + window.islandTheme(isl) : '');
 
               var c = document.createElement('span');
               c.className = 'isl-count';
@@ -1073,7 +1075,8 @@
             tag.className = 'tag ' + p.status;
             tag.textContent = p.status;
             var isl = document.createElement('strong');
-            isl.textContent = 'Tablée ' + p.island;
+            isl.textContent = 'Tablée ' + p.island +
+              (window.islandTheme(p.island) ? ' · ' + window.islandTheme(p.island) : '');
             head.appendChild(isl); head.appendChild(tag);
             if (p.modified) {
               var mtag = document.createElement('span');
@@ -1332,7 +1335,8 @@
         var row = document.createElement('div');
         row.className = 'pq-rank-row';
         var isl = document.createElement('span');
-        isl.textContent = 'Tablée ' + r.island;
+        isl.textContent = 'Tablée ' + r.island +
+          (window.islandTheme(r.island) ? ' · ' + window.islandTheme(r.island) : '');
         var score = document.createElement('span');
         score.textContent = r.correct + ' bonne(s) réponse(s)';
         row.appendChild(isl); row.appendChild(score);
