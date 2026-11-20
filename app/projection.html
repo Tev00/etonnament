@@ -236,6 +236,30 @@
       margin: 0;
     }
 
+    /* ---- Vote 2 (projection.html?viz=2) : un énoncé à la fois, courbe de
+       distribution en sable (shared/vote-sand.js). `projection_page` = numéro de
+       l'énoncé (voir renderVote2). Les cinq canvas occupent TOUTE la hauteur de
+       l'écran : le sable entre par le haut, derrière le titre. Le titre a une
+       boîte de hauteur fixe — sa longueur ne déplace jamais le graphique. */
+    #voteview2 { display: none; position: fixed; inset: 0; text-align: left; }
+    #voteview2.is-active { display: block; }
+    .v2-cols { position: absolute; inset: 0 3vw; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .v2-col { display: flex; flex-direction: column; height: 100vh; padding-bottom: 9vh; text-align: center; }
+    .v2-col canvas { display: block; width: 100%; flex: 1; min-height: 0; }
+    .v2-head { position: absolute; top: 4vh; left: 3vw; right: 3vw; height: 24vh; overflow: hidden; pointer-events: none; }
+    .v2-text {
+      font-family: "Londrina Solid", sans-serif;
+      font-weight: 900;
+      font-size: clamp(24px, 3vw, 52px);
+      line-height: 1.15;
+      margin: 1vh 0 0;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .v2-n { font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: clamp(15px, 1.7vw, 28px); line-height: 1; }
+    .v2-l { font-size: clamp(13px, 1.5vw, 26px); color: var(--ink-muted); margin-top: .4vh; padding: 0 .6vw; }
+    .v2-l i { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -.05em; margin-right: .35em; }
+    .v2-total { position: absolute; right: 3vw; bottom: 1.5vh; font-size: clamp(12px, 1.2vw, 20px); color: var(--ink-muted); }
+
     .vfoot {
       margin-top: 3vh;
       font-size: clamp(14px, 1.5vw, 26px);
@@ -309,6 +333,21 @@
     <p class="pv-main" id="pvDesc"></p>
   </div>
 
+  <div id="voteview2">
+    <div class="v2-cols">
+      <div class="v2-col"><canvas aria-hidden="true"></canvas><div class="v2-n" id="v2n0">0</div><div class="v2-l"><i id="v2sw0"></i>pas du tout d'accord</div></div>
+      <div class="v2-col"><canvas aria-hidden="true"></canvas><div class="v2-n" id="v2n1">0</div><div class="v2-l"><i id="v2sw1"></i>plutôt pas d'accord</div></div>
+      <div class="v2-col"><canvas aria-hidden="true"></canvas><div class="v2-n" id="v2n2">0</div><div class="v2-l"><i id="v2sw2"></i>motus</div></div>
+      <div class="v2-col"><canvas aria-hidden="true"></canvas><div class="v2-n" id="v2n3">0</div><div class="v2-l"><i id="v2sw3"></i>plutôt d'accord</div></div>
+      <div class="v2-col"><canvas aria-hidden="true"></canvas><div class="v2-n" id="v2n4">0</div><div class="v2-l"><i id="v2sw4"></i>tout à fait d'accord</div></div>
+    </div>
+    <div class="v2-head">
+      <div class="kicker" id="v2kicker"></div>
+      <div class="v2-text" id="v2text"></div>
+    </div>
+    <div class="v2-total" id="v2total"></div>
+  </div>
+
   <div id="voteview">
     <!-- Le classement va du plus consensuel au plus clivant, et « consensuel »
          inclut l'accord POUR comme l'accord CONTRE : un énoncé rejeté à
@@ -335,6 +374,7 @@
 
   <script src="shared/pocketbase.umd.js"></script>
   <script src="shared/questions.js"></script>
+  <script type="module" src="shared/vote-sand.js"></script>
   <script src="shared/app.js"></script>
   <script>
     // Étape 1 : la projection ne fait que refléter `stage`. Les agrégats
@@ -522,6 +562,7 @@
         var disagreeStrong = Math.min(r.disagree_strong || 0, disagree);
         var n = agree + disagree;
         return {
+          id: r.id,
           text: r.text,
           agree: agree, neutral: neutral, disagree: disagree,
           agreeStrong: agreeStrong, disagreeStrong: disagreeStrong,
@@ -533,7 +574,84 @@
       return scored.sort(function (a, b) { return b.lean - a.lean; });
     }
 
+    /* ---- Vote 2 : un énoncé à la fois ---------------------------------------
+     * Actif seulement avec `?viz=2` dans l'URL de la projection ; sans, rien de
+     * ce bloc ne s'exécute et l'écran des cinq barres reste celui d'avant
+     * (étiquette git `vote-viz-v1`). `projection_page` y désigne UN énoncé
+     * (0 = le plus consensuel) : les boutons « page suivante / précédente » de
+     * la régie font défiler les énoncés, et un numéro au-delà de la fin retombe
+     * sur le dernier, comme pour les pages. Le résumé IA n'y est pas affiché. */
+    var VIZ2 = new window.URLSearchParams(window.location.search).get('viz') === '2';
+    var voteview2 = document.getElementById('voteview2');
+    var v2kicker = document.getElementById('v2kicker');
+    var v2text = document.getElementById('v2text');
+    var v2total = document.getElementById('v2total');
+    var v2canvases = Array.prototype.slice.call(document.querySelectorAll('#voteview2 canvas'));
+    var v2n = [0, 1, 2, 3, 4].map(function (i) { return document.getElementById('v2n' + i); });
+    var V2_CLASSES = ['v-disagree-strong', 'v-disagree', 'v-neutral', 'v-agree', 'v-agree-strong'];
+    var sand = null;
+    var v2Failed = false;     // WebGL2 absent : on retombe sur l'écran à barres
+
+    // Les couleurs viennent des classes `.v-*` : un seul code couleur, partagé
+    // avec la légende de l'écran à barres — sauf Motus : des grains blancs sont
+    // invisibles sur le fond crème, il prend un beige clair.
+    function v2Colors() {
+      return V2_CLASSES.map(function (cls) {
+        if (cls === 'v-neutral') return '#D9CBB8';
+        var probe = document.createElement('i');
+        probe.className = cls;
+        probe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:1px';
+        document.body.appendChild(probe);
+        var color = window.getComputedStyle(probe).backgroundColor;
+        document.body.removeChild(probe);
+        return color;
+      });
+    }
+
+    // Le module (shared/vote-sand.js) se charge après ce script : il rappelle
+    // ceci quand il est prêt, au cas où l'écran serait déjà affiché.
+    window.__voteSandReady = function () {
+      if (voteview2.classList.contains('is-active')) renderVote2();
+    };
+
+    function v2Fallback(err) {
+      console.warn('Vote 2 indisponible, retour à l’écran à barres', err);
+      v2Failed = true;
+      voteview2.classList.remove('is-active');
+      voteview.classList.add('is-active');
+      renderVote();
+    }
+
+    function renderVote2() {
+      if (!window.VoteSand) return;           // module pas encore chargé
+      if (!sand) {
+        var colors = v2Colors();
+        colors.forEach(function (c, i) { document.getElementById('v2sw' + i).style.background = c; });
+        sand = window.VoteSand.create(v2canvases, colors);
+        window.addEventListener('resize', function () { sand.resize(); });
+      }
+      var all = ranked();
+      if (!all.length) {
+        v2kicker.textContent = 'Les votes arrivent…';
+        v2text.textContent = '';
+        v2total.textContent = '';
+        v2n.forEach(function (el) { el.textContent = '0'; });
+        sand.reset();
+        return;
+      }
+      var idx = Math.min(Math.max(votePage, 0), all.length - 1);
+      var r = all[idx];
+      var levels = [r.disagreeStrong, r.disagree - r.disagreeStrong, r.neutral,
+        r.agree - r.agreeStrong, r.agreeStrong];
+      v2kicker.textContent = 'Proposition ' + (idx + 1) + ' / ' + all.length;
+      v2text.textContent = r.text;
+      v2total.textContent = (r.agree + r.neutral + r.disagree) + ' votes';
+      levels.forEach(function (n, i) { v2n[i].textContent = String(n); });
+      sand.setData(r.id, levels).catch(v2Fallback);
+    }
+
     function renderVote() {
+      if (VIZ2 && !v2Failed) return renderVote2();
       var all = ranked();
       var pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
       var page = Math.min(Math.max(votePage, 0), pages - 1);
@@ -704,6 +822,8 @@
     App.onSession(function (s) {
       var showEntry = s.projection_view === 'entry';
       var showVote = s.projection_view === 'vote';
+      var showVote2 = showVote && VIZ2 && !v2Failed;
+      showVote = showVote && !showVote2;
       var showPolquiz = s.stage === 'polquiz';
       // Une proposition projetée : texte écrit par la régie dans
       // `session.projection_proposition`. Sans texte, on retombe sur l'écran
@@ -717,14 +837,16 @@
       }
       entryview.classList.toggle('is-active', showEntry);
       voteview.classList.toggle('is-active', showVote);
+      voteview2.classList.toggle('is-active', showVote2);
+      if (!showVote2 && sand) sand.reset();   // la chute rejoue à chaque retour
       polquizview.classList.toggle('is-active', showPolquiz);
-      stageview.classList.toggle('is-hidden', showEntry || showVote || showPolquiz || showProp);
+      stageview.classList.toggle('is-hidden', showEntry || showVote || showVote2 || showPolquiz || showProp);
       if (showPolquiz) renderPolquizView(s);
 
       if (typeof s.projection_page === 'number' && s.projection_page !== votePage) {
         votePage = s.projection_page;
       }
-      if (showVote) {
+      if (showVote || showVote2) {
         renderVote();                       // d'abord ce qu'on a déjà
         if (!voteRows.length) reloadVotes(); // puis on va chercher le reste
       }
