@@ -49,6 +49,10 @@
       margin: 12px 0 10px;
       accent-color: var(--accent);
     }
+    /* Visage triste à gauche, content à droite : les extrémités du curseur. */
+    .scale-row { display: flex; align-items: center; gap: 10px; }
+    .scale-row .scale-slider { flex: 1; min-width: 0; width: auto; }
+    .scale-face { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
     .scale-value {
       font-family: "Londrina Solid", sans-serif;
       font-weight: 900;
@@ -101,6 +105,12 @@
       font-size: 22px;
       line-height: 1;
     }
+    /* Pictogramme d'un niveau : pouces (Partie 1) ou visages aux extrémités
+     * (Partie 2). Même gabarit que le chiffre pour que les libellés restent
+     * alignés d'un bouton à l'autre. */
+    .likert-art { width: 100%; height: 36px; display: flex; align-items: center; justify-content: center; }
+    .likert-art img { width: 34px; height: 34px; object-fit: contain; }
+    .likert-art img.face { border-radius: 50%; object-fit: cover; }
     .likert-label {
       font-size: 11.5px;
       line-height: 1.2;
@@ -447,7 +457,11 @@
         <h1 id="qtext"></h1>
         <div class="options" id="options"></div>
         <div id="scaleWrap" hidden>
-          <input type="range" id="scaleInput" class="scale-slider" min="0" max="100" step="1" value="50" />
+          <div class="scale-row">
+            <img class="scale-face" src="assets/Unhappy.jpg" alt="" />
+            <input type="range" id="scaleInput" class="scale-slider" min="0" max="100" step="1" value="50" />
+            <img class="scale-face" src="assets/Happy.jpg" alt="" />
+          </div>
           <div class="scale-value" id="scaleValue">50</div>
           <div class="scale-labels">
             <span id="scaleLabelMin"></span>
@@ -774,13 +788,35 @@
     /* Un bouton Likert : chiffre (position dans la liste) en avant, libellé
      * court dessous. Partagé entre la mission d'entrée et la clôture —
      * toutes deux en 5 degrés depuis le 9 oct. */
-    function likertButton(opt, n, selected, onPick) {
+    var THUMB_ICONS = ['Vote - No.png', 'Vote - plutot pas d\'accord.png', 'Vote - Motus.png',
+      'Vote - plutot d\'accord.png', 'Vote - Yes.png'];
+
+    /* Pictogramme du niveau n (1-5) selon `q.art` : 'thumbs' = les cinq pouces
+     * du vote, 'faces' = visage triste/content aux deux extrémités seulement
+     * (les niveaux intermédiaires gardent leur chiffre). Sans `art` : null. */
+    function likertArt(q, n) {
+      if (q.art === 'thumbs') return { src: 'assets/' + THUMB_ICONS[n - 1], face: false };
+      if (q.art === 'faces' && n === 1) return { src: 'assets/Unhappy.jpg', face: true };
+      if (q.art === 'faces' && n === 5) return { src: 'assets/Happy.jpg', face: true };
+      return null;
+    }
+
+    function likertButton(opt, n, selected, onPick, art) {
       var b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('aria-pressed', String(selected));
       var num = document.createElement('span');
-      num.className = 'likert-n';
-      num.textContent = String(n);
+      if (art) {
+        num.className = 'likert-art';
+        var img = document.createElement('img');
+        img.src = art.src;
+        img.alt = '';
+        if (art.face) img.className = 'face';
+        num.appendChild(img);
+      } else {
+        num.className = 'likert-n';
+        num.textContent = String(n);
+      }
       var label = document.createElement('span');
       label.className = 'likert-label';
       label.textContent = opt.label;
@@ -829,7 +865,7 @@
         q.options.forEach(function (opt, i) {
           var b = likertButton(opt, i + 1, answers[q.key] === opt.key, function () {
             advance(q, opt.key);
-          });
+          }, likertArt(q, i + 1));
           optionsEl.appendChild(b);
         });
       }
@@ -1470,7 +1506,18 @@
           });
 
           box.appendChild(valueEl);
-          box.appendChild(slider);
+          if (q.art === 'faces') {
+            var row = document.createElement('div');
+            row.className = 'scale-row';
+            var fSad = document.createElement('img');
+            fSad.className = 'scale-face'; fSad.src = 'assets/Unhappy.jpg'; fSad.alt = '';
+            var fHappy = document.createElement('img');
+            fHappy.className = 'scale-face'; fHappy.src = 'assets/Happy.jpg'; fHappy.alt = '';
+            row.appendChild(fSad); row.appendChild(slider); row.appendChild(fHappy);
+            box.appendChild(row);
+          } else {
+            box.appendChild(slider);
+          }
           box.appendChild(labelsEl);
         } else {
           var opts = document.createElement('div');
@@ -1482,7 +1529,7 @@
                 el.setAttribute('aria-pressed', el === b ? 'true' : 'false');
               });
               fbSave(true);
-            });
+            }, likertArt(q, i + 1));
             opts.appendChild(b);
           });
           box.appendChild(opts);

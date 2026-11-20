@@ -64,11 +64,11 @@ PARTIE 1 — intro affichée au-dessus de chacune des 5 questions suivantes :
 → Pas du tout d'accord / Plutôt pas d'accord / Ni l'un ni l'autre / Plutôt
 d'accord / Tout à fait d'accord
 
-P1.1 "Instaurer le référendum d'initiative citoyenne."
-P1.2 "Introduire une part de proportionnelle aux élections législatives."
-P1.3 "Limiter à deux le nombre de mandats successifs identiques."
-P1.4 "Réduire le nombre de parlementaires."
-P1.5 "Rendre le vote obligatoire."
+P1.1 "Abaisser l'âge du droit de vote à 16 ans."
+P1.2 "Instaurer l'uniforme à l'école."
+P1.3 "Interdire les réseaux sociaux aux moins de 15 ans."
+P1.4 "Rendre obligatoire un service national universel, civil, pour tous les jeunes."
+P1.5 "La violence est parfois nécessaire pour obtenir des avancées sociales."
 
 PARTIE 2 :
 P2.a (curseur 0-100) "Sur une échelle de 0 à 100, quel sentiment

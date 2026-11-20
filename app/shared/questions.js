@@ -49,7 +49,8 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Instaurer le référendum d’initiative citoyenne.',
+    text: 'Abaisser l’âge du droit de vote à 16 ans.',
+    art: 'thumbs',
     options: agreeOptions('p1_1')
   },
   {
@@ -57,7 +58,8 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Introduire une part de proportionnelle aux élections législatives.',
+    text: 'Instaurer l’uniforme à l’école.',
+    art: 'thumbs',
     options: agreeOptions('p1_2')
   },
   {
@@ -65,7 +67,8 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Limiter à deux le nombre de mandats successifs identiques.',
+    text: 'Interdire les réseaux sociaux aux moins de 15 ans.',
+    art: 'thumbs',
     options: agreeOptions('p1_3')
   },
   {
@@ -73,7 +76,8 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Réduire le nombre de parlementaires.',
+    text: 'Rendre obligatoire un service national universel, civil, pour tous les jeunes.',
+    art: 'thumbs',
     options: agreeOptions('p1_4')
   },
   {
@@ -81,7 +85,8 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Rendre le vote obligatoire.',
+    text: 'La violence est parfois nécessaire pour obtenir des avancées sociales.',
+    art: 'thumbs',
     options: agreeOptions('p1_5')
   },
 
@@ -90,6 +95,7 @@ window.QUESTIONS = [
     key: 'p2_a',
     section: 'Partie 2',
     type: 'scale',
+    art: 'faces',
     text: 'Sur une échelle de 0 à 100, quel sentiment éprouvez-vous envers les personnes qui font partie d’un camp politique auquel vous vous opposez ?',
     scaleLabels: { min: '0 — très froid, défavorable', mid: '50 — ni chaleureux ni froid', max: '100 — très chaleureux, favorable' }
   },
@@ -99,6 +105,7 @@ window.QUESTIONS = [
     section: 'Partie 2',
     sectionIntro: 'Le thermomètre inversé.',
     type: 'scale',
+    art: 'faces',
     text: 'Selon vous, quel sentiment les personnes de ce camp éprouvent-elles envers les personnes comme vous ?',
     scaleLabels: { min: '0 — très froid, défavorable', mid: '50 — ni chaleureux ni froid', max: '100 — très chaleureux, favorable' }
   },
@@ -107,6 +114,7 @@ window.QUESTIONS = [
     section: 'Partie 2',
     sectionIntro: 'L’espoir de coopération.',
     type: 'choice',
+    art: 'faces',
     text: 'Je pense qu’il est possible de travailler avec les gens du camp adverse pour trouver les meilleures solutions à nos plus grands problèmes.',
     options: agreeOptions('p2_c')
   }
@@ -144,6 +152,7 @@ window.FEEDBACK = [
     // Miroir mot pour mot de p2_a (QUESTIONS, Partie 2).
     key: 'f1',
     type: 'scale',
+    art: 'faces',
     text: 'Sur une échelle de 0 à 100, quel sentiment éprouvez-vous envers les personnes qui font partie d’un camp politique auquel vous vous opposez ?',
     scaleMin: 0,
     scaleMax: 100,
@@ -153,6 +162,7 @@ window.FEEDBACK = [
     // Miroir mot pour mot de p2_b.
     key: 'f2',
     type: 'scale',
+    art: 'faces',
     text: 'Le thermomètre inversé — selon vous, quel sentiment les personnes de ce camp éprouvent-elles envers les personnes comme vous ?',
     scaleMin: 0,
     scaleMax: 100,
@@ -162,6 +172,7 @@ window.FEEDBACK = [
     // Miroir mot pour mot de p2_c, même échelle d'accord à 5 degrés.
     key: 'f3',
     type: 'choice',
+    art: 'faces',
     text: 'L’espoir de coopération — je pense qu’il est possible de travailler avec les gens du camp adverse pour trouver les meilleures solutions à nos plus grands problèmes.',
     options: agreeOptions('f3')
   },
