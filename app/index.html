@@ -1389,7 +1389,13 @@
         .then(function (r) {
           var me = App.participant;
           statements = orderFor(r[0], me ? me.id : 'x');
-          myVotes = r[1];
+          // Un vote donné à l'instant et encore en file d'envoi n'est pas
+          // encore en base : on le garde, sinon sa carte reviendrait à l'écran.
+          var merged = r[1];
+          Object.keys(myVotes).forEach(function (k) {
+            if (!(k in merged)) merged[k] = myVotes[k];
+          });
+          myVotes = merged;
           voteLoaded = true;
           renderVote();
         })
@@ -1407,6 +1413,10 @@
     function watchVote() {
       if (voteSubscribed) return;
       voteSubscribed = true;
+      // Filet : si le temps réel se tait, la liste se relit toutes les 15 s.
+      App.addReloader(function () {
+        if (App.session && App.session.vote_open) loadVote();
+      });
       App.pb.collection('statements').subscribe('*', function () {
         loadVote();
       }).catch(function (e) { console.warn('abonnement énoncés refusé', e); });

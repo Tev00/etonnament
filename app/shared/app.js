@@ -454,6 +454,9 @@
     apiBase: API_BASE,
 
     watchView: watchView,
+    /** Enregistre une relecture à rejouer toutes les 15 s (même filet que
+     *  watchView, pour une vue qui n'en est pas une, ex. la pile de vote). */
+    addReloader: function (fn) { viewReloaders.push(fn); },
 
     /* ---- Régie -----------------------------------------------------------
      * La console de régie DOIT être derrière un vrai compte, pas une URL
