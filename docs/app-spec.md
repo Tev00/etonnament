@@ -163,10 +163,11 @@ Une seule ligne, `key = "main"`. Tout le monde la lit, seule la régie l'écrit.
 | `propositions_open` | bool | `false` | saisie des propositions |
 | `vote_open` | bool | `false` | vote Polis |
 | `feedback_open` | bool | `false` | questionnaire de clôture |
-| `projection_view` | select | `idle` | `idle` \| `entry` \| `vote` \| `programme` |
+| `projection_view` | select | `idle` | `idle` \| `entry` \| `vote` \| `programme` \| `proposition` |
 | `projection_question` | text | `q1` | quelle question projeter |
 | `projection_page` | number | `0` | pagination des résultats de vote |
 | `text_summary` | text | `""` | résumé IA des propositions les plus consensuelles (§2.4), écrit par `/api/summarize-votes` |
+| `projection_proposition` | json | vide | ajouté le 20 nov. — la proposition projetée (`projection_view = proposition`) : `{id, problem, description, effect}`, texte *effectif* copié par le bouton « Projeter à l'écran » de la régie. Jamais de numéro de tablée : la projection ne lit pas `propositions` (§1.4), tout passe par `session`. |
 
 ### 1.8 `facilitators` — collection de type **auth**
 

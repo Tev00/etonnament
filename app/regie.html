@@ -1016,6 +1016,41 @@
       return p.modified ? (p.description_final || '') : (p.description || '');
     }
 
+    /* Projeter une proposition : copie du texte EFFECTIF (version régie si
+     * modifiée) dans `session.projection_proposition`, lisible par la
+     * projection, qui n'a pas accès à `propositions` (spec §1.4). Aucun
+     * numéro de tablée n'est copié. `id` ne sert qu'à la régie pour savoir
+     * quel bouton est actif. Rebasculer sur la proposition déjà projetée la
+     * retire de l'écran. */
+    function projectedId() {
+      var pp = App.session && App.session.projection_proposition;
+      return pp && App.session.projection_view === 'proposition' ? pp.id : null;
+    }
+    function toggleProjectProp(p) {
+      ok();
+      if (projectedId() === p.id) {
+        patch({ projection_view: 'idle' }).catch(fail);
+        return;
+      }
+      patch({
+        projection_view: 'proposition',
+        projection_proposition: {
+          id: p.id,
+          problem: p.problem || '',
+          description: effectiveText(p),
+          effect: p.modified ? (p.effect_final || '') : (p.effect || '')
+        }
+      }).catch(fail);
+    }
+    function syncProjectButtons() {
+      var cur = projectedId();
+      propListEl.querySelectorAll('[data-projprop]').forEach(function (b) {
+        var on = b.dataset.projprop === cur;
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Retirer de l’écran' : 'Projeter à l’écran';
+      });
+    }
+
     function loadProps() {
       return R().collection('propositions')
         .getFullList({ sort: 'island,created', requestKey: null })
@@ -1105,6 +1140,15 @@
               actions.appendChild(ub);
             }
 
+            if (p.status !== 'rejected') {
+              var pjb = document.createElement('button');
+              pjb.type = 'button';
+              pjb.dataset.projprop = p.id;
+              pjb.textContent = 'Projeter à l’écran';
+              pjb.addEventListener('click', function () { toggleProjectProp(p); });
+              actions.appendChild(pjb);
+            }
+
             var eb = document.createElement('button');
             eb.type = 'button';
             eb.textContent = propEditOpen[p.id] ? 'Fermer l’édition' : 'Modifier';
@@ -1130,6 +1174,7 @@
 
             propListEl.appendChild(row);
           });
+          syncProjectButtons();
         })
         .catch(fail);
     }
@@ -1418,6 +1463,7 @@
       if (document.activeElement !== islandsEl) islandsEl.value = s.islands_count;
 
       summaryPreview.textContent = s.text_summary || '';
+      syncProjectButtons();
 
       if (!rosterEl.childElementCount) loadRoster();
       if (!propListEl.childElementCount) loadProps();

@@ -12,7 +12,7 @@ const API = 'https://app.etonnamment.fr';
 export const FIELDS = [
   'stage', 'entry_open', 'islands_count', 'propositions_open',
   'vote_open', 'feedback_open', 'projection_view', 'projection_question',
-  'projection_page'
+  'projection_page', 'projection_proposition'
 ];
 
 export async function login() {
