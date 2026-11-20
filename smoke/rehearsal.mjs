@@ -64,6 +64,7 @@ class Bot {
   constructor(i, page) {
     this.i = i; this.page = page;
     this.done = { entry: false, island: null, props: false, vote: false, fb: false };
+    this.pqAnswered = new Set();   // questions du Pol' quiz déjà jouées (porte-plume)
     this.errors = [];
 
     /* Un participant sur dix laisse la mission en plan — cas que la spec dit
@@ -87,8 +88,16 @@ class Bot {
   ev(fn, arg) { return this.page.evaluate(fn, arg); }
 
   async answerEntry() {
-    const qs = await this.ev(() => window.QUESTIONS.map(q =>
-      ({ key: q.key, options: q.options.map(o => o.key) })));
+    // Deux types de question (questions.js) : `choice` (clés d'options) et
+    // `scale` (curseur, valeur chiffrée en texte).
+    const qs = await this.ev(() => window.QUESTIONS.map(q => ({
+      key: q.key, type: q.type,
+      options: q.options ? q.options.map(o => o.key) : null,
+      min: q.scaleMin !== undefined ? q.scaleMin : 0,
+      max: q.scaleMax !== undefined ? q.scaleMax : 100
+    })));
+    this.abandonsAt = this.abandonsAt === null ? null
+      : Math.min(this.abandonsAt, qs.length - 1);
 
     for (let k = 0; k < qs.length; k++) {
       if (this.abandonsAt === k) {
@@ -100,19 +109,14 @@ class Bot {
         return false;
       }
       await this.ev(a => window.App.saveAnswer(a.q, a.c),
-        { q: qs[k].key, c: pick(qs[k].options) });
+        { q: qs[k].key, c: qs[k].type === 'scale'
+          ? String(qs[k].min + Math.floor(Math.random() * (qs[k].max - qs[k].min + 1)))
+          : pick(qs[k].options) });
       await sleep(jitter(150, 900));
     }
 
-    // Ce que fait finish() dans l'app : marquer la mission finie, puis
-    // demander l'îlot au serveur.
-    const flagged = await this.ev(() => window.App.pb
-      .collection('participants')
-      .update(window.App.participant.id, { entry_done: true })
-      .then(() => true)
-      .catch(e => 'REFUSÉ ' + (e && e.status)));
-    if (flagged !== true) this.errors.push('entry_done: ' + flagged);
-
+    // Ce que fait finish() dans l'app : demander l'îlot au serveur. (Le hook
+    // pose `entry_done` lui-même : un participant ne peut plus l'écrire.)
     const island = await this.ev(() => window.App.assignIsland()
       .then(r => r.island).catch(e => 'ERREUR ' + (e && e.status)));
     if (typeof island === 'number') this.done.island = island;
@@ -181,13 +185,52 @@ class Bot {
     return r;
   }
 
+  /* Pol' quiz : une réponse par îlot, donnée par le « scribe » (ici le premier
+   * bot de la tablée). Même écriture que l'app : un enregistrement
+   * `polquiz_answers` par îlot, champ json `answers` fusionné question après
+   * question. Une tablée sur deux environ trouve la bonne réponse, pour que
+   * le classement final ait du relief. */
+  async answerPolquiz(qkey) {
+    const res = await this.ev(async a => {
+      try {
+        const q = window.POLQUIZ.filter(x => x.key === a.qkey)[0];
+        if (!q) return 'ERREUR question inconnue ' + a.qkey;
+        const good = Math.random() < 0.5;
+        const wrong = q.options.filter(o => o.key !== q.correct);
+        const choice = good ? q.correct
+          : wrong[Math.floor(Math.random() * wrong.length)].key;
+        let rec = null;
+        try {
+          rec = await window.App.pb.collection('polquiz_answers')
+            .getFirstListItem('island=' + a.island, { requestKey: null });
+        } catch (e) { rec = null; }
+        const given = Object.assign({}, (rec && rec.answers) || {});
+        given[a.qkey] = choice;
+        if (rec) await window.App.pb.collection('polquiz_answers')
+          .update(rec.id, { answers: given });
+        else await window.App.pb.collection('polquiz_answers')
+          .create({ island: a.island, answers: given });
+        return 'ok';
+      } catch (e) { return 'ERREUR ' + (e && e.status); }
+    }, { qkey, island: this.done.island });
+    if (res !== 'ok') this.errors.push('pol’ quiz: ' + res);
+    else this.pqAnswered.add(qkey);
+    return res;
+  }
+
   async feedback() {
     const answers = await this.ev(() => {
       const out = {};
       window.FEEDBACK.forEach(q => {
-        out[q.key] = q.type === 'choice'
-          ? q.options[Math.floor(Math.random() * q.options.length)].key
-          : 'Réponse de répétition.';
+        if (q.type === 'choice') {
+          out[q.key] = q.options[Math.floor(Math.random() * q.options.length)].key;
+        } else if (q.type === 'scale') {
+          const min = q.scaleMin !== undefined ? q.scaleMin : 0;
+          const max = q.scaleMax !== undefined ? q.scaleMax : 100;
+          out[q.key] = String(min + Math.floor(Math.random() * (max - min + 1)));
+        } else {
+          out[q.key] = 'Réponse de répétition.';
+        }
       });
       return out;
     });
@@ -217,6 +260,8 @@ async function report() {
               `(${bots.filter(b => b.abandoned).length} abandon(s) simulé(s))`);
   console.log('îlots            :', JSON.stringify(byIsland));
   console.log('propositions     :', done('props'), 'îlot(s) ont écrit');
+  console.log('pol’ quiz        :', bots.reduce((n, b) => n + b.pqAnswered.size, 0),
+              'réponse(s) de tablée données');
   console.log('vote             :', done('vote'), '/', N);
   console.log('clôture          :', done('fb'), '/', N);
 
@@ -263,6 +308,8 @@ for (const b of bots) {
 log(`${bots.filter(b => b.id).length}/${N} identités créées.`);
 
 let temp = null;
+const propsWritten = new Set();   // tablées qui ont déjà écrit leurs deux propositions
+const pqPlayed = new Set();   // « îlot:question » déjà joués — un seul scribe par tablée
 let lastPhase = '';
 
 // Boucle de suivi : on relit la session et on réagit, comme les téléphones.
@@ -270,7 +317,7 @@ for (;;) {
   s = await session();
 
   const phase = [s.entry_open && 'entrée', s.propositions_open && 'propositions',
-                 s.vote_open && 'vote', s.feedback_open && 'clôture']
+                 s.polquiz_open && 'pol’ quiz', s.vote_open && 'vote', s.feedback_open && 'clôture']
                  .filter(Boolean).join('+') || 'rien d’ouvert';
   if (phase !== lastPhase) { log('▸ phase :', phase, `— stage ${s.stage}`); lastPhase = phase; }
 
@@ -300,17 +347,36 @@ for (;;) {
   if (s.propositions_open) {
     // Un porte-plume par îlot, comme dans la salle : ce n'est pas dix
     // personnes qui écrivent, c'est une table.
+    // `propsWritten` est tenu PAR TABLÉE : marquer seulement le bot qui a écrit
+    // laissait ses voisins de table repasser « porte-plume » au tour suivant,
+    // et chaque tablée écrivait autant de fois qu'elle avait de membres.
     const byIsland = new Map();
-    bots.filter(b => b.done.island > 0 && !b.done.props)
+    bots.filter(b => b.done.island > 0 && !propsWritten.has(b.done.island))
         .forEach(b => { if (!byIsland.has(b.done.island)) byIsland.set(b.done.island, b); });
     if (byIsland.size) {
       log(`  propositions : ${byIsland.size} îlot(s) écrivent`);
+      byIsland.forEach((b, isl) => propsWritten.add(isl));
       for (const b of byIsland.values()) {
         await b.writeProposition(1);
         await sleep(jitter(300, 1200));
         await b.writeProposition(2);
         b.done.props = true;
       }
+    }
+  }
+
+  if (s.polquiz_open && s.polquiz_phase === 'question' && s.polquiz_question) {
+    // Un scribe par tablée répond à la question à l'écran, une fois.
+    const scribes = new Map();
+    bots.filter(b => b.done.island > 0 && !pqPlayed.has(b.done.island + ':' + s.polquiz_question))
+        .forEach(b => { if (!scribes.has(b.done.island)) scribes.set(b.done.island, b); });
+    scribes.forEach((b, isl) => pqPlayed.add(isl + ':' + s.polquiz_question));
+    if (scribes.size) {
+      log(`  pol’ quiz ${s.polquiz_question} : ${scribes.size} tablée(s) répondent`);
+      await Promise.all([...scribes.values()].map(async b => {
+        await sleep(jitter(500, 6000));   // le temps de se concerter
+        await b.answerPolquiz(s.polquiz_question);
+      }));
     }
   }
 
