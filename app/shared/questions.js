@@ -230,6 +230,22 @@ window.ISLAND_THEMES = [
 ];
 window.islandTheme = function (n) { return window.ISLAND_THEMES[n - 1] || ''; };
 
+/* Nom affiché d'une tablée : 1A, 1B, 2A, 2B… 5A, 5B. En base et dans les hooks
+ * la tablée reste le numéro 1..N (règles d'API, thèmes, tri) — seul l'affichage
+ * change. n = 1 → « 1A », 2 → « 1B », 3 → « 2A »… `islandFromLabel` fait le
+ * chemin inverse pour la saisie en régie (accepte aussi un simple numéro). */
+window.islandLabel = function (n) {
+  n = Number(n);
+  if (!(n >= 1)) return '';
+  return Math.ceil(n / 2) + (n % 2 ? 'A' : 'B');
+};
+window.islandFromLabel = function (txt) {
+  var t = String(txt == null ? '' : txt).trim().toUpperCase();
+  var m = /^(\d+)([AB])$/.exec(t);
+  if (m) return (parseInt(m[1], 10) - 1) * 2 + (m[2] === 'A' ? 1 : 2);
+  return /^\d+$/.test(t) ? parseInt(t, 10) : NaN;
+};
+
 /* ---------------------------------------------------------------------------
  * Annexe C : « Pol' quiz » — entre Îlots et Propositions.
  *

@@ -415,7 +415,7 @@
         cell.className = 'it-cell';
         var num = document.createElement('div');
         num.className = 'it-n';
-        num.textContent = String(n);
+        num.textContent = window.islandLabel(n);
         var t = document.createElement('div');
         t.className = 'it-t';
         t.textContent = window.islandTheme(n);
@@ -773,7 +773,7 @@
           var row = document.createElement('div');
           row.className = 'pq-rank-row';
           var isl = document.createElement('span');
-          isl.textContent = 'Tablée ' + r.island +
+          isl.textContent = 'Tablée ' + window.islandLabel(r.island) +
             (window.islandTheme(r.island) ? ' · ' + window.islandTheme(r.island) : '');
           var score = document.createElement('span');
           score.textContent = r.correct + ' bonne(s) réponse(s)';

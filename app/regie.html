@@ -661,7 +661,7 @@
             if (n === 0 && !members.length) return;
 
             var box = el('div', 'pr-isl');
-            var title = (n === 0 ? 'Sans tablée' : 'Tablée ' + n +
+            var title = (n === 0 ? 'Sans tablée' : 'Tablée ' + window.islandLabel(n) +
               (window.islandTheme(n) ? ' · ' + window.islandTheme(n) : ''));
 
             // Une tablée vide reste listée — savoir qu'une table est vide fait
@@ -891,7 +891,7 @@
 
               var n = document.createElement('span');
               n.className = 'isl-n' + (isl === 0 ? ' unassigned' : '');
-              n.textContent = isl === 0 ? 'sans tablée' : 'tablée ' + isl +
+              n.textContent = isl === 0 ? 'sans tablée' : 'tablée ' + window.islandLabel(isl) +
                 (window.islandTheme(isl) ? ' · ' + window.islandTheme(isl) : '');
 
               var c = document.createElement('span');
@@ -906,9 +906,9 @@
                 b.textContent = shortName(m.username);
                 b.title = 'Déplacer ' + m.username;
                 b.addEventListener('click', function () {
-                  var target = prompt('Déplacer ' + m.username + ' vers quelle tablée ? (0 = aucun)', m.island || '');
+                  var target = prompt('Déplacer ' + m.username + ' vers quelle tablée ? (ex. 3B ; 0 = aucun)', window.islandLabel(m.island));
                   if (target === null) return;
-                  var num = parseInt(target, 10);
+                  var num = window.islandFromLabel(target);
                   if (isNaN(num) || num < 0) return fail('numéro de tablée invalide');
                   ok();
                   R().collection('participants').update(m.id, { island: num })
@@ -1211,7 +1211,7 @@
             tag.className = 'tag ' + p.status;
             tag.textContent = p.status;
             var isl = document.createElement('strong');
-            isl.textContent = 'Tablée ' + p.island +
+            isl.textContent = 'Tablée ' + window.islandLabel(p.island) +
               (window.islandTheme(p.island) ? ' · ' + window.islandTheme(p.island) : '');
             head.appendChild(isl); head.appendChild(tag);
             if (p.modified) {
@@ -1471,7 +1471,7 @@
         var row = document.createElement('div');
         row.className = 'pq-rank-row';
         var isl = document.createElement('span');
-        isl.textContent = 'Tablée ' + r.island +
+        isl.textContent = 'Tablée ' + window.islandLabel(r.island) +
           (window.islandTheme(r.island) ? ' · ' + window.islandTheme(r.island) : '');
         var score = document.createElement('span');
         score.textContent = r.correct + ' bonne(s) réponse(s)';

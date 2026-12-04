@@ -494,7 +494,7 @@
       <p class="step muted">Votre tablée</p>
       <div class="island-big" id="islandBig">—</div>
       <p class="island-theme" id="islandTheme" hidden></p>
-      <p class="muted" id="islandHint">Rejoignez la table qui porte ce numéro.</p>
+      <p class="muted" id="islandHint">Rejoignez la table qui porte ce code.</p>
       <img class="island-art" src="assets/Table 3.png" alt="" />
     </section>
 
@@ -924,8 +924,8 @@
     function setIsland(n) {
       myIsland = n || 0;
       islandBadge.hidden = !(myIsland > 0);
-      islandBadgeN.textContent = myIsland || '';
-      islandBig.textContent = myIsland || '—';
+      islandBadgeN.textContent = window.islandLabel(myIsland);
+      islandBig.textContent = myIsland > 0 ? window.islandLabel(myIsland) : '—';
       var theme = myIsland > 0 ? window.islandTheme(myIsland) : '';
       islandThemeEl.textContent = theme;
       islandThemeEl.hidden = !theme;
