@@ -248,12 +248,15 @@
       background: #fff;
       color: var(--ink);
     }
-    .prop textarea { min-height: 88px; resize: vertical; }
+    /* Les trois champs grandissent avec leur texte (autoGrow() en JS) : on doit
+       pouvoir relire tout ce qui a été écrit sans faire défiler dans la boîte. */
+    .prop textarea { resize: none; overflow: hidden; line-height: 1.4; display: block; }
     .prop input:focus, .prop textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
     .prop-foot {
       display: flex; align-items: center; justify-content: space-between;
       gap: 12px; margin-top: 14px;
     }
+    .field-count { text-align: right; margin-top: 3px; }
     .count { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
     .count.over { color: var(--warn); font-weight: 600; }
     .prop-state { font-size: 13px; color: var(--ink-muted); }
@@ -999,7 +1002,7 @@
      * téléphones sur la même proposition, c'est donc normal — d'où la
      * synchronisation en direct, et la règle de ne jamais écraser un champ
      * que quelqu'un est en train de remplir. */
-    var MAX_DESC = 300;
+    var MAX_WORDS = 300;   // par champ (constat, proposition, effet)
     var PROP_SLOTS = 2;
 
     var propsWrap = document.getElementById('propsWrap');
@@ -1013,10 +1016,40 @@
         problem: document.getElementById('p' + slot + 'problem'),
         description: document.getElementById('p' + slot + 'desc'),
         effect: document.getElementById('p' + slot + 'effect'),
-        count: document.getElementById('p' + slot + 'count'),
+        counts: {
+          problem: document.getElementById('p' + slot + 'problemCount'),
+          description: document.getElementById('p' + slot + 'descCount'),
+          effect: document.getElementById('p' + slot + 'effectCount')
+        },
         state: document.getElementById('p' + slot + 'state'),
         box: document.getElementById('p' + slot + 'box')
       };
+    }
+
+    /* Limite en MOTS. Un maxlength compte des caractères : on coupe donc à la
+       main, juste après le 300e mot (les espaces et retours à la ligne avant
+       sont conservés). */
+    function countWords(str) {
+      var m = str.match(/\S+/g);
+      return m ? m.length : 0;
+    }
+    function clampWords(str) {
+      var re = /\S+/g, n = 0, m;
+      while ((m = re.exec(str)) !== null) {
+        if (++n === MAX_WORDS) return str.slice(0, m.index + m[0].length);
+      }
+      return str;
+    }
+    function autoGrow(el) {
+      el.style.height = 'auto';
+      if (!el.scrollHeight) return;        // caché : on réessaiera à l'affichage
+      el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px';
+    }
+    function updateFieldCount(f, key) {
+      var n = countWords(f[key].value);
+      f.counts[key].textContent = n + ' / ' + MAX_WORDS + ' mots';
+      f.counts[key].classList.toggle('over', n >= MAX_WORDS);
+      autoGrow(f[key]);
     }
 
     function buildProps() {
@@ -1031,28 +1064,39 @@
         box.innerHTML =
           '<h2>Proposition ' + (s + 1) + '</h2>' +
           '<label for="p' + s + 'problem">Le constat</label>' +
-          '<input id="p' + s + 'problem" type="text" maxlength="1000" />' +
+          '<textarea id="p' + s + 'problem" rows="2"></textarea>' +
+          '<div class="count field-count" id="p' + s + 'problemCount"></div>' +
           '<label for="p' + s + 'desc">La proposition, en deux phrases</label>' +
-          '<textarea id="p' + s + 'desc" maxlength="' + MAX_DESC + '"></textarea>' +
+          '<textarea id="p' + s + 'desc" rows="3"></textarea>' +
+          '<div class="count field-count" id="p' + s + 'descCount"></div>' +
           '<label for="p' + s + 'effect">L’effet attendu</label>' +
-          '<input id="p' + s + 'effect" type="text" maxlength="200" />' +
+          '<textarea id="p' + s + 'effect" rows="2"></textarea>' +
+          '<div class="count field-count" id="p' + s + 'effectCount"></div>' +
           '<div class="prop-foot">' +
             '<span class="prop-state" id="p' + s + 'state"></span>' +
-            '<span class="count" id="p' + s + 'count"></span>' +
           '</div>';
         propsEl.appendChild(box);
       }
 
       for (var i = 0; i < PROP_SLOTS; i++) bindProp(i);
+
+      // Les champs sont dimensionnés quand ils sont visibles (scrollHeight = 0
+      // tant que la section est cachée) et quand la largeur change.
+      if (window.ResizeObserver) {
+        new window.ResizeObserver(function () {
+          propsEl.querySelectorAll('textarea').forEach(autoGrow);
+        }).observe(propsEl);
+      }
     }
 
     function bindProp(slot) {
       var f = propFields(slot);
 
-      function onInput() {
-        var len = f.description.value.length;
-        f.count.textContent = len + ' / ' + MAX_DESC;
-        f.count.classList.toggle('over', len >= MAX_DESC);
+      function onInput(ev) {
+        var el = ev.target;
+        var clamped = clampWords(el.value);
+        if (clamped !== el.value) el.value = clamped;   // collage trop long
+        ['problem', 'description', 'effect'].forEach(function (k) { updateFieldCount(f, k); });
 
         // Débounce : on écrit pendant qu'on tape, mais pas à chaque lettre.
         if (saveTimers[slot]) clearTimeout(saveTimers[slot]);
@@ -1114,7 +1158,7 @@
       f.box.classList.toggle('locked', !!locked);
       [f.problem, f.description, f.effect].forEach(function (el) { el.disabled = !!locked; });
 
-      f.count.textContent = f.description.value.length + ' / ' + MAX_DESC;
+      ['problem', 'description', 'effect'].forEach(function (k) { updateFieldCount(f, k); });
       f.state.textContent = !rec ? ''
         : rec.status === 'validated' ? 'retenue par la régie'
         : rec.status === 'rejected' ? 'écartée'

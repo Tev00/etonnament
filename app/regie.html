@@ -118,8 +118,11 @@
     .prop-edit label { display: block; font-size: 12px; color: var(--ink-muted); margin: 8px 0 3px; }
     .prop-edit textarea {
       width: 100%; font: inherit; font-size: 14px; padding: 6px 8px;
-      border: 1px solid var(--line); border-radius: var(--radius); resize: vertical;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      resize: none; overflow: hidden; line-height: 1.4; display: block;
     }
+    .prop-edit .word-count { font-size: 12px; color: var(--ink-muted); text-align: right; margin-top: 2px; }
+    .prop-edit .word-count.over { color: var(--warn, #b3392b); font-weight: 600; }
     .prop-edit-actions { display: flex; gap: 8px; margin-top: 8px; }
 
     .pq-rank-row {
@@ -1318,6 +1321,40 @@
         .catch(fail);
     }
 
+    /* Mêmes règles que la saisie participant (index.html) : 300 mots par champ,
+       et la boîte grandit avec son texte pour que tout soit visible. */
+    var EDIT_MAX_WORDS = 300;
+    function editWordCount(str) { var m = str.match(/\S+/g); return m ? m.length : 0; }
+    function editClampWords(str) {
+      var re = /\S+/g, n = 0, m;
+      while ((m = re.exec(str)) !== null) {
+        if (++n === EDIT_MAX_WORDS) return str.slice(0, m.index + m[0].length);
+      }
+      return str;
+    }
+    function growTextarea(box) {
+      box.style.height = 'auto';
+      if (!box.scrollHeight) return;      // pas encore affiché : réessayé plus bas
+      box.style.height = (box.scrollHeight + box.offsetHeight - box.clientHeight) + 'px';
+    }
+    function limitedTextarea(ta) {
+      var counter = document.createElement('div');
+      counter.className = 'word-count';
+      function refresh() {
+        var clamped = editClampWords(ta.value);
+        if (clamped !== ta.value) ta.value = clamped;
+        var n = editWordCount(ta.value);
+        counter.textContent = n + ' / ' + EDIT_MAX_WORDS + ' mots';
+        counter.classList.toggle('over', n >= EDIT_MAX_WORDS);
+        growTextarea(ta);
+      }
+      ta.addEventListener('input', refresh);
+      refresh();
+      // La boîte n'est dans le DOM qu'après return : on redimensionne ensuite.
+      setTimeout(refresh, 0);
+      return counter;
+    }
+
     function buildEditBox(p) {
       var box = document.createElement('div');
       box.className = 'prop-edit';
@@ -1356,7 +1393,9 @@
       editActions.appendChild(cancelBtn);
 
       box.appendChild(descLabel); box.appendChild(descTa);
+      box.appendChild(limitedTextarea(descTa));
       box.appendChild(effectLabel); box.appendChild(effectTa);
+      box.appendChild(limitedTextarea(effectTa));
       box.appendChild(editActions);
       return box;
     }
