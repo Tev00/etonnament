@@ -259,7 +259,7 @@ window.islandFromLabel = function (txt) {
  *
  * Contenu remplacé le 4 déc. (thème fiscalité : 5 questions, une par paire de
  * tablées, dans l'ordre des thèmes). Les deux questions de rechange ci-dessous
- * sont celles du 20 nov. (jeunesse) et n'ont pas été refaites.
+ * sont désormais trois (pq_spare, pq_spare2, pq_spare3), refaites le 4 déc.
  * Précédent : 20 nov. (thème jeunesse : 9 questions). Les deux
  * dernières entrées, `spare: true`, sont des questions de secours — jamais
  * jouées dans l'enchaînement normal des questions principales, sélectionnables à la
@@ -345,32 +345,47 @@ window.POLQUIZ = [
   {
     key: 'pq_spare',
     spare: true,
-    category: 'Question de rechange 1',
-    text: 'Face à la mobilisation lycéenne, le gouvernement a annoncé le 26 octobre 2026 que Parcoursup serait remplacé. À partir de quand ?',
+    category: 'Question de rechange 1 · La charge de la dette',
+    text: 'Combien l’État prévoit-il de payer en intérêts de sa dette en 2027 ?',
     options: [
-      { key: 'pq_spare_c1', label: '2027' },
-      { key: 'pq_spare_c2', label: '2028' },
-      { key: 'pq_spare_c3', label: '2030' },
-      { key: 'pq_spare_c4', label: 'Aucune date n’a été donnée' }
+      { key: 'pq_spare_c1', label: '9 Md€' },
+      { key: 'pq_spare_c2', label: '31 Md€' },
+      { key: 'pq_spare_c3', label: '61 Md€' },
+      { key: 'pq_spare_c4', label: '91 Md€' }
     ],
-    correct: 'pq_spare_c2',
-    explanation: 'Le gouvernement a annoncé le remplacement de Parcoursup à la rentrée 2028, avec des aménagements dès la session 2027. Un comité de lycéens et d’enseignants doit rendre ses conclusions fin novembre 2026.',
-    source: 'Ministère de l’Éducation nationale, communiqué du 26 octobre 2026.'
+    correct: 'pq_spare_c4',
+    explanation: 'La charge des intérêts devrait atteindre 91,2 milliards d’euros en 2027, contre 79,2 milliards en 2026 : davantage que tout le budget de l’Éducation nationale (89,1 milliards d’euros), autant d’argent qui ne peut financer ni services publics ni baisses d’impôts.',
+    source: 'Projet de loi de finances pour 2027 (vie-publique.fr).'
   },
   {
     key: 'pq_spare2',
     spare: true,
-    category: 'Question de rechange 2',
-    text: 'Le gouvernement a annoncé un plafond du nombre d’élèves par classe de seconde. Lequel ?',
+    category: 'Question de rechange 2 · La flat tax',
+    text: 'Depuis 2018, la flat tax impose à 30 % tout compris les revenus de l’épargne des ménages (dividendes, intérêts, plus-values). Qu’ont constaté les évaluations officielles ?',
     options: [
-      { key: 'pq_spare2_c1', label: '24 élèves' },
-      { key: 'pq_spare2_c2', label: '28 élèves' },
-      { key: 'pq_spare2_c3', label: '32 élèves' },
-      { key: 'pq_spare2_c4', label: '35 élèves' }
+      { key: 'pq_spare2_c1', label: 'Une forte hausse de l’investissement' },
+      { key: 'pq_spare2_c2', label: 'Une forte hausse des dividendes versés, sans effet identifié sur l’investissement' },
+      { key: 'pq_spare2_c3', label: 'Une baisse des dividendes' },
+      { key: 'pq_spare2_c4', label: 'Un doublement des recettes' }
     ],
     correct: 'pq_spare2_c2',
-    explanation: 'Le plafond de 28 élèves par classe de seconde fait partie des annonces du 26 octobre 2026.',
-    source: 'Ministère de l’Éducation nationale, communiqué du 26 octobre 2026.'
+    explanation: 'Les dividendes versés aux ménages ont augmenté de 60 % en 2018, pour atteindre 23,2 milliards d’euros, sans effet identifié sur l’investissement.',
+    source: 'France Stratégie, Comité d’évaluation des réformes de la fiscalité du capital, rapports 2020 à 2023.'
+  },
+  {
+    key: 'pq_spare3',
+    spare: true,
+    category: 'Question de rechange 3 · Les prélèvements obligatoires',
+    text: 'Quel pays de l’Union européenne a le taux de prélèvements obligatoires le plus élevé en 2025 ?',
+    options: [
+      { key: 'pq_spare3_c1', label: 'Le Danemark' },
+      { key: 'pq_spare3_c2', label: 'La Suède' },
+      { key: 'pq_spare3_c3', label: 'La France' },
+      { key: 'pq_spare3_c4', label: 'La Belgique' }
+    ],
+    correct: 'pq_spare3_c3',
+    explanation: '46,0 % du PIB en France, contre 40,7 % en moyenne dans l’Union européenne (43,6 % selon la méthode nationale de l’Insee).',
+    source: 'Eurostat, octobre 2026 ; Insee, comptes nationaux 2025.'
   }
 ];
 

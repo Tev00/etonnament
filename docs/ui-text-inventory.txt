@@ -143,75 +143,57 @@ bouton — rien n'est plus cliquable).
 lui-même ne s'affiche QUE sur la projection, jamais sur les téléphones —
 décision Paul, même logique que les résultats de vote]
 
-Les 9 questions + 2 questions de rechange (window.POLQUIZ dans
+Les 5 questions + 3 questions de rechange (window.POLQUIZ dans
 shared/questions.js — "correct" marque la bonne réponse, "explanation"/
 "source" ne s'affichent qu'à la révélation) :
 
-Q1 · Les conditions d'étude
-   "Qui est responsable de la construction et de l'entretien des lycées publics ?"
-   → Le département / La commune / L'État / **La région**
-   Explication : Depuis les lois de décentralisation, les lycées relèvent des régions, les collèges des départements et les écoles des communes. L'État recrute et paie les enseignants.
-   Source : Code de l'éducation, articles L. 214-6 (lycées), L. 213-2 (collèges) et L. 212-4 (écoles).
+Q1 · La taxation des grandes fortunes
+   "Le patrimoine cumulé des 500 plus grandes fortunes professionnelles de France représente environ quelle part de tout ce que le pays produit en un an (son PIB) ?"
+   → 5 % / 15 % / **35 %** / 75 %
+   Explication : Ces 500 fortunes totalisent 1 076 milliards d'euros en 2026, pour un PIB de 2 991 milliards d'euros en 2025, soit environ 36 %. Ce patrimoine a été multiplié par 6,6 entre 2003 et 2025. Il est constitué surtout de parts d'entreprises.
+   Source : Classement Challenges 2026 ; Insee, comptes de la Nation 2025 ; Observatoire des inégalités, juin 2026.
 
-Q2 · L'orientation et l'accès aux études supérieures
-   "Parmi les bacheliers qui s'inscrivent en licence juste après le bac, quelle part obtient sa licence en 3 ou 4 ans ?"
-   → 20 % / **40 %** / 60 % / 80 %
-   Explication : 40,3 % des bacheliers 2020 inscrits en première année de licence l'ont obtenue en 3 ou 4 ans, soit 5,4 points de moins que la génération précédente.
-   Source : Ministère de l'Enseignement supérieur, SIES, Note Flash « Parcours et réussite en licence », novembre 2025.
+Q2 · La fiscalité de l'héritage
+   "74 % des Français souhaitent baisser les droits de succession. Après avoir reçu des explications sur leur fonctionnement réel, quelle part maintient ce souhait ?"
+   → 14 % / **44 %** / 64 % / 74 %
+   Explication : Une fois informés du niveau réel des droits, seuls 44 % maintiennent leur souhait de baisse. Moins d'une succession sur deux donne lieu au paiement de droits, et chaque enfant peut recevoir 100 000 euros de chacun de ses parents sans en payer.
+   Source : YouGov pour MoneyVox, octobre 2025 ; article 779 du Code général des impôts (BOFiP, BOI-ENR-DMTG-10-50-20).
 
-Q3 · La relation entre les jeunes et les forces de l'ordre
-   "Quelle part des Français fait confiance à la police ?"
-   → 35 % / 50 % / **65 %** / 80 %
-   Explication : 65 % des Français font confiance à la police, contre 45 % aux tribunaux et 15 % aux partis politiques. C'est au-dessus de la moyenne des pays de l'OCDE.
-   Source : OCDE, Enquête sur les déterminants de la confiance dans les institutions publiques, résultats 2026 pour la France.
+Q3 · La répartition de l'impôt entre les ménages
+   "Quelle part des foyers fiscaux paie l'impôt sur le revenu ?"
+   → 27 % / **47 %** / 67 % / 87 %
+   Explication : En 2025, 20,1 millions de foyers ont payé l'impôt sur le revenu, soit 47,7 % des foyers fiscaux, la proportion la plus élevée depuis 2012. Les 10 % de foyers aux revenus les plus élevés paient 73 % de cet impôt. Tous les ménages paient en revanche la TVA et la CSG.
+   Source : DGFiP Statistiques n° 53, 10 novembre 2026.
 
-Q4 · La relation des jeunes à l'autorité
-   "Depuis quand la loi française interdit-elle explicitement aux parents les violences éducatives (fessée, gifle, humiliation) ?"
-   → 1989 / 2005 / **2019** / Il n'existe aucune interdiction explicite
-   Explication : La loi du 10 juillet 2019 a inscrit dans le Code civil que « l'autorité parentale s'exerce sans violences physiques ou psychologiques ».
-   Source : Loi n° 2019-721 du 10 juillet 2019 relative à l'interdiction des violences éducatives ordinaires (JO du 11 juillet 2019), article 371-1 du Code civil.
+Q4 · L'utilisation de l'argent public
+   "Quelle part du budget de l'Éducation nationale sert en réalité à payer les retraites des fonctionnaires ?"
+   → 5 % / 12 % / 22 % / **32 %**
+   Explication : Selon l'annexe du projet de budget 2027, 28,5 milliards d'euros sur les 89,1 milliards du budget de l'Éducation nationale financent les pensions des fonctionnaires, cotisations employeur et salariales confondues. En moyenne, 13 % des crédits des ministères vont aux retraites, et jusqu'à 30 % au ministère de l'Intérieur. Ces montants étaient publics mais peu lisibles. Le Conseil d'analyse économique estime de son côté que la convention comptable actuelle surévalue ce coût.
+   Source : Projet de loi de finances pour 2027, annexe sur les pensions par ministère (direction du budget, octobre 2026) ; Conseil d'analyse économique, focus « Retraite des fonctionnaires », septembre 2025.
 
-Q5 · Les jeunes et le numérique
-   "Quelle part des étudiants français a déjà utilisé l'IA générative dans le cadre de ses études ?"
-   → Environ 30 % / Environ 50 % / Environ 70 % / **Plus de 90 %**
-   Explication : Plus de neuf étudiants sur dix ont déjà utilisé l'IA générative pour leurs études, près d'un sur deux au quotidien, et 40 % reconnaissent l'avoir utilisée pour produire tout ou partie d'un devoir.
-   Source : Ipsos pour l'EPITA, Observatoire des usages de l'IA par les étudiants, enquête du 2 au 18 janvier 2026 auprès de 1 000 étudiants.
+Q5 · Les taxes sur la consommation et l'énergie
+   "Aujourd'hui, quelle part du prix d'un litre de gazole correspond à des taxes ?"
+   → 14 % / 24 % / **44 %** / 74 %
+   Explication : Fin août 2026, sur un litre de gazole à 2,23 euros, les taxes représentaient 0,98 euro, soit 43,9 % : 27,2 % pour l'accise (ex-TICPE) et 16,7 % pour la TVA. Le chiffre de « 60 % de taxes », encore souvent repris, date d'un gazole autour de 1,40 euro : l'accise étant un montant fixe par litre, sa part baisse quand le prix du pétrole monte.
+   Source : Bulletin pétrolier hebdomadaire de la Commission européenne, semaine du 24 août 2026, repris par Connaissance des énergies ; tarifs d'accise 2026 (0,6075 euro par litre de gazole).
 
-Q6 · La confiance des jeunes en leur avenir
-   "Selon une enquête menée cet été auprès de 3 000 jeunes de 18 à 29 ans, quelle part estime que les responsables politiques comprennent leurs difficultés quotidiennes ?"
-   → 10 % / **25 %** / 45 % / 65 %
-   Explication : Un quart seulement des 18-29 ans jugent que les responsables politiques comprennent leurs difficultés quotidiennes, et 78 % estiment qu'ils préparent mal leur avenir.
-   Source : Ipsos BVA pour Aix-Marseille Université (consultation Jeunesse 2027), enquête du 23 juillet au 5 août 2026 auprès de 3 030 jeunes de 18 à 29 ans.
+Question de rechange 1 · La charge de la dette (jamais jouée automatiquement — bouton dédié en régie)
+   "Combien l'État prévoit-il de payer en intérêts de sa dette en 2027 ?"
+   → 9 Md€ / 31 Md€ / 61 Md€ / **91 Md€**
+   Explication : La charge des intérêts devrait atteindre 91,2 milliards d'euros en 2027, contre 79,2 milliards en 2026 : davantage que tout le budget de l'Éducation nationale (89,1 milliards d'euros), autant d'argent qui ne peut financer ni services publics ni baisses d'impôts.
+   Source : Projet de loi de finances pour 2027 (vie-publique.fr).
 
-Q7 · Les croyances et les valeurs des jeunes
-   "Combien d'adultes ont été baptisés dans l'Église catholique en France à Pâques 2026 ?"
-   → Environ 1 300 / Environ 4 000 / **Environ 13 000** / Environ 40 000
-   Explication : 13 234 adultes ont été baptisés à Pâques 2026, plus du triple de 2016 (4 124), ainsi que plus de 8 000 adolescents. Un quart des adultes baptisés sont étudiants. Cette hausse contraste avec le recul général de la pratique catholique en France.
-   Source : Conférence des évêques de France, enquête annuelle sur le catéchuménat, mars 2026.
+Question de rechange 2 · La flat tax (jamais jouée automatiquement — bouton dédié en régie)
+   "Depuis 2018, la flat tax impose à 30 % tout compris les revenus de l'épargne des ménages (dividendes, intérêts, plus-values). Qu'ont constaté les évaluations officielles ?"
+   → Une forte hausse de l'investissement / **Une forte hausse des dividendes versés, sans effet identifié sur l'investissement** / Une baisse des dividendes / Un doublement des recettes
+   Explication : Les dividendes versés aux ménages ont augmenté de 60 % en 2018, pour atteindre 23,2 milliards d'euros, sans effet identifié sur l'investissement.
+   Source : France Stratégie, Comité d'évaluation des réformes de la fiscalité du capital, rapports 2020 à 2023.
 
-Q8 · La manière dont les jeunes se font entendre
-   "Entre 1900 et 2006, comment les campagnes de résistance non violentes s'en sont-elles sorties, comparées aux campagnes violentes ?"
-   → Elles ont réussi moitié moins souvent / Elles ont réussi aussi souvent / **Elles ont réussi environ deux fois plus souvent** / Elles ont réussi dix fois plus souvent
-   Explication : Sur plus de 300 campagnes étudiées, les campagnes non violentes ont atteint leurs objectifs dans 53 % des cas, contre 26 % pour les campagnes violentes.
-   Source : Erica Chenoweth et Maria J. Stephan, Why Civil Resistance Works, Columbia University Press, 2011.
-
-Q9 · La santé mentale des jeunes
-   "En 2024, quelle part des lycéens présente un risque important de dépression ?"
-   → Environ 5 % / **Environ 19 %** / Environ 35 % / Environ 50 %
-   Explication : 18,9 % des lycéens présentent un risque important de dépression en 2024, contre 15,4 % en 2022. L'écart entre filles (25,7 %) et garçons (11,7 %) est d'environ 14 points.
-   Source : Santé publique France, « La santé mentale et le bien-être des collégiens et lycéens en France hexagonale », résultats de l'enquête EnCLASS 2024, juin 2026.
-
-Question de rechange 1 (jamais jouée automatiquement — bouton dédié en régie)
-   "Face à la mobilisation lycéenne, le gouvernement a annoncé le 26 octobre 2026 que Parcoursup serait remplacé. À partir de quand ?"
-   → 2027 / **2028** / 2030 / Aucune date n'a été donnée
-   Explication : Le gouvernement a annoncé le remplacement de Parcoursup à la rentrée 2028, avec des aménagements dès la session 2027. Un comité de lycéens et d'enseignants doit rendre ses conclusions fin novembre 2026.
-   Source : Ministère de l'Éducation nationale, communiqué du 26 octobre 2026.
-
-Question de rechange 2 (jamais jouée automatiquement — bouton dédié en régie)
-   "Le gouvernement a annoncé un plafond du nombre d'élèves par classe de seconde. Lequel ?"
-   → 24 élèves / **28 élèves** / 32 élèves / 35 élèves
-   Explication : Le plafond de 28 élèves par classe de seconde fait partie des annonces du 26 octobre 2026.
-   Source : Ministère de l'Éducation nationale, communiqué du 26 octobre 2026.
+Question de rechange 3 · Les prélèvements obligatoires (jamais jouée automatiquement — bouton dédié en régie)
+   "Quel pays de l'Union européenne a le taux de prélèvements obligatoires le plus élevé en 2025 ?"
+   → Le Danemark / La Suède / **La France** / La Belgique
+   Explication : 46,0 % du PIB en France, contre 40,7 % en moyenne dans l'Union européenne (43,6 % selon la méthode nationale de l'Insee).
+   Source : Eurostat, octobre 2026 ; Insee, comptes nationaux 2025.
 
 --- Propositions (stage = propositions) ---
 "Vos propositions"

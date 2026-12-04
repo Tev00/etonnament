@@ -280,6 +280,7 @@
           <button id="polquizReveal" type="button">Révéler la réponse</button>
           <button id="polquizSpare" type="button" data-spare="0">Rechange 1</button>
           <button id="polquizSpare2" type="button" data-spare="1">Rechange 2</button>
+          <button id="polquizSpare3" type="button" data-spare="2">Rechange 3</button>
           <button id="polquizFinish" type="button">Terminer — calculer le classement</button>
           <button id="polquizReset" type="button">Recommencer</button>
         </div>
@@ -1542,7 +1543,7 @@
       patch({ polquiz_phase: 'reveal' }).catch(fail);
     });
 
-    [polquizSpareBtn, document.getElementById('polquizSpare2')].forEach(function (btn) {
+    [polquizSpareBtn, document.getElementById('polquizSpare2'), document.getElementById('polquizSpare3')].forEach(function (btn) {
       btn.addEventListener('click', function () {
         ok();
         var spare = POLQUIZ.filter(function (q) { return q.spare; })[Number(btn.dataset.spare)];
