@@ -49,7 +49,7 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Abaisser l’âge du droit de vote à 16 ans.',
+    text: 'Instaurer un impôt minimum de 2 % sur les patrimoines de plus de 100 millions d’euros (taxe Zucman).',
     art: 'thumbs',
     options: agreeOptions('p1_1')
   },
@@ -58,7 +58,7 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Instaurer l’uniforme à l’école.',
+    text: 'Augmenter la taxe carbone sur les carburants et le chauffage pour lutter contre le changement climatique.',
     art: 'thumbs',
     options: agreeOptions('p1_2')
   },
@@ -67,7 +67,7 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Interdire les réseaux sociaux aux moins de 15 ans.',
+    text: 'Faire payer l’impôt sur le revenu à tous les ménages, même de façon symbolique.',
     art: 'thumbs',
     options: agreeOptions('p1_3')
   },
@@ -76,7 +76,7 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Rendre obligatoire un service national universel, civil, pour tous les jeunes.',
+    text: 'Baisser les impôts, quitte à réduire les services publics.',
     art: 'thumbs',
     options: agreeOptions('p1_4')
   },
@@ -85,7 +85,7 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'La violence est parfois nécessaire pour obtenir des avancées sociales.',
+    text: 'Taxer à 100 % la part d’un héritage qui dépasse 12 millions d’euros.',
     art: 'thumbs',
     options: agreeOptions('p1_5')
   },
@@ -211,24 +211,21 @@ window.FEEDBACK = [
 ];
 
 /* ---------------------------------------------------------------------------
- * Thèmes des tablées (ajouté le 20 nov.) : un thème par tablée, dans l'ordre
- * — tablée 1 = premier thème, etc. Ce sont aussi les thèmes des questions 1 à
- * 9 du Pol' quiz. Une tablée au-delà de la neuvième n'a pas de thème : les
- * surfaces n'affichent alors que son numéro. `islandTheme(n)` rend '' si
- * rien n'est défini.
+ * Thèmes des tablées (révisé le 4 déc.) : un thème par PAIRE de tablées — 1A et
+ * 1B partagent le premier thème, 2A et 2B le deuxième, etc. (la tablée 1 est
+ * 1A, la 2 est 1B, la 3 est 2A… voir `islandLabel` plus bas). Une tablée au-delà
+ * de la dixième n'a pas de thème : les surfaces n'affichent alors que son nom.
+ * `islandTheme(n)` rend '' si rien n'est défini. Les catégories du Pol' quiz
+ * (`POLQUIZ[].category`) sont du texte libre, indépendant de cette liste.
  */
 window.ISLAND_THEMES = [
-  'Les conditions d’étude',
-  'L’orientation et l’accès aux études supérieures',
-  'La relation entre les jeunes et les forces de l’ordre',
-  'La relation des jeunes à l’autorité',
-  'Les jeunes et le numérique',
-  'La confiance des jeunes en leur avenir',
-  'Les croyances et les valeurs des jeunes',
-  'La manière dont les jeunes se font entendre',
-  'La santé mentale des jeunes'
+  'La taxation des grandes fortunes',
+  'La fiscalité de l’héritage',
+  'La répartition de l’impôt entre les ménages',
+  'L’utilisation de l’argent public',
+  'Les taxes sur la consommation et l’énergie'
 ];
-window.islandTheme = function (n) { return window.ISLAND_THEMES[n - 1] || ''; };
+window.islandTheme = function (n) { return window.ISLAND_THEMES[Math.ceil(Number(n) / 2) - 1] || ''; };
 
 /* Nom affiché d'une tablée : 1A, 1B, 2A, 2B… 5A, 5B. En base et dans les hooks
  * la tablée reste le numéro 1..N (règles d'API, thèmes, tri) — seul l'affichage
@@ -260,9 +257,12 @@ window.islandFromLabel = function (txt) {
  * qu'en phase `reveal`. `category` est le petit sous-titre de la question
  * (« Question N · … »).
  *
- * Contenu remplacé le 20 nov. (thème jeunesse : 9 questions). Les deux
+ * Contenu remplacé le 4 déc. (thème fiscalité : 5 questions, une par paire de
+ * tablées, dans l'ordre des thèmes). Les deux questions de rechange ci-dessous
+ * sont celles du 20 nov. (jeunesse) et n'ont pas été refaites.
+ * Précédent : 20 nov. (thème jeunesse : 9 questions). Les deux
  * dernières entrées, `spare: true`, sont des questions de secours — jamais
- * jouées dans l'enchaînement normal des 9 premières, sélectionnables à la
+ * jouées dans l'enchaînement normal des questions principales, sélectionnables à la
  * main par la régie (un bouton chacune) si besoin (exæquo, question qui
  * tombe à plat). Les sources sont citées question par question
  * (`source`), à la révélation.
@@ -274,129 +274,73 @@ window.islandFromLabel = function (txt) {
 window.POLQUIZ = [
   {
     key: 'pq1',
-    category: 'Question 1 · Les conditions d’étude',
-    text: 'Qui est responsable de la construction et de l’entretien des lycées publics ?',
+    category: 'Question 1 · La taxation des grandes fortunes',
+    text: 'Le patrimoine cumulé des 500 plus grandes fortunes professionnelles de France représente environ quelle part de tout ce que le pays produit en un an (son PIB) ?',
     options: [
-      { key: 'pq1_c1', label: 'Le département' },
-      { key: 'pq1_c2', label: 'La commune' },
-      { key: 'pq1_c3', label: 'L’État' },
-      { key: 'pq1_c4', label: 'La région' }
+      { key: 'pq1_c1', label: '5 %' },
+      { key: 'pq1_c2', label: '15 %' },
+      { key: 'pq1_c3', label: '35 %' },
+      { key: 'pq1_c4', label: '75 %' }
     ],
-    correct: 'pq1_c4',
-    explanation: 'Depuis les lois de décentralisation, les lycées relèvent des régions, les collèges des départements et les écoles des communes. L’État recrute et paie les enseignants.',
-    source: 'Code de l’éducation, articles L. 214-6 (lycées), L. 213-2 (collèges) et L. 212-4 (écoles).'
+    correct: 'pq1_c3',
+    explanation: 'Ces 500 fortunes totalisent 1 076 milliards d’euros en 2026, pour un PIB de 2 991 milliards d’euros en 2025, soit environ 36 %. Ce patrimoine a été multiplié par 6,6 entre 2003 et 2025. Il est constitué surtout de parts d’entreprises.',
+    source: 'Classement Challenges 2026 ; Insee, comptes de la Nation 2025 ; Observatoire des inégalités, juin 2026.'
   },
   {
     key: 'pq2',
-    category: 'Question 2 · L’orientation et l’accès aux études supérieures',
-    text: 'Parmi les bacheliers qui s’inscrivent en licence juste après le bac, quelle part obtient sa licence en 3 ou 4 ans ?',
+    category: 'Question 2 · La fiscalité de l’héritage',
+    text: '74 % des Français souhaitent baisser les droits de succession. Après avoir reçu des explications sur leur fonctionnement réel, quelle part maintient ce souhait ?',
     options: [
-      { key: 'pq2_c1', label: '20 %' },
-      { key: 'pq2_c2', label: '40 %' },
-      { key: 'pq2_c3', label: '60 %' },
-      { key: 'pq2_c4', label: '80 %' }
+      { key: 'pq2_c1', label: '14 %' },
+      { key: 'pq2_c2', label: '44 %' },
+      { key: 'pq2_c3', label: '64 %' },
+      { key: 'pq2_c4', label: '74 %' }
     ],
     correct: 'pq2_c2',
-    explanation: '40,3 % des bacheliers 2020 inscrits en première année de licence l’ont obtenue en 3 ou 4 ans, soit 5,4 points de moins que la génération précédente.',
-    source: 'Ministère de l’Enseignement supérieur, SIES, Note Flash « Parcours et réussite en licence », novembre 2025.'
+    explanation: 'Une fois informés du niveau réel des droits, seuls 44 % maintiennent leur souhait de baisse. Moins d’une succession sur deux donne lieu au paiement de droits, et chaque enfant peut recevoir 100 000 euros de chacun de ses parents sans en payer.',
+    source: 'YouGov pour MoneyVox, octobre 2025 ; article 779 du Code général des impôts (BOFiP, BOI-ENR-DMTG-10-50-20).'
   },
   {
     key: 'pq3',
-    category: 'Question 3 · La relation entre les jeunes et les forces de l’ordre',
-    text: 'Quelle part des Français fait confiance à la police ?',
+    category: 'Question 3 · La répartition de l’impôt entre les ménages',
+    text: 'Quelle part des foyers fiscaux paie l’impôt sur le revenu ?',
     options: [
-      { key: 'pq3_c1', label: '35 %' },
-      { key: 'pq3_c2', label: '50 %' },
-      { key: 'pq3_c3', label: '65 %' },
-      { key: 'pq3_c4', label: '80 %' }
+      { key: 'pq3_c1', label: '27 %' },
+      { key: 'pq3_c2', label: '47 %' },
+      { key: 'pq3_c3', label: '67 %' },
+      { key: 'pq3_c4', label: '87 %' }
     ],
-    correct: 'pq3_c3',
-    explanation: '65 % des Français font confiance à la police, contre 45 % aux tribunaux et 15 % aux partis politiques. C’est au-dessus de la moyenne des pays de l’OCDE.',
-    source: 'OCDE, Enquête sur les déterminants de la confiance dans les institutions publiques, résultats 2026 pour la France.'
+    correct: 'pq3_c2',
+    explanation: 'En 2025, 20,1 millions de foyers ont payé l’impôt sur le revenu, soit 47,7 % des foyers fiscaux, la proportion la plus élevée depuis 2012. Les 10 % de foyers aux revenus les plus élevés paient 73 % de cet impôt. Tous les ménages paient en revanche la TVA et la CSG.',
+    source: 'DGFiP Statistiques n° 53, 10 novembre 2026.'
   },
   {
     key: 'pq4',
-    category: 'Question 4 · La relation des jeunes à l’autorité',
-    text: 'Depuis quand la loi française interdit-elle explicitement aux parents les violences éducatives (fessée, gifle, humiliation) ?',
+    category: 'Question 4 · L’utilisation de l’argent public',
+    text: 'Quelle part du budget de l’Éducation nationale sert en réalité à payer les retraites des fonctionnaires ?',
     options: [
-      { key: 'pq4_c1', label: '1989' },
-      { key: 'pq4_c2', label: '2005' },
-      { key: 'pq4_c3', label: '2019' },
-      { key: 'pq4_c4', label: 'Il n’existe aucune interdiction explicite' }
+      { key: 'pq4_c1', label: '5 %' },
+      { key: 'pq4_c2', label: '12 %' },
+      { key: 'pq4_c3', label: '22 %' },
+      { key: 'pq4_c4', label: '32 %' }
     ],
-    correct: 'pq4_c3',
-    explanation: 'La loi du 10 juillet 2019 a inscrit dans le Code civil que « l’autorité parentale s’exerce sans violences physiques ou psychologiques ».',
-    source: 'Loi n° 2019-721 du 10 juillet 2019 relative à l’interdiction des violences éducatives ordinaires (JO du 11 juillet 2019), article 371-1 du Code civil.'
+    correct: 'pq4_c4',
+    explanation: 'Selon l’annexe du projet de budget 2027, 28,5 milliards d’euros sur les 89,1 milliards du budget de l’Éducation nationale financent les pensions des fonctionnaires, cotisations employeur et salariales confondues. En moyenne, 13 % des crédits des ministères vont aux retraites, et jusqu’à 30 % au ministère de l’Intérieur. Ces montants étaient publics mais peu lisibles. Le Conseil d’analyse économique estime de son côté que la convention comptable actuelle surévalue ce coût.',
+    source: 'Projet de loi de finances pour 2027, annexe sur les pensions par ministère (direction du budget, octobre 2026) ; Conseil d’analyse économique, focus « Retraite des fonctionnaires », septembre 2025.'
   },
   {
     key: 'pq5',
-    category: 'Question 5 · Les jeunes et le numérique',
-    text: 'Quelle part des étudiants français a déjà utilisé l’IA générative dans le cadre de ses études ?',
+    category: 'Question 5 · Les taxes sur la consommation et l’énergie',
+    text: 'Aujourd’hui, quelle part du prix d’un litre de gazole correspond à des taxes ?',
     options: [
-      { key: 'pq5_c1', label: 'Environ 30 %' },
-      { key: 'pq5_c2', label: 'Environ 50 %' },
-      { key: 'pq5_c3', label: 'Environ 70 %' },
-      { key: 'pq5_c4', label: 'Plus de 90 %' }
+      { key: 'pq5_c1', label: '14 %' },
+      { key: 'pq5_c2', label: '24 %' },
+      { key: 'pq5_c3', label: '44 %' },
+      { key: 'pq5_c4', label: '74 %' }
     ],
-    correct: 'pq5_c4',
-    explanation: 'Plus de neuf étudiants sur dix ont déjà utilisé l’IA générative pour leurs études, près d’un sur deux au quotidien, et 40 % reconnaissent l’avoir utilisée pour produire tout ou partie d’un devoir.',
-    source: 'Ipsos pour l’EPITA, Observatoire des usages de l’IA par les étudiants, enquête du 2 au 18 janvier 2026 auprès de 1 000 étudiants.'
-  },
-  {
-    key: 'pq6',
-    category: 'Question 6 · La confiance des jeunes en leur avenir',
-    text: 'Selon une enquête menée cet été auprès de 3 000 jeunes de 18 à 29 ans, quelle part estime que les responsables politiques comprennent leurs difficultés quotidiennes ?',
-    options: [
-      { key: 'pq6_c1', label: '10 %' },
-      { key: 'pq6_c2', label: '25 %' },
-      { key: 'pq6_c3', label: '45 %' },
-      { key: 'pq6_c4', label: '65 %' }
-    ],
-    correct: 'pq6_c2',
-    explanation: 'Un quart seulement des 18-29 ans jugent que les responsables politiques comprennent leurs difficultés quotidiennes, et 78 % estiment qu’ils préparent mal leur avenir.',
-    source: 'Ipsos BVA pour Aix-Marseille Université (consultation Jeunesse 2027), enquête du 23 juillet au 5 août 2026 auprès de 3 030 jeunes de 18 à 29 ans.'
-  },
-  {
-    key: 'pq7',
-    category: 'Question 7 · Les croyances et les valeurs des jeunes',
-    text: 'Combien d’adultes ont été baptisés dans l’Église catholique en France à Pâques 2026 ?',
-    options: [
-      { key: 'pq7_c1', label: 'Environ 1 300' },
-      { key: 'pq7_c2', label: 'Environ 4 000' },
-      { key: 'pq7_c3', label: 'Environ 13 000' },
-      { key: 'pq7_c4', label: 'Environ 40 000' }
-    ],
-    correct: 'pq7_c3',
-    explanation: '13 234 adultes ont été baptisés à Pâques 2026, plus du triple de 2016 (4 124), ainsi que plus de 8 000 adolescents. Un quart des adultes baptisés sont étudiants. Cette hausse contraste avec le recul général de la pratique catholique en France.',
-    source: 'Conférence des évêques de France, enquête annuelle sur le catéchuménat, mars 2026.'
-  },
-  {
-    key: 'pq8',
-    category: 'Question 8 · La manière dont les jeunes se font entendre',
-    text: 'Entre 1900 et 2006, comment les campagnes de résistance non violentes s’en sont-elles sorties, comparées aux campagnes violentes ?',
-    options: [
-      { key: 'pq8_c1', label: 'Elles ont réussi moitié moins souvent' },
-      { key: 'pq8_c2', label: 'Elles ont réussi aussi souvent' },
-      { key: 'pq8_c3', label: 'Elles ont réussi environ deux fois plus souvent' },
-      { key: 'pq8_c4', label: 'Elles ont réussi dix fois plus souvent' }
-    ],
-    correct: 'pq8_c3',
-    explanation: 'Sur plus de 300 campagnes étudiées, les campagnes non violentes ont atteint leurs objectifs dans 53 % des cas, contre 26 % pour les campagnes violentes.',
-    source: 'Erica Chenoweth et Maria J. Stephan, Why Civil Resistance Works, Columbia University Press, 2011.'
-  },
-  {
-    key: 'pq9',
-    category: 'Question 9 · La santé mentale des jeunes',
-    text: 'En 2024, quelle part des lycéens présente un risque important de dépression ?',
-    options: [
-      { key: 'pq9_c1', label: 'Environ 5 %' },
-      { key: 'pq9_c2', label: 'Environ 19 %' },
-      { key: 'pq9_c3', label: 'Environ 35 %' },
-      { key: 'pq9_c4', label: 'Environ 50 %' }
-    ],
-    correct: 'pq9_c2',
-    explanation: '18,9 % des lycéens présentent un risque important de dépression en 2024, contre 15,4 % en 2022. L’écart entre filles (25,7 %) et garçons (11,7 %) est d’environ 14 points.',
-    source: 'Santé publique France, « La santé mentale et le bien-être des collégiens et lycéens en France hexagonale », résultats de l’enquête EnCLASS 2024, juin 2026.'
+    correct: 'pq5_c3',
+    explanation: 'Fin août 2026, sur un litre de gazole à 2,23 euros, les taxes représentaient 0,98 euro, soit 43,9 % : 27,2 % pour l’accise (ex-TICPE) et 16,7 % pour la TVA. Le chiffre de « 60 % de taxes », encore souvent repris, date d’un gazole autour de 1,40 euro : l’accise étant un montant fixe par litre, sa part baisse quand le prix du pétrole monte.',
+    source: 'Bulletin pétrolier hebdomadaire de la Commission européenne, semaine du 24 août 2026, repris par Connaissance des énergies ; tarifs d’accise 2026 (0,6075 euro par litre de gazole).'
   },
   {
     key: 'pq_spare',

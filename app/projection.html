@@ -64,10 +64,10 @@
     .it-n {
       font-family: "Londrina Solid", sans-serif;
       font-weight: 900;
-      font-size: clamp(34px, 4.4vw, 72px);
+      font-size: clamp(28px, 3.4vw, 56px);
       line-height: 1;
       color: var(--accent);
-      min-width: 1.1em;
+      white-space: nowrap;
       text-align: center;
     }
     .it-t { font-size: clamp(16px, 1.9vw, 32px); line-height: 1.2; }
@@ -408,14 +408,16 @@
       var on = s.stage === 'ilots';
       islandThemesEl.classList.toggle('is-active', on);
       if (!on) return;
-      var count = Math.min(s.islands_count || window.ISLAND_THEMES.length, window.ISLAND_THEMES.length);
+      var max = window.ISLAND_THEMES.length * 2;
+      var count = Math.min(s.islands_count || max, max);
       islandThemesEl.textContent = '';
-      for (var n = 1; n <= count; n++) {
+      // Une cellule par PAIRE (1A · 1B) : les deux tablées partagent le thème.
+      for (var n = 1; n <= count; n += 2) {
         var cell = document.createElement('div');
         cell.className = 'it-cell';
         var num = document.createElement('div');
         num.className = 'it-n';
-        num.textContent = window.islandLabel(n);
+        num.textContent = window.islandLabel(n) + (n + 1 <= count ? ' · ' + window.islandLabel(n + 1) : '');
         var t = document.createElement('div');
         t.className = 'it-t';
         t.textContent = window.islandTheme(n);

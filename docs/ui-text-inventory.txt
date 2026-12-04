@@ -64,11 +64,11 @@ PARTIE 1 — intro affichée au-dessus de chacune des 5 questions suivantes :
 → Pas du tout d'accord / Plutôt pas d'accord / Ni l'un ni l'autre / Plutôt
 d'accord / Tout à fait d'accord
 
-P1.1 "Abaisser l'âge du droit de vote à 16 ans."
-P1.2 "Instaurer l'uniforme à l'école."
-P1.3 "Interdire les réseaux sociaux aux moins de 15 ans."
-P1.4 "Rendre obligatoire un service national universel, civil, pour tous les jeunes."
-P1.5 "La violence est parfois nécessaire pour obtenir des avancées sociales."
+P1.1 "Instaurer un impôt minimum de 2 % sur les patrimoines de plus de 100 millions d'euros (taxe Zucman)."
+P1.2 "Augmenter la taxe carbone sur les carburants et le chauffage pour lutter contre le changement climatique."
+P1.3 "Faire payer l'impôt sur le revenu à tous les ménages, même de façon symbolique."
+P1.4 "Baisser les impôts, quitte à réduire les services publics."
+P1.5 "Taxer à 100 % la part d'un héritage qui dépasse 12 millions d'euros."
 
 PARTIE 2 :
 P2.a (curseur 0-100) "Sur une échelle de 0 à 100, quel sentiment
