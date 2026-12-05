@@ -24,6 +24,15 @@
     legend { font-weight: 600; padding: 0 6px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
     .tab { font-weight: 600; padding: 10px 16px; }
+    .live-strip { margin: 0 0 14px; padding: 8px 12px; border-left: 3px solid var(--accent); background: #fff; border-radius: 6px; font-size: 14px; }
+    .live-strip b { font-variant-numeric: tabular-nums; }
+    .live-sec.is-current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .live-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 5px 0; font-size: 14px; }
+    .live-row .lbl { overflow-wrap: anywhere; }
+    .live-row .val { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .live-bar { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+    .live-bar > i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+    .live-bar.done > i { background: var(--ok); }
     .tab-panel { display: none; }
     .tab-panel.is-active { display: block; }
     .grid { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -223,6 +232,7 @@
       <button type="button" id="logout">Se déconnecter</button>
     </div>
     <p class="note" id="now">…</p>
+    <div class="live-strip" id="liveStrip">…</div>
 
     <div class="err" id="err" hidden></div>
 
@@ -230,6 +240,7 @@
       <button type="button" class="tab" data-tab="affichage" role="tab">Affichage</button>
       <button type="button" class="tab" data-tab="appariement" role="tab">Appariement</button>
       <button type="button" class="tab" data-tab="propositions" role="tab">Propositions &amp; résumé</button>
+      <button type="button" class="tab" data-tab="participation" role="tab">Participation</button>
     </div>
 
     <div class="tab-panel" data-tab="affichage">
@@ -401,6 +412,11 @@
           <span id="propStats"></span>
         </p>
       </fieldset>
+    </div>
+
+    <div class="tab-panel" data-tab="participation">
+      <p class="note" id="liveNote">En direct — se met à jour à chaque réponse. « Inscrits » = comptes créés (personnes qui ont ouvert l'app).</p>
+      <div id="liveSections"></div>
     </div>
 
     <p class="note">
@@ -1656,7 +1672,212 @@
       if (!matchingRosterEl.childElementCount) loadMatchingRoster();
 
       renderPolquizControl(s);
+      renderLive();
     });
+
+    /* --- Participation en direct ------------------------------------------
+     * Qui est connecté, qui a répondu, à chaque étape. Tout est recalculé
+     * depuis les collections sources (jamais depuis les vues, qui n'émettent
+     * pas d'événements temps réel) : on s'abonne aux écritures, on relit avec
+     * un `fields` minimal, et un GET toutes les 10 s sert de filet. Les
+     * relectures sont espacées (≥ 1,5 s) pour ne pas matraquer la base quand
+     * 58 personnes votent en même temps. « Inscrits » = comptes créés : la
+     * base ne sait pas qui a l'app ouverte à cet instant. */
+    var liveStrip = document.getElementById('liveStrip');
+    var liveSectionsEl = document.getElementById('liveSections');
+    var liveNote = document.getElementById('liveNote');
+    var live = null, liveBusy = false, liveDirty = false, liveTimer = null;
+
+    function liveFetch(name, fields) {
+      return R().collection(name).getFullList({ fields: fields, batch: 500, requestKey: null });
+    }
+
+    function loadLive() {
+      if (liveBusy) { liveDirty = true; return; }
+      liveBusy = true;
+      Promise.all([
+        liveFetch('participants', 'id,entry_done,island,pair_color'),
+        liveFetch('entry_answers', 'participant,question'),
+        liveFetch('polquiz_answers', 'island,answers'),
+        liveFetch('propositions', 'island,description,status'),
+        liveFetch('statements', 'id,text,active'),
+        liveFetch('votes', 'participant,statement'),
+        liveFetch('feedback', 'participant,answers')
+      ]).then(function (r) {
+        live = { participants: r[0], entry: r[1], polquiz: r[2], props: r[3], statements: r[4], votes: r[5], feedback: r[6] };
+        liveNote.classList.remove('err');
+        renderLive();
+      }).catch(function (e) {
+        console.warn('participation en direct : lecture impossible', e);
+        liveNote.textContent = 'Lecture impossible — nouvelle tentative dans quelques secondes.';
+      }).then(function () {
+        liveBusy = false;
+        if (liveDirty) { liveDirty = false; setTimeout(loadLive, 1500); }
+      });
+    }
+
+    function scheduleLive() {
+      if (liveTimer) return;
+      liveTimer = setTimeout(function () { liveTimer = null; loadLive(); }, 600);
+    }
+
+    function watchLive() {
+      ['participants', 'entry_answers', 'polquiz_answers', 'propositions', 'statements', 'votes', 'feedback']
+        .forEach(function (c) {
+          R().collection(c).subscribe('*', scheduleLive)
+            .catch(function (e) { console.warn('abonnement ' + c + ' refusé', e); });
+        });
+      setInterval(loadLive, 10000);
+    }
+
+    function distinct(rows, key) {
+      var seen = {}, n = 0;
+      rows.forEach(function (r) { if (!seen[r[key]]) { seen[r[key]] = true; n++; } });
+      return n;
+    }
+    function shorten(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+    // Les mêmes mesures servent à la bande du haut et à l'onglet.
+    function liveStats() {
+      var d = live, s = App.session || {};
+      var total = d.participants.length;
+      var islands = s.islands_count || 0;
+
+      var answeredBy = {};
+      d.polquiz.forEach(function (rec) {
+        Object.keys(rec.answers || {}).forEach(function (k) {
+          (answeredBy[k] = answeredBy[k] || {})[rec.island] = true;
+        });
+      });
+      var propIslands = {}, drafted = 0, validated = 0;
+      d.props.forEach(function (pr) {
+        if (pr.description && pr.description.trim()) {
+          drafted++;
+          propIslands[pr.island] = true;
+          if (pr.status === 'validated') validated++;
+        }
+      });
+      var missing = [];
+      for (var n = 1; n <= islands; n++) if (!propIslands[n]) missing.push(window.islandLabel(n));
+
+      var voteBy = {};
+      d.votes.forEach(function (v) { (voteBy[v.statement] = voteBy[v.statement] || {})[v.participant] = true; });
+
+      var fbBy = {};
+      d.feedback.forEach(function (f) {
+        Object.keys(f.answers || {}).forEach(function (k) {
+          var v = f.answers[k];
+          if (v !== '' && v !== null && v !== undefined) (fbBy[k] = fbBy[k] || {})[f.participant] = true;
+        });
+      });
+      function size(o) { return o ? Object.keys(o).length : 0; }
+
+      return {
+        total: total, islands: islands,
+        entryDone: d.participants.filter(function (x) { return x.entry_done; }).length,
+        entryStarted: distinct(d.entry, 'participant'),
+        withIsland: d.participants.filter(function (x) { return x.island > 0; }).length,
+        paired: d.participants.filter(function (x) { return x.pair_color; }).length,
+        entryByQ: function (k) { return distinct(d.entry.filter(function (e) { return e.question === k; }), 'participant'); },
+        quizByQ: function (k) { return size(answeredBy[k]); },
+        propIslands: Object.keys(propIslands).length, drafted: drafted, validated: validated, missing: missing,
+        voters: distinct(d.votes, 'participant'),
+        voteByStatement: function (id) { return size(voteBy[id]); },
+        fbCount: d.feedback.length,
+        fbByQ: function (k) { return size(fbBy[k]); }
+      };
+    }
+
+    function liveRow(parent, label, n, of) {
+      var row = el('div', 'live-row');
+      row.appendChild(el('span', 'lbl', label));
+      row.appendChild(el('span', 'val', of === null ? String(n) : n + ' / ' + of));
+      if (of !== null) {
+        var bar = el('div', 'live-bar' + (of > 0 && n >= of ? ' done' : ''));
+        var fill = document.createElement('i');
+        fill.style.width = (of > 0 ? Math.min(100, Math.round(n / of * 100)) : 0) + '%';
+        bar.appendChild(fill);
+        row.appendChild(bar);
+      }
+      parent.appendChild(row);
+    }
+
+    function liveSection(title, stages, current) {
+      var fs = el('fieldset', 'live-sec' + (stages.indexOf(current) >= 0 ? ' is-current' : ''));
+      fs.appendChild(el('legend', null, title));
+      liveSectionsEl.appendChild(fs);
+      return fs;
+    }
+
+    function renderLive() {
+      var s = App.session;
+      if (!live || !s) return;
+      var st = liveStats(), cur = s.stage;
+
+      // --- Bande du haut : l'étape en cours, visible depuis tous les onglets.
+      var focus = {
+        accueil:      st.total + ' inscrit(s)',
+        mission:      st.entryDone + ' / ' + st.total + ' ont terminé la mission (' + st.entryStarted + ' ont commencé)',
+        consigne:     st.paired + ' / ' + st.total + ' appariés',
+        ilots:        st.withIsland + ' / ' + st.total + ' ont une tablée',
+        polquiz:      s.polquiz_question
+                        ? st.quizByQ(s.polquiz_question) + ' / ' + st.islands + ' tablées ont répondu à la question en cours'
+                        : 'aucune question lancée',
+        propositions: st.propIslands + ' / ' + st.islands + ' tablées ont une proposition rédigée',
+        vote:         st.voters + ' / ' + st.total + ' ont voté',
+        resultats:    st.voters + ' / ' + st.total + ' ont voté',
+        cloture:      st.fbCount + ' / ' + st.total + ' questionnaires reçus'
+      }[cur] || '';
+      liveStrip.textContent = '';
+      var b1 = el('b', null, STAGE_LABELS[cur] || cur);
+      liveStrip.appendChild(b1);
+      liveStrip.appendChild(document.createTextNode(' · ' + focus + ' · '));
+      liveStrip.appendChild(el('b', null, String(st.total)));
+      liveStrip.appendChild(document.createTextNode(' inscrit(s) au total'));
+
+      // --- Onglet : toutes les étapes, l'étape en cours encadrée.
+      liveSectionsEl.textContent = '';
+      var sec = liveSection('Connexions', ['accueil', 'ilots', 'consigne'], cur);
+      liveRow(sec, 'Inscrits (comptes créés)', st.total, null);
+      liveRow(sec, 'Mission d’entrée terminée', st.entryDone, st.total);
+      liveRow(sec, 'Avec une tablée', st.withIsland, st.total);
+      liveRow(sec, 'Appariés (couleur)', st.paired, st.total);
+
+      sec = liveSection('Questionnaire | Intro — réponses par question', ['mission'], cur);
+      QUESTIONS.forEach(function (q) {
+        liveRow(sec, shorten(q.text, 90), st.entryByQ(q.key), st.total);
+      });
+
+      sec = liveSection('Pol’ quiz — tablées ayant répondu', ['polquiz'], cur);
+      POLQUIZ.forEach(function (q) {
+        var n = st.quizByQ(q.key);
+        if (q.spare && !n) return;                        // rechanges : seulement si jouées
+        liveRow(sec, shorten(q.category, 90), n, st.islands);
+      });
+
+      sec = liveSection('Propositions', ['propositions'], cur);
+      liveRow(sec, 'Tablées avec une proposition rédigée', st.propIslands, st.islands);
+      liveRow(sec, 'Propositions rédigées', st.drafted, null);
+      liveRow(sec, 'Propositions retenues (validées)', st.validated, null);
+      if (st.missing.length && st.missing.length < st.islands) {
+        sec.appendChild(el('p', 'note', 'Pas encore de proposition : ' + st.missing.join(', ')));
+      }
+
+      sec = liveSection('Vote', ['vote', 'resultats'], cur);
+      liveRow(sec, 'Ont voté au moins une fois', st.voters, st.total);
+      live.statements.filter(function (x) { return x.active; }).forEach(function (x) {
+        liveRow(sec, shorten(x.text, 90), st.voteByStatement(x.id), st.total);
+      });
+
+      sec = liveSection('Questionnaire | Fin', ['cloture'], cur);
+      liveRow(sec, 'Questionnaires reçus', st.fbCount, st.total);
+      FEEDBACK.forEach(function (q) {
+        liveRow(sec, shorten(q.text, 90), st.fbByQ(q.key), st.total);
+      });
+
+      liveNote.textContent = 'En direct — mis à jour à ' + new Date().toLocaleTimeString('fr-FR') +
+        '. « Inscrits » = comptes créés (personnes qui ont ouvert l’app).';
+    }
 
     /* ---- Connexion --------------------------------------------------------
      * Le masquage de la console n'est PAS la sécurité : n'importe qui peut
@@ -1709,6 +1930,8 @@
         loadProps();
         watchParticipants();
         watchPropositions();
+        loadLive();
+        watchLive();
       }
     });
   </script>
