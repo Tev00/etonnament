@@ -99,5 +99,35 @@
     "h": 280
    }
   ]
+ },
+ "2026-11-21-paris": {
+  "sig": "2a68d5c5a63725ec4f3137108f249b370d891c7d",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/events/2026-11-21-paris/01.mp4",
+    "w": 720,
+    "h": 1280
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-11-21-paris/02.jpg",
+    "w": 1400,
+    "h": 934
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-11-21-paris/03.jpg",
+    "w": 1400,
+    "h": 934
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-11-21-paris/04.jpg",
+    "w": 1050,
+    "h": 1400
+   }
+  ],
+  "logos": []
  }
 }
