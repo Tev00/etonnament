@@ -12,7 +12,7 @@ Sortie  : site/assets/events/<AAAA-MM-JJ-ville>/  (versions réduites, sans mét
 - photos  (jpg, png, webp, heic) -> 01.jpg, 02.jpg… (1400 px max, JPEG qualité 80, rotation EXIF appliquée,
             métadonnées supprimées)
 - vidéos  (mp4, mov, m4v) -> NN.mp4 compressé avec ffmpeg (720×1280 max, H.264), à défaut avconvert (macOS, basse définition) ; .webm copié tel quel
-- logos   (tout fichier image dont le nom contient « logo ») -> logo-1.png… (480 px max, transparence conservée)
+- partner (tout fichier image dont le nom contient « partner », « partenaire » ou « logo ») -> partner.png… affiché uniquement sur les événements à venir (480 px max, transparence conservée)
 
 Seuls les dossiers dont le contenu a changé sont retraités. Ce script ne commite ni ne publie rien.
 """
@@ -119,12 +119,12 @@ def process_event(key, manifest):
     with tempfile.TemporaryDirectory() as tmp:
         for f in files:
             ext = f.suffix.lower()
-            is_logo = "logo" in f.stem.lower() and ext in IMG_EXT
+            is_logo = any(w in f.stem.lower() for w in ("partner", "partenaire", "logo")) and ext in IMG_EXT
             if ext in IMG_EXT:
                 img = ImageOps.exif_transpose(open_image(f, tmp))
                 if is_logo:
                     img.thumbnail((LOGO_MAX, LOGO_MAX))
-                    name = f"logo-{len(logos) + 1}.png"
+                    name = "partner.png" if not logos else f"partner-{len(logos) + 1}.png"
                     img.convert("RGBA").save(dest / name, optimize=True)
                     logos.append({"src": f"assets/events/{key}/{name}", "w": img.width, "h": img.height})
                 else:
@@ -165,7 +165,7 @@ def process_event(key, manifest):
                 media.append(item)
     manifest[key] = {"sig": sig, "media": media, "logos": logos}
     total = sum(p.stat().st_size for p in dest.iterdir()) / 1e6
-    msg = f"{len(media)} média(s), {len(logos)} logo(s), {total:.1f} Mo"
+    msg = f"{len(media)} média(s), {len(logos)} partenaire(s), {total:.1f} Mo"
     return msg + ("\n    " + "\n    ".join(notes) if notes else "")
 
 

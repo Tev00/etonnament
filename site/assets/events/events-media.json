@@ -129,5 +129,27 @@
    }
   ],
   "logos": []
+ },
+ "2026-12-15-lille": {
+  "sig": "e3cd2d3098349c6bb9bac3bde4fd63371976e1ea",
+  "media": [],
+  "logos": [
+   {
+    "src": "assets/events/2026-12-15-lille/partner.png",
+    "w": 391,
+    "h": 480
+   }
+  ]
+ },
+ "2026-12-15-lille-2": {
+  "sig": "8a4176107f619f6ab51f01acd75ae888d813c0be",
+  "media": [],
+  "logos": [
+   {
+    "src": "assets/events/2026-12-15-lille-2/partner.png",
+    "w": 480,
+    "h": 284
+   }
+  ]
  }
 }

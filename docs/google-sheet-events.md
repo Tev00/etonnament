@@ -19,7 +19,7 @@ Sheet est injoignable ou vide.
 | `ville` | oui | Placée sur la carte (≈50 villes connues). Sinon renseigner `lat` et `lon`. |
 | `titre` | non | Titre en gras dans la carte. Défaut : la ville. |
 | `description` | non | Texte ; un retour à la ligne = un paragraphe. |
-| `lien` | non | Bouton « En savoir plus » (https://…). |
+| `lien` | non | Bouton « S'inscrire » (https://…). |
 | `images` | non | Événement passé : photos **et vidéos** (`.mp4`, `.webm`) — URLs ou `assets/…` séparées par `\|` ou un espace. Elles forment une pile de polaroïds (un clic = la suivante, ou lecture si c'est une vidéo). Sans média, un événement passé garde la fiche texte. |
 | `publie` | non | `non` pour masquer sans supprimer la ligne. |
 | `heure` | non | Événement à venir : heure (« 19h00 »), affichée dans la fiche. |
@@ -39,6 +39,6 @@ Sheet est injoignable ou vide.
 - **Passé** avec photos/vidéos : pile de polaroïds, chacun au format de sa photo.
 
 ## Photos, vidéos et logos par événement (dossier `event-media/`)
-1. Déposer les fichiers bruts dans `event-media/AAAA-MM-JJ-ville/` (ordre alphabétique = ordre de la pile ; tout fichier image dont le nom contient « logo » est traité comme logo de partenaire).
+1. Déposer les fichiers bruts dans `event-media/AAAA-MM-JJ-ville/` (ordre alphabétique = ordre de la pile ; une image dont le nom contient « partner » (ex. `Partner.png`) est l'image du partenaire : elle n'apparaît que sur la fiche des événements à venir).
 2. `python3 add-event-media.py` : réduit les photos (1400 px, sans GPS), compresse les vidéos (avconvert), écrit `site/assets/events/<dossier>/` et `events-media.json`.
 3. Commit + push `site/assets/events/` : le site rattache tout seul les médias à l'événement de même clé (`date-ville`, ou la colonne `Id` du Sheet si elle existe). Des images saisies dans la colonne `Images` du Sheet l'emportent.
