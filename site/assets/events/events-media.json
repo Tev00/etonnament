@@ -1,45 +1,4 @@
 {
- "2026-11-30-rochefort": {
-  "sig": "9193f9fe1ce9c15e39ada240ae1be2a2e5272db0",
-  "media": [
-   {
-    "type": "video",
-    "src": "assets/events/2026-11-30-rochefort/01.mp4",
-    "w": 320,
-    "h": 568
-   },
-   {
-    "type": "image",
-    "src": "assets/events/2026-11-30-rochefort/02.jpg",
-    "w": 1400,
-    "h": 1050
-   },
-   {
-    "type": "image",
-    "src": "assets/events/2026-11-30-rochefort/03.jpg",
-    "w": 1400,
-    "h": 1050
-   },
-   {
-    "type": "image",
-    "src": "assets/events/2026-11-30-rochefort/04.jpg",
-    "w": 1400,
-    "h": 1054
-   }
-  ],
-  "logos": [
-   {
-    "src": "assets/events/2026-11-30-rochefort/logo-1.png",
-    "w": 480,
-    "h": 390
-   },
-   {
-    "src": "assets/events/2026-11-30-rochefort/logo-2.png",
-    "w": 480,
-    "h": 280
-   }
-  ]
- },
  "2026-09-10-paris": {
   "sig": "b6b1004a7fb79c768865b589c9a8f3c259e79df8",
   "media": [
@@ -99,5 +58,46 @@
    }
   ],
   "logos": []
+ },
+ "2026-12-05-rochefort": {
+  "sig": "9193f9fe1ce9c15e39ada240ae1be2a2e5272db0",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/events/2026-12-05-rochefort/01.mp4",
+    "w": 720,
+    "h": 1280
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-05-rochefort/02.jpg",
+    "w": 1400,
+    "h": 1050
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-05-rochefort/03.jpg",
+    "w": 1400,
+    "h": 1050
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-05-rochefort/04.jpg",
+    "w": 1400,
+    "h": 1054
+   }
+  ],
+  "logos": [
+   {
+    "src": "assets/events/2026-12-05-rochefort/logo-1.png",
+    "w": 480,
+    "h": 390
+   },
+   {
+    "src": "assets/events/2026-12-05-rochefort/logo-2.png",
+    "w": 480,
+    "h": 280
+   }
+  ]
  }
 }

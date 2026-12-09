@@ -1789,8 +1789,11 @@
     function slug(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
     function eventKey(ev) { return ev.getAttribute("data-id") || ev.getAttribute("data-date") + "-" + slug(ev.getAttribute("data-city") || ""); }
     function applyMedia() {
+      const seen = {};
       document.querySelectorAll(".tl-event[data-city]").forEach(function (ev) {
-        const m = mediaManifest[eventKey(ev)]; if (!m) return;
+        let key = eventKey(ev);                       // two events on the same day in the same city: the 2nd looks for "<key>-2", the 3rd "<key>-3"…
+        seen[key] = (seen[key] || 0) + 1; if (seen[key] > 1) key += "-" + seen[key];
+        const m = mediaManifest[key]; if (!m) return;
         const card = ev.querySelector(".tl-card");
         if (card && m.media && m.media.length && !ev.querySelector(".tl-track > img, .tl-track > video")) {   // photos typed in the Sheet win
           const car = document.createElement("div"); car.className = "tl-carousel";

@@ -11,7 +11,7 @@ Sortie  : site/assets/events/<AAAA-MM-JJ-ville>/  (versions réduites, sans mét
 
 - photos  (jpg, png, webp, heic) -> 01.jpg, 02.jpg… (1400 px max, JPEG qualité 80, rotation EXIF appliquée,
             métadonnées supprimées)
-- vidéos  (mp4, mov, m4v) -> NN.mp4 compressé avec l'outil intégré à macOS (avconvert) ; .webm copié tel quel
+- vidéos  (mp4, mov, m4v) -> NN.mp4 compressé avec ffmpeg (720×1280 max, H.264), à défaut avconvert (macOS, basse définition) ; .webm copié tel quel
 - logos   (tout fichier image dont le nom contient « logo ») -> logo-1.png… (480 px max, transparence conservée)
 
 Seuls les dossiers dont le contenu a changé sont retraités. Ce script ne commite ni ne publie rien.
@@ -39,6 +39,7 @@ MANIFEST = OUT / "events-media.json"
 
 PHOTO_MAX, PHOTO_Q, LOGO_MAX = 1400, 80, 480
 VIDEO_WARN_MB = 15
+VIDEO_CRF = 28  # plus haut = plus léger
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
 VID_EXT = {".mp4", ".mov", ".m4v", ".webm"}
 
@@ -139,7 +140,17 @@ def process_event(key, manifest):
                 size_mb = f.stat().st_size / 1e6
                 if ext == ".webm" or (ext == ".mp4" and size_mb <= 8):
                     shutil.copy2(f, target)
+                elif shutil.which("ffmpeg"):
+                    # grand côté ≤ 1280 px (net même sur écran dense), H.264 + AAC, démarrage rapide, orientation appliquée
+                    scale = "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))'"
+                    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(f), "-vf", scale,
+                                        "-c:v", "libx264", "-crf", str(VIDEO_CRF), "-preset", "medium", "-pix_fmt", "yuv420p",
+                                        "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(target)],
+                                       capture_output=True, text=True)
+                    if r.returncode != 0 or not target.exists():
+                        sys.exit(f"Compression impossible pour {f.name} : {r.stderr}")
                 else:
+                    notes.append("ffmpeg absent : compression basse définition (brew install ffmpeg pour mieux)")
                     r = subprocess.run(["avconvert", "--preset", "PresetMediumQuality", "--source", str(f),
                                         "--output", str(target), "--replace"], capture_output=True, text=True)
                     if r.returncode != 0 or not target.exists():
