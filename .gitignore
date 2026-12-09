@@ -28,3 +28,7 @@ pocketbase
 .smoke/
 node_modules
 test-results/
+
+# photos/vidéos brutes des événements (le script publie une version réduite dans site/assets/events/)
+event-media/*/*
+!event-media/*/.gitkeep

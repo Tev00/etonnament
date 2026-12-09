@@ -20,8 +20,12 @@ Sheet est injoignable ou vide.
 | `titre` | non | Titre en gras dans la carte. Défaut : la ville. |
 | `description` | non | Texte ; un retour à la ligne = un paragraphe. |
 | `lien` | non | Bouton « En savoir plus » (https://…). |
-| `images` | non | URLs ou `assets/…` séparées par `\|` ou un espace (carrousel). |
+| `images` | non | Événement passé : photos **et vidéos** (`.mp4`, `.webm`) — URLs ou `assets/…` séparées par `\|` ou un espace. Elles forment une pile de polaroïds (un clic = la suivante, ou lecture si c'est une vidéo). Sans média, un événement passé garde la fiche texte. |
 | `publie` | non | `non` pour masquer sans supprimer la ligne. |
+| `heure` | non | Événement à venir : heure (« 19h00 »), affichée dans la fiche. |
+| `lieu` | non | Événement à venir : adresse / nom du lieu. Défaut : la ville. |
+| `logo` | non | Événement à venir : logo de l'organisation partenaire qui accueille (URL ou `assets/…`). |
+| `partenaire` | non | Nom de cette organisation (légende et texte alternatif du logo). |
 | `lat`, `lon` | non | Pour une ville absente de la liste (ex. 47.22 / -1.55). |
 
 ## À savoir
@@ -29,3 +33,12 @@ Sheet est injoignable ou vide.
 - Fraîcheur : Google met le CSV en cache ~5 min ; la page le relit toutes les 2 min (et au retour sur l'onglet).
 - Maximum 16 événements ; ils occupent, dans l'ordre des dates, les emplacements de la frise (8 mesurés à la main sur le dessin, les suivants prolongent vers la droite).
 - Une ligne sans date valide ou sans ville est ignorée ; un Sheet vide ne remplace rien.
+
+## Deux fiches
+- **À venir** : fiche texte structurée (date, heure, lieu, logo du partenaire d'accueil).
+- **Passé** avec photos/vidéos : pile de polaroïds, chacun au format de sa photo.
+
+## Photos, vidéos et logos par événement (dossier `event-media/`)
+1. Déposer les fichiers bruts dans `event-media/AAAA-MM-JJ-ville/` (ordre alphabétique = ordre de la pile ; tout fichier image dont le nom contient « logo » est traité comme logo de partenaire).
+2. `python3 add-event-media.py` : réduit les photos (1400 px, sans GPS), compresse les vidéos (avconvert), écrit `site/assets/events/<dossier>/` et `events-media.json`.
+3. Commit + push `site/assets/events/` : le site rattache tout seul les médias à l'événement de même clé (`date-ville`, ou la colonne `Id` du Sheet si elle existe). Des images saisies dans la colonne `Images` du Sheet l'emportent.

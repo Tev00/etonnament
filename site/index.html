@@ -499,6 +499,44 @@
     .ev-panel .tl-text { padding: 14px 16px 16px; }
     .ev-panel .tl-text p { font-size: 15px; }
     .ev-panel .tl-track img { height: 240px; }
+
+    /* ---- upcoming event: structured text window ---- */
+    .ev-fut-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 18px; padding: 16px 18px 6px; align-items: start; }
+    .ev-fut-body.no-logo { grid-template-columns: minmax(0, 1fr); }
+    .ev-fut-title { grid-column: 1 / -1; margin: 0; font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: 24px; line-height: 1.1; text-transform: uppercase; color: var(--ink); }
+    .ev-facts { margin: 0; display: grid; gap: 10px; }
+    .ev-facts div { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+    .ev-facts dt { font-family: "Londrina Solid", sans-serif; font-weight: 900; text-transform: uppercase; font-size: 13px; letter-spacing: .06em; color: var(--pc); }
+    .ev-facts dd { margin: 0; font-size: 15px; line-height: 1.4; }
+    .ev-logo { width: 112px; height: 112px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .ev-logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .ev-logo small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); text-align: center; line-height: 1.2; }
+    .ev-fut-desc { padding: 6px 18px 16px; }
+    .ev-fut-desc p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+    @media (max-width: 460px) { .ev-fut-body { grid-template-columns: minmax(0, 1fr); } .ev-logo { order: -1; } }
+
+    /* ---- past event: a pile of polaroids ---- */
+    .ev-panel.is-pola { background: none; border: 0; box-shadow: none; overflow: visible; }
+    .ev-panel.is-pola .ev-p-head { border-bottom: 0; padding-left: 0; padding-right: 0; }
+    .pola-pile { display: grid; place-items: center; padding: 22px 8px 14px; outline: none; }
+    .pola { grid-area: 1 / 1; z-index: var(--z, 1); background: #fff; padding: 11px 11px 0; box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 10px 22px rgba(0,0,0,.22);
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r, 0deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s; pointer-events: none; max-width: 100%; box-sizing: border-box; }
+    .pola.is-top { pointer-events: auto; cursor: pointer; }
+    .pola.is-hidden { opacity: 0; }
+    .pola.is-flying { transform: translate(115%, -26px) rotate(17deg); opacity: .0; transition: transform .38s ease-in, opacity .38s ease-in; }
+    .pola.no-trans { transition: none; }
+    .pola-media { position: relative; display: block; background: #eee; }
+    .pola-media img, .pola-media video { display: block; max-width: min(340px, 72vw); max-height: 320px; width: auto; height: auto; }
+    .pola.is-video .pola-media::after { content: "▶"; position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 22px; line-height: 58px; text-align: center; padding-left: 4px; box-sizing: border-box; pointer-events: none; }
+    .pola.is-video.is-playing .pola-media::after { display: none; }
+    .pola-cap { width: 0; min-width: 100%; /* the caption never widens the frame beyond its picture */ min-height: 46px; display: flex; align-items: center; justify-content: center; padding: 6px 6px 8px; font-family: "Beth Ellen", cursive; font-size: 15px; line-height: 1.2; color: #333; text-align: center; box-sizing: border-box; }
+    .pola-hint { text-align: center; font-size: 12px; letter-spacing: .04em; color: var(--ink-muted); margin: 4px 0 6px; }
+    .pola-logos { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+    .pola-logos img { display: block; height: 34px; width: auto; max-width: 120px; object-fit: contain; }
+    .ev-logos { display: flex; flex-direction: column; gap: 8px; }
+    .pola-foot { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+    .pola-foot .tl-more { display: inline-block; width: auto; padding: 7px 16px; border-radius: 999px; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .pola, .pola.is-flying { transition: none; } }
     .tl-event .tl-card { display: none; }   /* the card now lives in the shared panel below */
     /* each event is one of the four marchers, standing in the crowd at about the same scale as the drawn people */
     /* one group per event: date on top, marcher underneath, the whole group is the click target; all feet on the same line */
@@ -890,15 +928,6 @@
             <span class="tl-dot" aria-hidden="true"></span>
             <div class="tl-card" role="dialog" aria-label="10 septembre 2026">
               <div class="tl-date">10 septembre 2026</div>
-              <div class="tl-carousel">
-                <div class="tl-track">
-                  <img src="assets/tl_10sept_2.jpg" alt="" />
-                  <img src="assets/tl_10sept_3.jpg" alt="" />
-                  <img src="assets/tl_10sept_4.jpg" alt="" />
-                  <img src="assets/tl_10sept_1.jpg" alt="" />
-                  <!-- more slides: add further <img> tags here -->
-                </div>
-              </div>
               <div class="tl-text" data-copy="programmation-10-sept">
                 <p><strong>Réparer la démocratie, chacun dans son coin&nbsp;?</strong></p>
                 <p>Réunissons-nous au lancement de Étonnamment d'accord, un programme citoyen pour préparer les présidentielles 2027.</p>
@@ -912,15 +941,6 @@
             <span class="tl-dot" aria-hidden="true"></span>
             <div class="tl-card" role="dialog" aria-label="17 septembre 2026">
               <div class="tl-date">17 septembre 2026</div>
-              <div class="tl-carousel">
-                <div class="tl-track">
-                  <img src="assets/tl_17sept_1.jpg" alt="" />
-                  <img src="assets/tl_17sept_2.jpg" alt="" />
-                  <img src="assets/tl_17sept_3.jpg" alt="" />
-                  <img src="assets/tl_17sept_4.jpg" alt="" />
-                  <!-- more slides: add further <img> tags here -->
-                </div>
-              </div>
               <div class="tl-text" data-copy="programmation-17-sept">
                 <p><strong>Nuit des Controverses</strong></p>
                 <p>Étonnamment d'accord aura le plaisir d'organiser un format « Façons de voir » de la Maison de la Conversation à l'occasion de la Nuit des Controverses.</p>
@@ -1418,6 +1438,8 @@
       if (!stage) return;
       const evs = Array.from(stage.querySelectorAll(".tl-event"));
       evs.forEach(function (ev, i) {
+        if (ev.dataset.tlInit) return;   // already set up (the list is re-initialised when media arrives)
+        ev.dataset.tlInit = "1";
         if (!ev.querySelector(".tl-fig")) {
           const fig = document.createElement("img");
           fig.className = "tl-fig tl-fig-" + (i % 4 + 1); fig.alt = ""; fig.src = "assets/manifestants/m" + (i % 4 + 1) + ".png";
@@ -1562,9 +1584,12 @@
       // shared panel
       let sel = -1;
       function renderPanel(i) {
-        const ev = evs[i], card = ev.querySelector(".tl-card");
+        const ev = evs[i], card = ev.querySelector(".tl-card"), past = isPast(ev);
+        const media = Array.from(ev.querySelectorAll(".tl-track > img, .tl-track > video"));
+        const pola = past && media.length > 0;
         panel.textContent = "";
-        panel.classList.toggle("is-past", isPast(ev));
+        panel.classList.toggle("is-past", past);
+        panel.classList.toggle("is-pola", pola);
         const head = document.createElement("div"); head.className = "ev-p-head";
         function step(glyph, label, d) {
           const b = document.createElement("button"); b.type = "button"; b.className = "ev-p-step"; b.textContent = glyph;
@@ -1573,13 +1598,108 @@
         }
         const count = document.createElement("span"); count.className = "ev-p-count"; count.textContent = (i + 1) + " / " + evs.length;
         const tag = document.createElement("span"); tag.className = "ev-p-tag";
-        tag.textContent = ev === next ? "Prochain rendez-vous" : isPast(ev) ? "✓ Passé" : "À venir";
+        tag.textContent = ev === next ? "Prochain rendez-vous" : past ? "✓ Passé" : "À venir";
         head.append(step("‹", "Rendez-vous précédent", -1), count, step("›", "Rendez-vous suivant", 1), tag);
         panel.appendChild(head);
-        ["tl-date", "tl-carousel", "tl-text", "tl-more"].forEach(function (cls) {
-          const n = card && card.querySelector("." + cls); if (n) panel.appendChild(n.cloneNode(true));
+        const dateTxt = (card && card.querySelector(".tl-date") || {}).textContent || "";
+        const titleEl = card && card.querySelector(".tl-text strong"), title = titleEl ? titleEl.textContent : ev.getAttribute("data-city");
+        const link = card && card.querySelector(".tl-more");
+        if (pola) renderPolaroids(ev, media, title, dateTxt, link); else renderFuture(ev, card, dateTxt, title, link);
+      }
+      // upcoming (or past without photos): date band, structured facts, room for the host organisation's logo
+      function renderFuture(ev, card, dateTxt, title, link) {
+        const band = document.createElement("div"); band.className = "tl-date"; band.textContent = dateTxt; panel.appendChild(band);
+        const body = document.createElement("div"), logos = (ev.getAttribute("data-logo") || "").split("|").filter(Boolean), logo = logos.length, partner = ev.getAttribute("data-partner") || "";
+        body.className = "ev-fut-body" + (logo ? "" : " no-logo");
+        const h = document.createElement("h4"); h.className = "ev-fut-title"; h.textContent = title; body.appendChild(h);
+        const dl = document.createElement("dl"); dl.className = "ev-facts";
+        function fact(k, v) { if (!v) return; const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); dl.appendChild(d); }
+        fact("Date", dateTxt);
+        fact("Heure", ev.getAttribute("data-heure"));
+        fact("Lieu", ev.getAttribute("data-lieu") || ev.getAttribute("data-city"));
+        body.appendChild(dl);
+        if (logo) {
+          const col = document.createElement("div"); col.className = "ev-logos";
+          logos.forEach(function (u) {
+            const box = document.createElement("div"); box.className = "ev-logo";
+            const im = document.createElement("img"); im.src = u; im.alt = partner && logos.length === 1 ? "Logo " + partner : "Logo d'une organisation partenaire"; box.appendChild(im);
+            if (partner && logos.length === 1) { const sm = document.createElement("small"); sm.textContent = "Avec " + partner; box.appendChild(sm); }
+            col.appendChild(box);
+          });
+          body.appendChild(col);
+        }
+        panel.appendChild(body);
+        const paras = card ? Array.from(card.querySelectorAll(".tl-text p")).filter(function (p) { return !p.querySelector("strong"); }) : [];
+        if (paras.length) { const d = document.createElement("div"); d.className = "ev-fut-desc"; paras.forEach(function (p) { d.appendChild(p.cloneNode(true)); }); panel.appendChild(d); }
+        if (link) panel.appendChild(link.cloneNode(true));
+      }
+      // past with photos/videos: each one is a polaroid sized to its own picture; a click sends the top one to the back, or plays it if it is a video
+      function renderPolaroids(ev, media, title, dateTxt, link) {
+        const pile = document.createElement("div"); pile.className = "pola-pile"; pile.tabIndex = 0; pile.setAttribute("role", "button");
+        pile.setAttribute("aria-label", "Photo suivante (" + media.length + " au total)");
+        const ROT = [-3, 5, -6, 4, -5, 6], DX = [0, 7, -8, 5, -4, 9], DY = [0, 5, -3, 6, -6, 2];
+        const items = media.map(function (m, k) {
+          const isVid = m.tagName === "VIDEO", p = document.createElement("figure");
+          p.className = "pola" + (isVid ? " is-video" : ""); p.style.margin = "0";
+          const wrap = document.createElement("div"); wrap.className = "pola-media";
+          let el;
+          const mw = parseInt(m.getAttribute("data-w"), 10), mh = parseInt(m.getAttribute("data-h"), 10);
+          if (isVid) { el = document.createElement("video"); el.src = m.getAttribute("src") + "#t=0.1"; el.preload = "metadata"; el.playsInline = true; el.setAttribute("playsinline", ""); el.setAttribute("aria-label", title); }
+          else { el = document.createElement("img"); el.src = m.getAttribute("src"); el.alt = title; }
+          if (mw && mh) { el.style.aspectRatio = mw + " / " + mh; if (!isVid) { el.width = mw; el.height = mh; } }   // frame has the picture's own proportions before it loads
+          wrap.appendChild(el);
+          const cap = document.createElement("figcaption"); cap.className = "pola-cap"; cap.textContent = title;
+          p.append(wrap, cap); pile.appendChild(p);
+          return { p: p, el: el, vid: isVid, k: k };
         });
-        initCarousels(panel);
+        let order = items.slice();
+        function layout() {
+          order.forEach(function (it, d) {
+            const k = it.k, f = d === 0 ? 0.3 : 1;
+            it.p.style.setProperty("--z", String(100 - d));
+            it.p.style.setProperty("--r", (ROT[k % 6] * f) + "deg");
+            it.p.style.setProperty("--dx", (DX[k % 6] * f) + "px");
+            it.p.style.setProperty("--dy", (DY[k % 6] * f) + "px");
+            it.p.classList.toggle("is-top", d === 0);
+            it.p.classList.toggle("is-hidden", d > 3);
+          });
+        }
+        function advance() {
+          if (order.length < 2) return;
+          const top = order[0];
+          if (top.vid) { top.el.pause(); top.p.classList.remove("is-playing"); }
+          top.p.classList.add("is-flying");
+          setTimeout(function () {
+            top.p.classList.add("no-trans"); top.p.classList.remove("is-flying");
+            order.push(order.shift()); layout();
+            void top.p.offsetWidth; top.p.classList.remove("no-trans");
+            hint.textContent = counter();
+          }, reduced ? 0 : 380);
+        }
+        function activate() {
+          const top = order[0];
+          if (top.vid && top.el.paused) {
+            const pr = top.el.play(); if (pr && pr.catch) pr.catch(function () {});
+            top.p.classList.add("is-playing");
+            top.el.onended = function () { top.p.classList.remove("is-playing"); };
+          } else advance();
+        }
+        pile.addEventListener("click", activate);
+        pile.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+        function counter() { return media.length > 1 ? (items.indexOf(order[0]) + 1) + " / " + media.length + " · cliquez pour la suite" : ""; }
+        const hint = document.createElement("div"); hint.className = "pola-hint"; hint.textContent = counter();
+        layout();
+        panel.append(pile, hint);
+        const foot = document.createElement("div"); foot.className = "pola-foot";
+        const dt = document.createElement("span"); dt.textContent = dateTxt; foot.appendChild(dt);
+        if (link) foot.appendChild(link.cloneNode(true));
+        panel.appendChild(foot);
+        const logos = (ev.getAttribute("data-logo") || "").split("|").filter(Boolean);
+        if (logos.length) {
+          const row = document.createElement("div"); row.className = "pola-logos";
+          logos.forEach(function (u) { const im = document.createElement("img"); im.src = u; im.alt = "Logo d'une organisation partenaire"; im.loading = "lazy"; row.appendChild(im); });
+          panel.appendChild(row);
+        }
       }
       function select(i, source) {
         if (i < 0 || i >= evs.length) return;
@@ -1655,12 +1775,41 @@
       const paras = (o.description || "").split(/\n+/).filter(Boolean).map(function (p) { return "<p>" + E(p) + "</p>"; }).join("");
       const link = safeUrl(o.lien || "");
       return '<div class="tl-event" data-date="' + o.date + '" data-city="' + E(o.ville) + '"' + (isNaN(lat) || isNaN(lon) ? "" : ' data-lat="' + lat + '" data-lon="' + lon + '"') +
+        (o.heure ? ' data-heure="' + E(o.heure) + '"' : "") + (o.lieu ? ' data-lieu="' + E(o.lieu) + '"' : "") +
+        ((o.logo || "").split(/[\s|]+/).map(safeUrl).filter(Boolean).join("|") ? ' data-logo="' + E((o.logo || "").split(/[\s|]+/).map(safeUrl).filter(Boolean).join("|")) + '"' : "") + (o.id ? ' data-id="' + E(o.id) + '"' : "") + (o.partenaire ? ' data-partner="' + E(o.partenaire) + '"' : "") +
         ' style="--l:' + sl[0] + '%; --top:' + sl[1] + '%; --w:' + sl[2] + '%; --h:' + sl[3] + '%">' +
         '<button class="tl-hit" type="button" aria-label="Événement : ' + E(label) + '"></button><span class="tl-dot" aria-hidden="true"></span>' +
         '<div class="tl-card" role="dialog" aria-label="' + E(label) + '"><div class="tl-date">' + E(label) + "</div>" +
-        (imgs.length ? '<div class="tl-carousel"><div class="tl-track">' + imgs.map(function (u) { return '<img src="' + E(u) + '" alt="" loading="lazy" />'; }).join("") + "</div></div>" : "") +
+        (imgs.length ? '<div class="tl-carousel"><div class="tl-track">' + imgs.map(function (u) { return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u) ? '<video src="' + E(u) + '" preload="none"></video>' : '<img src="' + E(u) + '" alt="" loading="lazy" />'; }).join("") + "</div></div>" : "") +
         '<div class="tl-text"><p><strong>' + E(o.titre || o.ville) + "</strong></p>" + paras + "</div>" +
         (link ? '<a class="tl-more" href="' + E(link) + '" target="_blank" rel="noopener">En savoir plus</a>' : "") + "</div></div>";
+    }
+    /* Photos / videos / logos prepared by add-event-media.py, matched to events by key (Sheet "Id" column, or date-city). */
+    let mediaManifest = {};
+    function slug(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+    function eventKey(ev) { return ev.getAttribute("data-id") || ev.getAttribute("data-date") + "-" + slug(ev.getAttribute("data-city") || ""); }
+    function applyMedia() {
+      document.querySelectorAll(".tl-event[data-city]").forEach(function (ev) {
+        const m = mediaManifest[eventKey(ev)]; if (!m) return;
+        const card = ev.querySelector(".tl-card");
+        if (card && m.media && m.media.length && !ev.querySelector(".tl-track > img, .tl-track > video")) {   // photos typed in the Sheet win
+          const car = document.createElement("div"); car.className = "tl-carousel";
+          const tr = document.createElement("div"); tr.className = "tl-track"; car.appendChild(tr);
+          m.media.forEach(function (it) {
+            const el = document.createElement(it.type === "video" ? "video" : "img");
+            el.setAttribute("src", it.src); if (it.w) el.setAttribute("data-w", it.w); if (it.h) el.setAttribute("data-h", it.h);
+            tr.appendChild(el);
+          });
+          card.querySelector(".tl-date").after(car);
+        }
+        if (m.logos && m.logos.length && !ev.getAttribute("data-logo")) ev.setAttribute("data-logo", m.logos.map(function (l) { return l.src; }).join("|"));
+      });
+    }
+    function loadMedia() {
+      return fetch("assets/events/events-media.json", { cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (j) { mediaManifest = j || {}; applyMedia(); initEvents(false); }).catch(function () { /* no media list yet */ });
     }
     let eventsSig = null;
     function initEvents(first) { initTimeline(first); initProgram(first); }
@@ -1678,10 +1827,12 @@
         const stage = document.querySelector(".tl-stage");
         stage.querySelectorAll(".tl-event").forEach(function (e) { e.remove(); });
         stage.insertAdjacentHTML("beforeend", list.map(eventHTML).join(""));
+        applyMedia();
         initEvents(false);
       }).catch(function () { /* offline or sheet unpublished: the built-in events stay */ });
     }
     initEvents(true);
+    loadMedia();
     loadEvents();
     if (EVENTS_SHEET_CSV) {
       setInterval(function () { if (!document.hidden) loadEvents(); }, 120000);
