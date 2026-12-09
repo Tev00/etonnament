@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Étonnamment d'accord</title>
-  <meta name="description" content="Étonnamment d'accord" />
+  <meta name="description" content="Étonnamment d'accord est un espace de création et de contribution de mesures politiques pour réimaginer la démocratie française. Retrouvez les prochaines dates près de chez vous." />
+  <link rel="canonical" href="https://etonnamment.fr/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="Étonnamment d'accord" />
+  <meta property="og:title" content="Étonnamment d'accord" />
+  <meta property="og:description" content="Un espace de création et de contribution de mesures politiques pour réimaginer la démocratie française. Retrouvez les prochaines dates près de chez vous." />
+  <meta property="og:url" content="https://etonnamment.fr/" />
+  <meta property="og:image" content="https://etonnamment.fr/assets/Main_Logo.png" />
+  <meta name="twitter:card" content="summary" />
 
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
@@ -31,6 +40,7 @@
       --line:      #E6E6E6;
       --accent:    #EE5340;   /* coral, sampled from the "d'accord" lettering */
       --accent-hi: #D8412F;
+      --accent-aa: #CC3E2C;   /* coral that passes AA (4.9:1) for small text and white-on-coral buttons */
       --error:     #B23A2B;
       --radius:    10px;
       --maxw:      920px;
@@ -467,7 +477,7 @@
     .ev-map-title { font-family: "Londrina Solid", sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(20px, 3vw, 28px); letter-spacing: .01em; margin: 0 0 6px; }
     .ev-map svg { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; overflow: visible; }
     .ev-map-land { fill: #f1ebe0; stroke: #cfc5b2; stroke-width: 3; stroke-linejoin: round; }
-    .ev-city { cursor: pointer; --c: var(--accent); outline: none; }
+    .ev-city { cursor: pointer; --c: var(--accent-aa); outline: none; }
     .ev-city .ev-dot { fill: var(--c); stroke: #fff; stroke-width: 4; transform-box: fill-box; transform-origin: center; }
     .ev-city .ev-name { font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: 34px; text-transform: uppercase; fill: var(--c); paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
     .ev-city.is-done { --c: #294f51; }
@@ -488,11 +498,11 @@
     @keyframes mbob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
     .m-bob { transform-box: fill-box; transform-origin: 50% 100%; }
     /* shared event panel */
-    .ev-panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 34px rgba(0,0,0,.14); overflow: hidden; min-width: 0; --pc: var(--accent); }
+    .ev-panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 34px rgba(0,0,0,.14); overflow: hidden; min-width: 0; --pc: var(--accent-aa); }
     .ev-panel.is-past { --pc: #294f51; }
     .ev-panel .tl-date { background: var(--pc); }
     .ev-panel .tl-more { background: var(--pc); }
-    .ev-nav { --pc: var(--accent); display: flex; align-items: center; gap: 10px; height: 40px; font-size: 13px; position: relative; z-index: 3; }
+    .ev-nav { --pc: var(--accent-aa); display: flex; align-items: center; gap: 10px; height: 40px; font-size: 13px; position: relative; z-index: 3; }
     .ev-nav.is-past { --pc: #294f51; }
     .ev-p-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
     .ev-p-step { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 18px; line-height: 1; cursor: pointer; color: var(--ink); padding: 0; }
@@ -554,7 +564,7 @@
     /* every date sits in the same band above the drawing, bottom-aligned, so none of them lands on the crowd */
     .tl-stage .tl-event:nth-of-type(n) .tl-label { position: static; transform: none; order: -1; white-space: normal; text-align: center; max-width: 96px; line-height: 1.05; font-size: 13px;
       height: 30px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 6px; box-sizing: content-box; border-radius: 5px; transition: background .2s, color .2s; }
-    .tl-stage .tl-event:hover .tl-label, .tl-stage .tl-event.is-link .tl-label, .tl-stage .tl-event.is-selected .tl-label { background: var(--accent); color: #fff; text-shadow: none; justify-content: center; }
+    .tl-stage .tl-event:hover .tl-label, .tl-stage .tl-event.is-link .tl-label, .tl-stage .tl-event.is-selected .tl-label { background: var(--accent-aa); color: #fff; text-shadow: none; justify-content: center; }
     .tl-stage .tl-event.is-past:hover .tl-label, .tl-stage .tl-event.is-past.is-link .tl-label, .tl-stage .tl-event.is-past.is-selected .tl-label { background: var(--done); }
     .tl-event.is-selected .tl-label { text-decoration: none; }
     .section-prog .tl-scroll { scrollbar-width: none; cursor: grab; }
@@ -678,7 +688,7 @@
     .tl-text strong { font-weight: 700; }
     .tl-more {
       display: block; margin: 0 14px 14px; padding: 9px 14px; text-align: center;
-      background: var(--accent); color: #fff; border-radius: 999px;
+      background: var(--accent-aa); color: #fff; border-radius: 999px;
       font-family: "Inter", sans-serif; font-weight: 600; font-size: 13.5px; text-decoration: none;
       transition: filter .15s ease;
     }
@@ -750,7 +760,7 @@
       font-size: 15px;
       color: var(--ink);
     }
-    .field label .req { color: var(--accent); }
+    .field label .req { color: var(--accent-aa); }
     input, textarea {
       font-family: "Inter", sans-serif;
       font-size: 16px;
@@ -777,7 +787,7 @@
       letter-spacing: 0.03em;
       font-size: 20px;
       color: #fff;
-      background: var(--accent);
+      background: var(--accent-aa);
       border: none;
       border-radius: 12px;
       padding: 12px 34px;
@@ -817,7 +827,6 @@
 
     /* ============ Small screens ============ */
     @media (max-width: 720px) {
-      .header-nav { display: none; }        /* keep the header minimal on phones */
       .header-logo img { height: 36px; }
       .header-contact span { display: none; } /* phone icon alone */
     }
@@ -871,6 +880,39 @@
     .hero-next { transition: opacity .6s ease; }
     @media (prefers-reduced-motion: reduce) { .hero-next svg { animation: none; } html { scroll-snap-type: none; } }
 
+
+    /* ============ Accessibility & small-screen fixes ============ */
+    .logo-h1 { margin: 0; font-size: inherit; line-height: 0; }
+    .skip-link { position: fixed; left: 12px; top: -60px; z-index: 1000; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; text-decoration: none; transition: top .15s; }
+    .skip-link:focus { top: 12px; }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .tl-event .tl-hit:focus-visible { outline: 3px solid var(--ink) !important; outline-offset: 4px; border-radius: 6px; }
+    .ev-city:focus-visible .ev-dot { stroke: var(--ink); stroke-width: 9; }
+    .ev-city:focus-visible .ev-name { fill: var(--ink); }
+    .pola-pile:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+    .ev-p-step { width: 40px; height: 40px; }
+    .ev-over { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #efe7d6; color: var(--ink-muted); font-size: 14px; }
+    .ev-facts dt, .ev-partner span { font-size: 12px; }
+    .header-nav a { padding: 10px 0; }
+    .hero-next { white-space: nowrap; }
+    .menu-toggle { display: none; }
+    @media (max-width: 720px) {
+      .menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 44px; height: 44px; margin-left: auto; background: none; border: 0; padding: 0; cursor: pointer; }
+      .menu-toggle span { display: block; width: 22px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .2s, opacity .2s; }
+      .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+      .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+      .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+      .site-header .header-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 6px 20px 14px; background: rgba(255,255,255,.98); border-bottom: 1px solid var(--line); box-shadow: 0 12px 24px rgba(0,0,0,.08); }
+      .site-header .header-nav.is-open { display: flex; }
+      .site-header .header-nav a { font-size: 17px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+      .site-header .header-nav a:last-child { border-bottom: 0; }
+      .header-contact { padding-right: 52px; margin-left: 0; }
+      .header-contact img { height: 78px; top: -8px; }
+      .partners-frame { width: calc(100% - 8px); }
+      .partners-logos { padding: 0; }
+      .partners-logos li { padding: .5%; }
+    }
+
     /* ============ Reduced motion ============ */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -886,6 +928,7 @@
   </noscript>
 </head>
 <body id="top">
+  <a class="skip-link" href="#main">Aller au contenu</a>
 
   <!-- White cover shown only during the hero intro so nothing but the logo is visible -->
   <div class="intro-veil" aria-hidden="true"></div>
@@ -895,7 +938,8 @@
     <a class="header-logo" href="#top" aria-label="Étonnamment d'accord — accueil">
       <img src="assets/Header_logo.png" alt="Étonnamment d'accord" />
     </a>
-    <nav class="header-nav" aria-label="Navigation principale">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="header-nav" id="site-nav" aria-label="Navigation principale">
       <a href="#programmation">Programmation</a>
       <a href="#format">Format</a>
       <a href="#organisations">Organisations participantes</a>
@@ -906,11 +950,11 @@
     </a>
   </header>
 
-  <main>
+  <main id="main">
     <!-- ============ HERO ============ -->
     <section class="hero">
       <div class="hero-center">
-        <img class="logo" src="assets/Main_Logo.png" alt="Étonnamment d'accord" />
+        <h1 class="logo-h1"><img class="logo" src="assets/Main_Logo.png" alt="Étonnamment d'accord" /></h1>
         <div class="hero-text">
           <p>Voter dans le vide... Écouter des débats qui ne changent rien ni personne. Sommes-nous condamnés à cette seule manière désolante de contribuer à la politique&nbsp;?</p>
           <p><span class="brand-word">Étonnamment</span> <span class="script">d'accord</span> est un espace de création et de contribution de mesures politiques. Pour nourrir le débat avec des solutions concrètes venant de tous les Français. Pour réimaginer en mieux la démocratie française. Pour penser ensemble depuis nos différences et avec le respect que l'on se doit.</p>
@@ -1065,7 +1109,7 @@
           </div>
         </div>
 
-        <div class="format-row right" style="--c:#419abf">
+        <div class="format-row right" style="--c:#2a7595">
           <div class="format-media photo">
             <div class="photo-frame" style="--ar:453 / 520; --r:2.5deg; --ct:20.38%; --cr:24.94%; --cb:22.31%; --cl:25.39%">
               <img class="photo-pic" src="assets/DES_INTERVIEWS_D_EXPERTS.jpg" alt="Un homme de dos face à un mur de nuages, tenant de longues notes manuscrites" />
@@ -1078,7 +1122,7 @@
           </div>
         </div>
 
-        <div class="format-row left" style="--c:#d99f6b">
+        <div class="format-row left" style="--c:#9c5f2a">
           <div class="format-media photo">
             <div class="photo-frame" style="--ar:466 / 520; --r:-2deg; --ct:24.62%; --cr:27.68%; --cb:23.08%; --cl:27.68%">
               <img class="photo-pic" src="assets/DES_VOTES.jpg" alt="Une main tend des billes colorées qui semblent se déverser dans l'écran d'un téléphone" />
@@ -1234,6 +1278,15 @@
 
     document.getElementById("year").textContent = new Date().getFullYear();
 
+    /* Mobile menu */
+    (function () {
+      const btn = document.querySelector(".menu-toggle"), nav = document.getElementById("site-nav");
+      if (!btn || !nav) return;
+      function set(open) { btn.setAttribute("aria-expanded", open ? "true" : "false"); nav.classList.toggle("is-open", open); }
+      btn.addEventListener("click", function () { set(btn.getAttribute("aria-expanded") !== "true"); });
+      nav.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    })();
     /* Reveal the header once the hero logo has scrolled out of view */
     (function () {
       const header = document.getElementById("site-header");
@@ -1684,13 +1737,13 @@
         const dateTxt = (card && card.querySelector(".tl-date") || {}).textContent || "";
         const titleEl = card && card.querySelector(".tl-text strong"), title = titleEl ? titleEl.textContent : ev.getAttribute("data-city");
         const link = card && card.querySelector(".tl-more");
-        if (pola) renderPolaroids(ev, media, title, dateTxt, link); else renderFuture(ev, card, dateTxt, title, link);
+        if (pola) renderPolaroids(ev, media, title, dateTxt, link); else renderFuture(ev, card, dateTxt, title, link, past);
       }
       // upcoming (or past without photos): date band, structured facts, room for the host organisation's logo
-      function renderFuture(ev, card, dateTxt, title, link) {
+      function renderFuture(ev, card, dateTxt, title, link, past) {
         const body = document.createElement("div"), logos = (ev.getAttribute("data-logo") || "").split("|").filter(Boolean), partner = ev.getAttribute("data-partner") || "";
         body.className = "ev-fut-body";
-        const h = document.createElement("h4"); h.className = "ev-fut-title"; h.textContent = title; body.appendChild(h);
+        const h = document.createElement("h3"); h.className = "ev-fut-title"; h.textContent = title; body.appendChild(h);
         const dl = document.createElement("dl"); dl.className = "ev-facts";
         function fact(k, v) { if (!v) return; const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); dl.appendChild(d); }
         fact("Date", dateTxt);
@@ -1699,13 +1752,14 @@
         body.appendChild(dl);
         const paras = card ? Array.from(card.querySelectorAll(".tl-text p")).filter(function (p) { return !p.querySelector("strong"); }) : [];
         if (paras.length) { const d = document.createElement("div"); d.className = "ev-fut-desc"; paras.forEach(function (p) { d.appendChild(p.cloneNode(true)); }); body.appendChild(d); }
-        if (logos.length) {
+        if (logos.length && !past) {
           const row = document.createElement("div"); row.className = "ev-partner";
           const cap = document.createElement("span"); cap.textContent = partner ? "Avec " + partner : "Avec le soutien de"; row.appendChild(cap);
           logos.forEach(function (u) { const im = document.createElement("img"); im.src = u; im.alt = partner ? "Logo " + partner : "Logo de l'organisation partenaire"; row.appendChild(im); });
           body.appendChild(row);
         }
-        if (link) { const a = link.cloneNode(true); a.classList.add("ev-cta"); body.appendChild(a); }
+        if (past) { const m = document.createElement("p"); m.className = "ev-over"; m.textContent = "Ce rendez-vous a déjà eu lieu."; body.appendChild(m); }
+        else if (link) { const a = link.cloneNode(true); a.classList.add("ev-cta"); body.appendChild(a); }
         panel.appendChild(body);
       }
       // past with photos/videos: each one is a polaroid sized to its own picture; a click sends the top one to the back, or plays it if it is a video
@@ -1767,7 +1821,6 @@
         panel.append(pile, hint);
         const foot = document.createElement("div"); foot.className = "pola-foot";
         const dt = document.createElement("span"); dt.textContent = dateTxt; foot.appendChild(dt);
-        if (link) foot.appendChild(link.cloneNode(true));
         panel.appendChild(foot);
       }
       function select(i, source) {
