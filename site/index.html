@@ -28,11 +28,60 @@
     } catch (e) {}
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Beth+Ellen&family=Inter:wght@400;500;600&family=Londrina+Solid:wght@300;900&display=swap" rel="stylesheet" />
+  <!-- fonts are served from this site (no request to Google) -->
+  <link rel="preload" href="assets/fonts/londrina-solid-900.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
 
   <style>
+    /* ============ Fonts (latin subset, self-hosted) ============ */
+@font-face {
+  font-family: 'Beth Ellen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/beth-ellen-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/inter-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(assets/fonts/inter-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(assets/fonts/inter-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Londrina Solid';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(assets/fonts/londrina-solid-300.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Londrina Solid';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(assets/fonts/londrina-solid-900.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
     :root {
       --bg:        #FFFFFF;
       --ink:       #141414;
@@ -838,14 +887,14 @@
 
     /* ============ Fixed frames: one screen per section ============ */
     .hero, .section-prog, .section-org, .section-partners, .contact {
-      min-height: 100vh; min-height: 100svh; scroll-snap-align: start; scroll-snap-stop: always;
+      min-height: 100vh; min-height: 100svh; scroll-snap-align: start;
       display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
     }
     .section-placeholder, .format, .section-prog, .section-org, .section-partners, .contact { scroll-margin-top: 0; }
     /* the three "format" statements are one frame each */
     .format { padding: 0; border-top: 0; }
     .format-inner { gap: 0; }
-    .format-row { min-height: 100vh; min-height: 100svh; padding: 84px 0 40px; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+    .format-row { min-height: 100vh; min-height: 100svh; padding: 84px 0 40px; box-sizing: border-box; scroll-snap-align: start; }
     footer { scroll-snap-align: end; }
     .hero { padding-bottom: 110px; }
     .section-prog { padding: 84px 0 62px; border-top: 0; position: relative; }
@@ -868,7 +917,7 @@
       .prog-layout .ev-map { margin-top: 84px; }
       .ev-map svg { max-height: calc(100svh - 245px); }
     }
-    @media (max-width: 800px), (max-height: 640px) { html { scroll-snap-type: y proximity; } }
+    @media (max-width: 800px), (max-height: 720px) { html { scroll-snap-type: y proximity; } }   /* small screens: snap only when close, never trap the scroll */
 
     /* "Les prochaines dates" — bouncing arrow at the bottom of the hero */
     .hero-next { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -896,7 +945,7 @@
     .header-nav a { padding: 10px 0; }
     .hero-next { white-space: nowrap; }
     .menu-toggle { display: none; }
-    @media (max-width: 720px) {
+    @media (max-width: 900px) {
       .menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 44px; height: 44px; margin-left: auto; background: none; border: 0; padding: 0; cursor: pointer; }
       .menu-toggle span { display: block; width: 22px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .2s, opacity .2s; }
       .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -906,11 +955,29 @@
       .site-header .header-nav.is-open { display: flex; }
       .site-header .header-nav a { font-size: 17px; padding: 14px 0; border-bottom: 1px solid var(--line); }
       .site-header .header-nav a:last-child { border-bottom: 0; }
+    }
+    @media (max-width: 720px) {
       .header-contact { padding-right: 52px; margin-left: 0; }
       .header-contact img { height: 78px; top: -8px; }
       .partners-frame { width: calc(100% - 8px); }
       .partners-logos { padding: 0; }
       .partners-logos li { padding: .5%; }
+    }
+
+
+    /* ============ Batch 2: touch, small screens ============ */
+    .hint-touch { display: none; }
+    @media (hover: none) { .hint-mouse { display: none; } .hint-touch { display: inline; } }
+    .org-caption .org-link { color: var(--accent-aa); padding: 12px 0; margin-top: 0; }
+    .ev-city .ev-hit { fill: transparent; }
+    @media (pointer: coarse) {
+      .ev-p-step { width: 44px; height: 44px; }
+      .header-contact { min-height: 44px; }
+    }
+    @media (max-width: 800px) {
+      /* the card follows the demonstration right away; the map comes after it */
+      .prog-layout .ev-panel { grid-row: 3; }
+      .prog-layout .ev-map { grid-row: 4; }
     }
 
     /* ============ Reduced motion ============ */
@@ -936,16 +1003,17 @@
   <!-- Minimalist header — hidden until the user scrolls past the hero logo -->
   <header class="site-header" id="site-header">
     <a class="header-logo" href="#top" aria-label="Étonnamment d'accord — accueil">
-      <img src="assets/Header_logo.png" alt="Étonnamment d'accord" />
+      <img width="114" height="132" src="assets/Header_logo.webp" alt="Étonnamment d'accord" />
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
     <nav class="header-nav" id="site-nav" aria-label="Navigation principale">
       <a href="#programmation">Programmation</a>
-      <a href="#format">Format</a>
+      <a href="#format">Comment ça marche</a>
       <a href="#organisations">Organisations participantes</a>
+      <a href="#partenaires">Partenaires</a>
     </nav>
     <a class="header-contact" href="#contact">
-      <img src="assets/Phone.png" alt="" />
+      <img width="251" height="300" loading="lazy" decoding="async" src="assets/Phone.webp" alt="" />
       <span>Nous contacter</span>
     </a>
   </header>
@@ -954,7 +1022,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero">
       <div class="hero-center">
-        <h1 class="logo-h1"><img class="logo" src="assets/Main_Logo.png" alt="Étonnamment d'accord" /></h1>
+        <h1 class="logo-h1"><img width="1200" height="378" class="logo" src="assets/Main_Logo.webp" alt="Étonnamment d'accord" /></h1>
         <div class="hero-text">
           <p>Voter dans le vide... Écouter des débats qui ne changent rien ni personne. Sommes-nous condamnés à cette seule manière désolante de contribuer à la politique&nbsp;?</p>
           <p><span class="brand-word">Étonnamment</span> <span class="script">d'accord</span> est un espace de création et de contribution de mesures politiques. Pour nourrir le débat avec des solutions concrètes venant de tous les Français. Pour réimaginer en mieux la démocratie française. Pour penser ensemble depuis nos différences et avec le respect que l'on se doit.</p>
@@ -967,14 +1035,14 @@
     <!-- ============ PROGRAMMATION ============ -->
     <section class="section-prog" id="programmation">
       <div class="org-head">
-        <p class="tl-hint">↔ Faites glisser pour parcourir la manifestation · cliquez sur un rendez-vous</p>
+        <p class="tl-hint"><span class="hint-mouse">↔ Faites glisser pour parcourir la manifestation · cliquez sur un rendez-vous</span><span class="hint-touch">↔ Faites défiler la manifestation · touchez un rendez-vous</span></p>
       </div>
 
       <div class="prog-layout">
         <div class="ev-nav" id="ev-nav"></div>
       <div class="tl-scroll">
         <div class="tl-stage">
-          <img class="tl-img" src="assets/Timeline.png" alt="Une longue manifestation illustrée : de nombreuses personnes marchent de la gauche vers la droite en brandissant des pancartes vierges" />
+          <img width="2048" height="123" class="tl-img" src="assets/Timeline.webp" alt="Une longue manifestation illustrée : de nombreuses personnes marchent de la gauche vers la droite en brandissant des pancartes vierges" />
 
           <div class="tl-event" data-date="2026-09-10" data-city="Paris" style="--l:1.0%; --top:4.1%; --w:1.35%; --h:21%">
             <button class="tl-hit" type="button" aria-label="Événement du 10 septembre 2026"></button>
@@ -1099,8 +1167,8 @@
         <div class="format-row left" style="--c:#9a3e2c">
           <div class="format-media photo">
             <div class="photo-frame" style="--ar:449 / 520; --r:-3deg; --ct:15.38%; --cr:16.93%; --cb:15.58%; --cl:16.7%">
-              <img class="photo-pic" src="assets/DES_DE_BATS.jpg" alt="Deux personnages aux têtes en forme de bulles de bande dessinée, assis face à face" />
-              <img class="photo-frame-img" src="assets/frame_a.png" alt="" />
+              <img width="736" height="736" loading="lazy" decoding="async" class="photo-pic" src="assets/DES_DE_BATS.jpg" alt="Deux personnages aux têtes en forme de bulles de bande dessinée, assis face à face" />
+              <img width="449" height="520" loading="lazy" decoding="async" class="photo-frame-img" src="assets/frame_a.webp" alt="" />
             </div>
           </div>
           <div class="format-body">
@@ -1112,8 +1180,8 @@
         <div class="format-row right" style="--c:#2a7595">
           <div class="format-media photo">
             <div class="photo-frame" style="--ar:453 / 520; --r:2.5deg; --ct:20.38%; --cr:24.94%; --cb:22.31%; --cl:25.39%">
-              <img class="photo-pic" src="assets/DES_INTERVIEWS_D_EXPERTS.jpg" alt="Un homme de dos face à un mur de nuages, tenant de longues notes manuscrites" />
-              <img class="photo-frame-img" src="assets/frame_b.png" alt="" />
+              <img width="533" height="800" loading="lazy" decoding="async" class="photo-pic" src="assets/DES_INTERVIEWS_D_EXPERTS.jpg" alt="Un homme de dos face à un mur de nuages, tenant de longues notes manuscrites" />
+              <img width="453" height="520" loading="lazy" decoding="async" class="photo-frame-img" src="assets/frame_b.webp" alt="" />
             </div>
           </div>
           <div class="format-body">
@@ -1125,8 +1193,8 @@
         <div class="format-row left" style="--c:#9c5f2a">
           <div class="format-media photo">
             <div class="photo-frame" style="--ar:466 / 520; --r:-2deg; --ct:24.62%; --cr:27.68%; --cb:23.08%; --cl:27.68%">
-              <img class="photo-pic" src="assets/DES_VOTES.jpg" alt="Une main tend des billes colorées qui semblent se déverser dans l'écran d'un téléphone" />
-              <img class="photo-frame-img" src="assets/frame_c.png" alt="" />
+              <img width="760" height="760" loading="lazy" decoding="async" class="photo-pic" src="assets/DES_VOTES.jpg" alt="Une main tend des billes colorées qui semblent se déverser dans l'écran d'un téléphone" />
+              <img width="466" height="520" loading="lazy" decoding="async" class="photo-frame-img" src="assets/frame_c.webp" alt="" />
             </div>
           </div>
           <div class="format-body">
@@ -1148,19 +1216,19 @@
       <div class="org-cluster">
         <!-- 3 bigger frames — logos -->
         <div class="org-item big"   style="left:3%;  top:4%;  z-index:3; --r:-5deg; --ct:20.3%; --cr:24.8%; --cb:22.3%; --cl:25.4%">
-          <img src="assets/org/org1.png" alt="Maison de la conversation" />
+          <img width="453" height="520" loading="lazy" decoding="async" src="assets/org/org1.webp" alt="Maison de la conversation" />
           <div class="org-caption">
             <p data-copy="org-maison-de-la-conversation">La maison de la Conversation est un lieu de vie situé dans le 18e arrondissement de Paris qui valorise la conversation grâce à sa programmation.</p>
           </div>
         </div>
         <div class="org-item big"   style="left:39%; top:0%;  z-index:4; --r:3deg; --ct:24.6%; --cr:27.7%; --cb:23.1%; --cl:27.6%">
-          <img src="assets/org/org2.png" alt="n" />
+          <img width="466" height="520" loading="lazy" decoding="async" src="assets/org/org2.webp" alt="n" />
           <div class="org-caption">
             <p data-copy="org-n">L'asso qui construit un programme citoyen avec méthode. Des décryptages utiles et des débats sans prise de tête.</p>
           </div>
         </div>
         <div class="org-item big cap-r" style="left:70%; top:6%;  z-index:3; --r:6deg; --ct:15.3%; --cr:17.0%; --cb:15.5%; --cl:16.8%">
-          <img src="assets/org/org3.png" alt="Debatology" />
+          <img width="449" height="520" loading="lazy" decoding="async" src="assets/org/org3.webp" alt="Debatology" />
           <div class="org-caption">
             <p data-copy="org-debatology">Dépolariser sans dépolitiser. Et si le débat n'était pas un combat à gagner mais un jeu à repenser&nbsp;? Récits, science et tactiques pour sortir de la polarisation et <span class="org-tag">#MieuxDebattre</span>.</p>
           </div>
@@ -1168,35 +1236,35 @@
 
         <!-- 5 smaller frames — people -->
         <div data-href="https://www.linkedin.com/in/phsbarrett/" class="org-item small" style="left:16%; top:47%; z-index:5; --r:4deg; --ct:14.9%; --cr:21.4%; --cb:15.1%; --cl:16.7%">
-          <img src="assets/org/person1.png" alt="Peter Barrett" />
+          <img width="325" height="380" loading="lazy" decoding="async" src="assets/org/person1.webp" alt="Peter Barrett" />
           <div class="org-caption" data-copy="org-person-1">
             <p class="org-name">Peter Barrett</p>
             <a class="org-link" href="https://www.linkedin.com/in/phsbarrett/" target="_blank" rel="noopener">Voir le profil LinkedIn ↗</a>
           </div>
         </div>
         <div data-href="https://www.linkedin.com/in/paul-bonifacio/" class="org-item small" style="left:2%;  top:56%; z-index:4; --r:-8deg; --ct:15.0%; --cr:21.3%; --cb:17.0%; --cl:19.6%; --crad:50%">
-          <img src="assets/org/person2.png" alt="Paul Bonifacio" />
+          <img width="309" height="380" loading="lazy" decoding="async" src="assets/org/person2.webp" alt="Paul Bonifacio" />
           <div class="org-caption" data-copy="org-person-2">
             <p class="org-name">Paul Bonifacio</p>
             <a class="org-link" href="https://www.linkedin.com/in/paul-bonifacio/" target="_blank" rel="noopener">Voir le profil LinkedIn ↗</a>
           </div>
         </div>
         <div data-href="https://www.linkedin.com/in/xaviercazard/" class="org-item small" style="left:33%; top:41%; z-index:6; --r:-4deg; --ct:20.3%; --cr:24.8%; --cb:22.3%; --cl:25.4%">
-          <img src="assets/org/person3.png" alt="Xavier Cazard" />
+          <img width="331" height="380" loading="lazy" decoding="async" src="assets/org/person3.webp" alt="Xavier Cazard" />
           <div class="org-caption" data-copy="org-person-3">
             <p class="org-name">Xavier Cazard</p>
             <a class="org-link" href="https://www.linkedin.com/in/xaviercazard/" target="_blank" rel="noopener">Voir le profil LinkedIn ↗</a>
           </div>
         </div>
         <div data-href="https://www.linkedin.com/in/gr%C3%A2ce-iba/" class="org-item small cap-r" style="left:52%; top:45%; z-index:5; --r:5deg; --ct:24.6%; --cr:27.7%; --cb:23.1%; --cl:27.6%">
-          <img src="assets/org/person5.png" alt="Grâce Iba" />
+          <img width="341" height="380" loading="lazy" decoding="async" src="assets/org/person5.webp" alt="Grâce Iba" />
           <div class="org-caption" data-copy="org-person-4">
             <p class="org-name">Grâce Iba</p>
             <a class="org-link" href="https://www.linkedin.com/in/gr%C3%A2ce-iba/" target="_blank" rel="noopener">Voir le profil LinkedIn ↗</a>
           </div>
         </div>
         <div data-href="https://www.linkedin.com/in/mathieu-groffe-456241153/" class="org-item small cap-r" style="left:77%; top:52%; z-index:2; --r:-3deg; --ct:15.3%; --cr:17.0%; --cb:15.5%; --cl:16.8%">
-          <img src="assets/org/person6.png" alt="Mathieu Groffe" />
+          <img width="328" height="380" loading="lazy" decoding="async" src="assets/org/person6.webp" alt="Mathieu Groffe" />
           <div class="org-caption" data-copy="org-person-5">
             <p class="org-name">Mathieu Groffe</p>
             <a class="org-link" href="https://www.linkedin.com/in/mathieu-groffe-456241153/" target="_blank" rel="noopener">Voir le profil LinkedIn ↗</a>
@@ -1213,15 +1281,15 @@
 
       <div class="partners-frame">
         <ul class="partners-logos">
-          <li><img src="assets/partners/logo1.png" alt="La Coalition pour un Renouveau Démocratique" loading="lazy" /></li>
-          <li><img src="assets/partners/logo2.png" alt="Logo partenaire" loading="lazy" /></li>
-          <li><img src="assets/partners/logo3.png" alt="Élysée Conseils" loading="lazy" /></li>
-          <li><img src="assets/partners/logo4.png" alt="L'Académie Citoyenne" loading="lazy" /></li>
-          <li><img src="assets/partners/logo5.png" alt="Le Cap" loading="lazy" /></li>
-          <li><img src="assets/partners/logo6.png" alt="La Présidentielle Inversée" loading="lazy" /></li>
-          <li><img src="assets/partners/logo8.png" alt="Institut des Futurs souhaitables" loading="lazy" /></li>
+          <li><img width="258" height="195" src="assets/partners/logo1.png" alt="La Coalition pour un Renouveau Démocratique" loading="lazy" /></li>
+          <li><img width="596" height="866" src="assets/partners/logo2.png" alt="Logo partenaire" loading="lazy" /></li>
+          <li><img width="436" height="116" src="assets/partners/logo3.png" alt="Élysée Conseils" loading="lazy" /></li>
+          <li><img width="225" height="225" src="assets/partners/logo4.png" alt="L'Académie Citoyenne" loading="lazy" /></li>
+          <li><img width="600" height="600" src="assets/partners/logo5.png" alt="Le Cap" loading="lazy" /></li>
+          <li><img width="443" height="178" src="assets/partners/logo6.png" alt="La Présidentielle Inversée" loading="lazy" /></li>
+          <li><img width="600" height="459" src="assets/partners/logo8.png" alt="Institut des Futurs souhaitables" loading="lazy" /></li>
         </ul>
-        <img src="assets/partners/cadre.png" alt="" />
+        <img width="1100" height="831" loading="lazy" decoding="async" src="assets/partners/cadre.webp" alt="" />
       </div>
     </section>
 
@@ -1234,7 +1302,7 @@
           <h2 class="contact-title">Écrivez-<br>nous</h2>
           <p class="contact-lede">Une question, une idée, une envie de contribuer au bien commun&nbsp;? On vous répond vite.</p>
           <div class="phone-hang">
-            <img src="assets/Phone.png" alt="" />
+            <img width="251" height="300" loading="lazy" decoding="async" src="assets/Phone.webp" alt="" />
           </div>
         </div>
 
@@ -1668,7 +1736,7 @@
         g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", name);
         const left = xy[0] < 560 && name.toLowerCase() !== "paris";
         g.innerHTML = '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="34" fill="transparent"/>' +
-          '<circle class="ev-dot" cx="' + xy[0] + '" cy="' + xy[1] + '" r="17"/>' +
+          '<circle class="ev-hit" cx="' + xy[0] + '" cy="' + xy[1] + '" r="34"/>' + '<circle class="ev-dot" cx="' + xy[0] + '" cy="' + xy[1] + '" r="17"/>' +
           '<text class="ev-name" x="' + (xy[0] + (left ? -28 : 28)) + '" y="' + (xy[1] + (name.toLowerCase() === "paris" ? -24 : 12)) + '" text-anchor="' + (left ? "end" : "start") + '">' + esc(name) + "</text>";
         if (list.every(isPast)) g.classList.add("is-done");
         if (next && list.indexOf(next) > -1) g.classList.add("is-next");
