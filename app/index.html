@@ -175,6 +175,14 @@
     }
     .participant-id[hidden] { display: none; }
 
+    .join-notice {
+      margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius);
+      background: #E9F1EE; border: 1px solid #B9D3CB; color: var(--ink); font-weight: 600;
+      text-align: center;
+    }
+    .join-notice.is-error { background: #FBEAE7; border-color: #E8B7AE; }
+    .join-notice[hidden] { display: none; }
+
     .island-big {
       font-family: "Londrina Solid", sans-serif;
       font-weight: 900;
@@ -403,6 +411,10 @@
 
     <span class="stage-name" id="stageName">…</span>
 
+    <!-- Arrivée par le QR code d'une tablée, ou en cours de soirée : dit où
+         l'on a été placé (ou pourquoi on ne l'a pas été). -->
+    <p class="join-notice" id="joinNotice" role="status" hidden></p>
+
     <!-- Étape 1 de la spec : chaque panneau n'est qu'une coquille. Le contenu
          réel arrive aux étapes suivantes. Ce qu'on vérifie ici, c'est que le
          bon panneau s'affiche et qu'il change sans rechargement. -->
@@ -618,8 +630,79 @@
         : 'Connexion…';
     });
 
+    /* ---- Arrivée par QR code ------------------------------------------------
+     * `?t=3B` (ou `?t=8`) : le QR code d'une tablée. Le serveur place la
+     * personne à cette tablée à tout moment, et la DÉPLACE si elle en avait une
+     * autre. Le paramètre est retiré de l'adresse une fois traité : sans cela,
+     * recharger la page (ou rouvrir l'onglet) rejouerait le déplacement et
+     * défairait un placement fait entre-temps par la régie.
+     *
+     * Sans `?t=` (QR code général) : si la mission est passée et qu'on n'a pas
+     * de tablée, on demande au serveur de nous en donner une — voir
+     * `maybeAutoJoin`. Pendant l'accueil et la mission, on fait la mission. */
+    var joinNoticeEl = document.getElementById('joinNotice');
+    var tableParam = new window.URLSearchParams(window.location.search).get('t');
+    var requestedTable = null;     // numéro en base, NaN si illisible, null si pas de ?t=
+    if (tableParam !== null && tableParam !== '') requestedTable = window.islandFromLabel(tableParam);
+
+    function showJoinNotice(text, isError) {
+      joinNoticeEl.textContent = text;
+      joinNoticeEl.classList.toggle('is-error', !!isError);
+      joinNoticeEl.hidden = !text;
+    }
+
+    function stripTableParam() {
+      try {
+        var url = new window.URL(window.location.href);
+        url.searchParams.delete('t');
+        window.history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
+      } catch (e) { /* sans importance */ }
+    }
+
+    function applyJoin(r, announce) {
+      var moved = r.island !== myIsland;
+      setIsland(r.island);
+      if (moved) { propsBuilt = false; propRecords = []; polquizRecord = null; }
+      if (announce && r.island > 0) {
+        showJoinNotice('Vous êtes à la tablée ' + window.islandLabel(r.island) +
+          (window.islandTheme(r.island) ? ' · ' + window.islandTheme(r.island) : '') + '.', false);
+      }
+    }
+
+    function joinFromQr() {
+      if (requestedTable === null) return Promise.resolve();
+      if (!(requestedTable >= 1)) {
+        stripTableParam();
+        showJoinNotice('Ce QR code de tablée n’est pas lisible. Demandez à la régie.', true);
+        return Promise.resolve();
+      }
+      return App.joinTable(requestedTable)
+        .then(function (r) { stripTableParam(); applyJoin(r, true); })
+        .catch(function (e) {
+          console.warn('tablée non rejointe', e);
+          var msg = e && e.response && e.response.message;
+          // Réseau coupé : on garde le paramètre pour que le rechargement
+          // retente ; une réponse du serveur est définitive.
+          if (e && e.status) stripTableParam();
+          showJoinNotice(msg || 'Connexion impossible — rechargez la page.', true);
+        });
+    }
+
+    var autoJoinBusy = false;
+    function maybeAutoJoin(s) {
+      if (autoJoinBusy || myIsland > 0 || !identityReady || requestedTable !== null) return;
+      if (s.stage === 'accueil' || s.stage === 'mission') return;   // la mission d'abord
+      autoJoinBusy = true;
+      App.joinTable()
+        .then(function (r) { if (r.island > 0) applyJoin(r, true); })
+        .catch(function (e) { console.warn('placement automatique impossible', e); })
+        .then(function () { autoJoinBusy = false; });
+    }
+    var identityReady = false;
+
     App.onSession(function (s) {
       lastSession = s;
+      maybeAutoJoin(s);
       stageName.textContent = s.stage;
 
       panels.forEach(function (p) {
@@ -896,7 +979,11 @@
     App.ensureParticipant()
       .then(function (me) {
         setIsland(me.island);
-        return App.loadAnswers();
+        identityReady = true;
+        return joinFromQr().then(function () {
+          if (lastSession) maybeAutoJoin(lastSession);
+          return App.loadAnswers();
+        });
       })
       .then(function (existing) {
         answers = existing;

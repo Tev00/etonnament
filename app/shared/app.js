@@ -506,6 +506,18 @@
       return pb.send('/api/assign-island', { method: 'POST' });
     },
 
+    /** Rejoint une tablée par QR code. Avec `table` (numéro en base, 1..N) :
+     *  placé là, même s'il avait déjà une autre tablée. Sans : arrivée
+     *  tardive par le QR code général, placé automatiquement si la mission
+     *  est passée. Résout { island, assigned, waiting? } ; rejette avec le
+     *  message du serveur si la tablée n'est pas ouverte. */
+    joinTable: function (table) {
+      return pb.send('/api/join-table', {
+        method: 'POST',
+        body: table ? { table: table } : {}
+      });
+    },
+
     /** Relit le participant courant (l'îlot peut avoir été changé par la
      *  régie) et met à jour l'authStore. */
     refreshParticipant: function () {

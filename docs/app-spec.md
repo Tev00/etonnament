@@ -588,36 +588,49 @@ Route personnalisée dans `pb_hooks/`, appelée à la fin de la mission d'entré
 POST /api/assign-island        auth : participant
 ```
 
-Algorithme glouton, exécuté **dans une transaction**, en relisant les
-compositions à l'intérieur de la transaction :
+Affectation **progressive** : chaque personne est placée à la seconde où elle
+finit la mission, sans connaître les suivantes. Algorithme glouton, exécuté
+**dans une transaction**, en relisant les compositions à l'intérieur de celle-ci
+(fonction pure `chooseIsland`, révisée le 11 déc.) :
 
 ```
-A = réponse du participant à DIVERSITY_Q_A
-B = réponse du participant à DIVERSITY_Q_B
+distance(p, q) = moyenne, sur les questions DIVERSITY_QUESTIONS auxquelles
+                 les deux ont répondu, de |rang(p) − rang(q)| / 4      (0 à 1)
 
-pour chaque îlot i dans 1..islands_count :
-    sameA = nb de membres de i ayant la même réponse A
-    sameB = nb de membres de i ayant la même réponse B
-    excess = taille(i) − min(taille de tous les îlots)
+pour chaque tablée i :
+    diversité(i) = moyenne de distance(moi, m) pour chaque membre m de i
+                   (tablée vide : 0,5, neutre)
+    excès(i)     = taille(i) − min(taille de toutes les tablées)
+    candidate si excès(i) ≤ SIZE_SLACK (1)
+    score(i)     = diversité(i) − SIZE_WEIGHT (0,3) × excès(i)
 
-    score(i) = 2*sameA + 2*sameB + 10*excess
-
-affecter à l'îlot de score minimal ; égalité → le moins rempli ; puis au hasard
+affecter à la tablée de score maximal ; égalité → la moins remplie ; puis au hasard
 ```
 
-Le terme `excess` fortement pondéré maintient l'équilibrage ; les termes
-`same*` maximisent la diversité intra-îlot demandée au §1.4. Les poids sont à
-ajuster lors de la répétition, pas en théorie.
+Placer quelqu'un là où il diffère le plus, en moyenne, de ceux déjà présents,
+c'est maximiser pas à pas l'écart d'opinion deux à deux dans chaque tablée. Le
+rang vient des clés de réponse (`p1_3_c4` → 4, de « pas du tout d'accord » à
+« tout à fait d'accord ») : on mesure donc une distance, plus seulement
+« même réponse / réponse différente » comme avant. L'équilibrage reste une
+contrainte, pas un objectif secondaire : sans la marge `SIZE_SLACK`, la dernière
+personne de chaque tour n'aurait qu'une tablée possible.
 
-`DIVERSITY_Q_A`/`DIVERSITY_Q_B` sont deux constantes déclarées **à l'intérieur**
-du handler `routerAdd` (pas en tête de fichier — un `var` de portée module
-n'est pas fiablement visible depuis l'intérieur d'un callback de route sur
-PocketBase, à cause de son architecture à VMs pré-chargées ; déjà rencontré
-dans `assign-matching.pb.js`). Elles pointent vers deux questions à choix (pas
-à curseur) de `shared/questions.js` — l'algorithme ne compare les réponses
-qu'en égalité stricte de clé, donc n'importe quelle question à choix convient,
-et changer le contenu de la mission d'entrée ne demande de toucher que ces
-deux constantes.
+Mesuré le 11 déc. par simulation (70 personnes, 10 tablées, opinions
+corrélées) : écart d'opinion moyen intra-tablée 0,405, contre 0,370 en
+répartition aléatoire et 0,394 avec l'ancien algorithme (égalité stricte sur
+deux questions), tablées toujours équilibrées à ±1. Relâcher l'équilibre
+(`SIZE_WEIGHT` ≤ 0,05) ne gagne que ~0,005 de plus pour des tablées inégales :
+non retenu. Le gain d'un algorithme en ligne est borné : la salle arrive dans
+un ordre qu'on ne choisit pas.
+
+`DIVERSITY_QUESTIONS` (les cinq propositions de la Partie 1, `p1_1`…`p1_5`) et
+les trois réglages sont des constantes déclarées **à l'intérieur** du handler
+`routerAdd` (pas en tête de fichier — un `var` de portée module n'est pas
+fiablement visible depuis l'intérieur d'un callback de route sur PocketBase, à
+cause de son architecture à VMs pré-chargées). Les questions doivent avoir une
+échelle ordonnée dont les clés finissent par `_c<rang>` ; sinon elles sont
+ignorées sans erreur. Changer le contenu de la mission d'entrée ne demande de
+toucher que cette liste.
 
 > **Historique** : à l'origine `q4`/`q6` (événement 1, rapport au mot
 > « débat » / connaît quelqu'un de très éloigné). Le contenu de la mission
@@ -630,6 +643,25 @@ deux constantes.
 > un équilibrage par taille uniquement, sans dimension de diversité — à
 > surveiller si ce fichier change encore sans que ces deux constantes
 > suivent.
+
+**Arrivée à n'importe quel moment — `POST /api/join-table`** (ajouté le 11 déc.,
+`server/pb_hooks/join-table.pb.js`, auth `participants`, corps `{ table?: N }`) :
+
+- **QR code général** (sans `table`) : mission passée (`stage` ≠ `accueil` et
+  ≠ `mission`) et pas de tablée → placé automatiquement par `pickIsland`
+  (même module que `assign-island`, `lib/island.js` ; sans réponses, seul
+  l'équilibrage décide : la tablée la moins remplie). Pendant l'accueil et la
+  mission : `{ island: 0, waiting: true }`, on fait la mission d'abord.
+  Idempotent : déjà placé → inchangé.
+- **QR code d'une tablée** (`?t=3B` dans l'URL de l'app, `table` = numéro en
+  base) : placé à cette tablée **à tout moment**, y compris pendant la
+  mission, et **déplacé** s'il en avait déjà une autre. Tablée fermée
+  (`> islands_count`) → 400. Le client retire `?t=` de l'adresse après
+  traitement, pour qu'un rechargement ne rejoue pas le déplacement.
+- `entry_done` n'est pas touché (il veut dire « a fini la mission »). Les
+  règles d'API des propositions et du Pol' quiz ne lisent que `island`.
+- Les QR codes se génèrent avec `node make-table-qrs.mjs` → `app/tables-qr.html`
+  (lien dans l'onglet Tablées de la régie).
 
 **Réassignation manuelle** (régie) : simple update du champ `island`.
 Un écran listant les 10 îlots et leur remplissage suffit.
