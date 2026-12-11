@@ -265,6 +265,8 @@ même sans, le hook répond juste 500). Jamais committée.
 
 ### 2.5 Appariement par couleur — `POST /api/assign-matching`
 
+> **Retiré le 11 déc.** — non utilisé aux derniers événements : hook `assign-matching`, overlay participant et onglet régie supprimés du code. Les champs `participants.pair_*` et `session.matching_*` restent en base, inutilisés ; le stage `consigne` reste (texte « trouvez quelqu'un qui… » seul). Ce qui suit est conservé pour l'historique.
+
 Jeu de rencontre du stage `consigne` : ~70 participants retrouvent leur
 binôme en cherchant la même couleur de fond dans la salle, avec un code à 6
 caractères en secours (accessibilité daltonisme — jamais la couleur seule).

@@ -1,4 +1,4 @@
-/* Résultats du vote, « Vote 2 » (projection.html?viz=2) : une courbe de
+/* Résultats du vote, « Vote » (projection.html) : une courbe de
  * distribution remplie de sable (SandKit, voir shared/sandkit/, MIT).
  *
  * Module ES, chargé par projection.html ; il expose `window.VoteSand` aux

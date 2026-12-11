@@ -236,7 +236,7 @@
       margin: 0;
     }
 
-    /* ---- Vote 2 (projection.html?viz=2) : un énoncé à la fois, courbe de
+    /* ---- Vote (courbe de sable) : un énoncé à la fois, courbe de
        distribution en sable (shared/vote-sand.js). `projection_page` = numéro de
        l'énoncé (voir renderVote2). Les cinq canvas occupent TOUTE la hauteur de
        l'écran : le sable entre par le haut, derrière le titre. Le titre a une
@@ -408,16 +408,17 @@
       var on = s.stage === 'ilots';
       islandThemesEl.classList.toggle('is-active', on);
       if (!on) return;
-      var max = window.ISLAND_THEMES.length * 2;
+      var per = window.ISLAND_THEMES.length;
+      var max = per * 2;
       var count = Math.min(s.islands_count || max, max);
       islandThemesEl.textContent = '';
-      // Une cellule par PAIRE (1A · 1B) : les deux tablées partagent le thème.
-      for (var n = 1; n <= count; n += 2) {
+      // Une cellule par THÈME (1A · 1B) : les tablées n et n + per le partagent.
+      for (var n = 1; n <= Math.min(count, per); n++) {
         var cell = document.createElement('div');
         cell.className = 'it-cell';
         var num = document.createElement('div');
         num.className = 'it-n';
-        num.textContent = window.islandLabel(n) + (n + 1 <= count ? ' · ' + window.islandLabel(n + 1) : '');
+        num.textContent = window.islandLabel(n) + (n + per <= count ? ' · ' + window.islandLabel(n + per) : '');
         var t = document.createElement('div');
         t.className = 'it-t';
         t.textContent = window.islandTheme(n);
@@ -576,14 +577,14 @@
       return scored.sort(function (a, b) { return b.lean - a.lean; });
     }
 
-    /* ---- Vote 2 : un énoncé à la fois ---------------------------------------
-     * Actif seulement avec `?viz=2` dans l'URL de la projection ; sans, rien de
-     * ce bloc ne s'exécute et l'écran des cinq barres reste celui d'avant
-     * (étiquette git `vote-viz-v1`). `projection_page` y désigne UN énoncé
+    /* ---- Vote : un énoncé à la fois (courbe de sable) ------------------------
+     * Écran par défaut de la projection (depuis le 11 déc., plus de `?viz=2`).
+     * L'ancien écran à barres reste seulement comme secours si WebGL2 manque
+     * (voir `v2Fallback`) ; git le garde aussi (étiquette `vote-viz-v1`).
+     * `projection_page` y désigne UN énoncé
      * (0 = le plus consensuel) : les boutons « page suivante / précédente » de
      * la régie font défiler les énoncés, et un numéro au-delà de la fin retombe
      * sur le dernier, comme pour les pages. Le résumé IA n'y est pas affiché. */
-    var VIZ2 = new window.URLSearchParams(window.location.search).get('viz') === '2';
     var voteview2 = document.getElementById('voteview2');
     var v2kicker = document.getElementById('v2kicker');
     var v2text = document.getElementById('v2text');
@@ -653,7 +654,7 @@
     }
 
     function renderVote() {
-      if (VIZ2 && !v2Failed) return renderVote2();
+      if (!v2Failed) return renderVote2();
       var all = ranked();
       var pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
       var page = Math.min(Math.max(votePage, 0), pages - 1);
@@ -824,7 +825,7 @@
     App.onSession(function (s) {
       var showEntry = s.projection_view === 'entry';
       var showVote = s.projection_view === 'vote';
-      var showVote2 = showVote && VIZ2 && !v2Failed;
+      var showVote2 = showVote && !v2Failed;
       showVote = showVote && !showVote2;
       var showPolquiz = s.stage === 'polquiz';
       // Une proposition projetée : texte écrit par la régie dans

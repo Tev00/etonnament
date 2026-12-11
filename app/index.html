@@ -175,37 +175,6 @@
     }
     .participant-id[hidden] { display: none; }
 
-    /* ---- appariement par couleur (consigne) ----
-       Fond en aplat de la couleur de la paire : luminosité toujours
-       modérée côté serveur (server/pb_hooks/assign-matching.pb.js), donc
-       le texte blanc reste lisible sans calcul de contraste ici. */
-    .matching-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      padding: 24px;
-      text-align: center;
-      color: #fff;
-    }
-    .matching-overlay[hidden] { display: none; }
-    .matching-code {
-      font-family: "Londrina Solid", sans-serif;
-      font-weight: 900;
-      font-size: clamp(52px, 18vw, 110px);
-      letter-spacing: .06em;
-      text-shadow: 0 2px 14px rgba(0,0,0,.3);
-    }
-    .matching-hint {
-      font-size: clamp(15px, 4.2vw, 20px);
-      opacity: .92;
-      max-width: 36ch;
-    }
-
     .island-big {
       font-family: "Londrina Solid", sans-serif;
       font-weight: 900;
@@ -424,14 +393,6 @@
        roster. -->
   <div class="participant-id" id="participantId" hidden></div>
 
-  <!-- Appariement par couleur (stage consigne) : prend TOUT l'écran, logo et
-       bandeau de connexion compris — c'est une carte à montrer dans la
-       salle, pas un panneau parmi d'autres. -->
-  <div id="matchingOverlay" class="matching-overlay" hidden>
-    <div class="matching-code" id="matchingCode"></div>
-    <p class="matching-hint" id="matchingHint">Trouvez la personne qui a la même couleur.</p>
-  </div>
-
   <div id="downloadOverlay" class="image-overlay" hidden>
     <img src="assets/Etonnamment d'accord.png" alt="Étonnamment d'accord" />
     <p>Appuyez longuement sur l'image pour l'enregistrer — touchez ailleurs pour fermer.</p>
@@ -632,16 +593,6 @@
     var stageName = document.getElementById('stageName');
     var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
 
-    /* ---- appariement par couleur (consigne) ---------------------------
-     * Pas de nouvel écran dans la machine à états : ça reste le stage
-     * « consigne », juste recouvert par cet overlay tant que la régie a
-     * ouvert l'appariement. `me.pair_color`/`me.pair_code` arrivent via
-     * App.refreshParticipant(), déjà appelé à chaque session (spec §3 —
-     * même plomberie que pour la tablée, rien de nouveau à interroger). */
-    var matchingOverlay = document.getElementById('matchingOverlay');
-    var matchingCode = document.getElementById('matchingCode');
-    var matchingHint = document.getElementById('matchingHint');
-
     // Dernière session connue — le Pol' quiz (plus bas) s'en sert pour se
     // redessiner dès que sa propre fiche tablée change, sans attendre le
     // prochain `App.onSession`.
@@ -658,29 +609,6 @@
       if (!me || !me.username) { participantIdEl.hidden = true; return; }
       participantIdEl.textContent = 'ID ' + shortName(me.username);
       participantIdEl.hidden = false;
-    }
-
-    function updateMatching(s, me) {
-      var show = s.stage === 'consigne' && s.matching_open === true &&
-        s.matching_view && s.matching_view !== 'idle';
-
-      if (!show || !me) {
-        matchingOverlay.hidden = true;
-        return;
-      }
-
-      if (me.pair_color) {
-        matchingOverlay.style.backgroundColor = me.pair_color;
-        matchingCode.textContent = me.pair_code || '';
-        matchingHint.textContent = 'Trouvez la personne qui a la même couleur.';
-      } else {
-        // Nombre impair de participants, ou pas encore appariable : plutôt
-        // qu'un écran qui a l'air cassé, on dit d'aller voir la régie.
-        matchingOverlay.style.backgroundColor = '#294f51';
-        matchingCode.textContent = '';
-        matchingHint.textContent = 'Pas encore de paire — allez voir la régie.';
-      }
-      matchingOverlay.hidden = false;
     }
 
     App.onStatus(function (status) {
@@ -740,12 +668,10 @@
               renderPolquiz(s);
               loadPolquiz().then(watchPolquiz);
             }
-            updateMatching(s, me);
             updateParticipantId(me);
           })
           .catch(function () { /* on garde le dernier numéro connu */ });
       } else {
-        updateMatching(s, null);
         updateParticipantId(null);
       }
     });
@@ -1002,7 +928,7 @@
      * téléphones sur la même proposition, c'est donc normal — d'où la
      * synchronisation en direct, et la règle de ne jamais écraser un champ
      * que quelqu'un est en train de remplir. */
-    var MAX_WORDS = 300;   // par champ (constat, proposition, effet)
+    var MAX_WORDS = 300;   // par champ (constat, proposition)
     var PROP_SLOTS = 2;
 
     var propsWrap = document.getElementById('propsWrap');
@@ -1015,11 +941,9 @@
       return {
         problem: document.getElementById('p' + slot + 'problem'),
         description: document.getElementById('p' + slot + 'desc'),
-        effect: document.getElementById('p' + slot + 'effect'),
         counts: {
           problem: document.getElementById('p' + slot + 'problemCount'),
-          description: document.getElementById('p' + slot + 'descCount'),
-          effect: document.getElementById('p' + slot + 'effectCount')
+          description: document.getElementById('p' + slot + 'descCount')
         },
         state: document.getElementById('p' + slot + 'state'),
         box: document.getElementById('p' + slot + 'box')
@@ -1069,9 +993,6 @@
           '<label for="p' + s + 'desc">La proposition, en deux phrases</label>' +
           '<textarea id="p' + s + 'desc" rows="3"></textarea>' +
           '<div class="count field-count" id="p' + s + 'descCount"></div>' +
-          '<label for="p' + s + 'effect">L’effet attendu</label>' +
-          '<textarea id="p' + s + 'effect" rows="2"></textarea>' +
-          '<div class="count field-count" id="p' + s + 'effectCount"></div>' +
           '<div class="prop-foot">' +
             '<span class="prop-state" id="p' + s + 'state"></span>' +
           '</div>';
@@ -1096,7 +1017,7 @@
         var el = ev.target;
         var clamped = clampWords(el.value);
         if (clamped !== el.value) el.value = clamped;   // collage trop long
-        ['problem', 'description', 'effect'].forEach(function (k) { updateFieldCount(f, k); });
+        ['problem', 'description'].forEach(function (k) { updateFieldCount(f, k); });
 
         // Débounce : on écrit pendant qu'on tape, mais pas à chaque lettre.
         if (saveTimers[slot]) clearTimeout(saveTimers[slot]);
@@ -1106,7 +1027,7 @@
         saveTimers[slot] = setTimeout(function () { saveProp(slot); }, 800);
       }
 
-      [f.problem, f.description, f.effect].forEach(function (el) {
+      [f.problem, f.description].forEach(function (el) {
         el.addEventListener('input', onInput);
       });
     }
@@ -1116,8 +1037,7 @@
       var data = {
         island: myIsland,
         problem: f.problem.value,
-        description: f.description.value,
-        effect: f.effect.value
+        description: f.description.value
       };
       var existing = propRecords[slot];
 
@@ -1146,7 +1066,7 @@
 
       // Ne jamais écraser le champ que quelqu'un est en train de remplir :
       // deux personnes de la même tablée peuvent écrire en même temps.
-      [['problem', f.problem], ['description', f.description], ['effect', f.effect]]
+      [['problem', f.problem], ['description', f.description]]
         .forEach(function (pair) {
           var el = pair[1];
           if (document.activeElement === el) return;
@@ -1156,9 +1076,9 @@
 
       var locked = rec && rec.status !== 'draft';
       f.box.classList.toggle('locked', !!locked);
-      [f.problem, f.description, f.effect].forEach(function (el) { el.disabled = !!locked; });
+      [f.problem, f.description].forEach(function (el) { el.disabled = !!locked; });
 
-      ['problem', 'description', 'effect'].forEach(function (k) { updateFieldCount(f, k); });
+      ['problem', 'description'].forEach(function (k) { updateFieldCount(f, k); });
       f.state.textContent = !rec ? ''
         : rec.status === 'validated' ? 'retenue par la régie'
         : rec.status === 'rejected' ? 'écartée'

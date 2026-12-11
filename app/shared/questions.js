@@ -211,12 +211,14 @@ window.FEEDBACK = [
 ];
 
 /* ---------------------------------------------------------------------------
- * Thèmes des tablées (révisé le 4 déc.) : un thème par PAIRE de tablées — 1A et
- * 1B partagent le premier thème, 2A et 2B le deuxième, etc. (la tablée 1 est
- * 1A, la 2 est 1B, la 3 est 2A… voir `islandLabel` plus bas). Une tablée au-delà
- * de la dixième n'a pas de thème : les surfaces n'affichent alors que son nom.
- * `islandTheme(n)` rend '' si rien n'est défini. Les catégories du Pol' quiz
- * (`POLQUIZ[].category`) sont du texte libre, indépendant de cette liste.
+ * Thèmes des tablées (révisé le 11 déc.) : un thème par NUMÉRO — 1A et 1B
+ * partagent le premier thème, 2A et 2B le deuxième, etc. L'ordre des tablées
+ * est 1A, 2A, 3A, 4A, 5A, puis 1B, 2B, 3B, 4B, 5B (et 1C… au-delà) : la
+ * tablée n°1 en base est 1A, la 6 est 1B (voir `islandLabel` plus bas). Une
+ * tablée au-delà de la quinzième n'a pas de lettre prévue : on continue
+ * l'alphabet. `islandTheme(n)` rend '' si rien n'est défini. Les catégories du
+ * Pol' quiz (`POLQUIZ[].category`) sont du texte libre, indépendant de cette
+ * liste.
  */
 window.ISLAND_THEMES = [
   'La taxation des grandes fortunes',
@@ -225,21 +227,31 @@ window.ISLAND_THEMES = [
   'L’utilisation de l’argent public',
   'Les taxes sur la consommation et l’énergie'
 ];
-window.islandTheme = function (n) { return window.ISLAND_THEMES[Math.ceil(Number(n) / 2) - 1] || ''; };
+window.islandTheme = function (n) {
+  n = Number(n);
+  return n >= 1 ? (window.ISLAND_THEMES[(n - 1) % window.ISLAND_THEMES.length] || '') : '';
+};
 
-/* Nom affiché d'une tablée : 1A, 1B, 2A, 2B… 5A, 5B. En base et dans les hooks
- * la tablée reste le numéro 1..N (règles d'API, thèmes, tri) — seul l'affichage
- * change. n = 1 → « 1A », 2 → « 1B », 3 → « 2A »… `islandFromLabel` fait le
- * chemin inverse pour la saisie en régie (accepte aussi un simple numéro). */
+/* Nom affiché d'une tablée : 1A, 2A, 3A, 4A, 5A, 1B, 2B… 5B. En base et dans
+ * les hooks la tablée reste le numéro 1..N (règles d'API, tri) — seul
+ * l'affichage change. n = 1 → « 1A », 2 → « 2A », 6 → « 1B », 7 → « 2B ».
+ * `islandFromLabel` fait le chemin inverse pour la saisie en régie (accepte
+ * aussi un simple numéro). */
 window.islandLabel = function (n) {
   n = Number(n);
   if (!(n >= 1)) return '';
-  return Math.ceil(n / 2) + (n % 2 ? 'A' : 'B');
+  var per = window.ISLAND_THEMES.length;
+  return (((n - 1) % per) + 1) + String.fromCharCode(65 + Math.floor((n - 1) / per));
 };
 window.islandFromLabel = function (txt) {
   var t = String(txt == null ? '' : txt).trim().toUpperCase();
-  var m = /^(\d+)([AB])$/.exec(t);
-  if (m) return (parseInt(m[1], 10) - 1) * 2 + (m[2] === 'A' ? 1 : 2);
+  var m = /^(\d+)([A-Z])$/.exec(t);
+  var per = window.ISLAND_THEMES.length;
+  if (m) {
+    var num = parseInt(m[1], 10);
+    if (num < 1 || num > per) return NaN;
+    return (m[2].charCodeAt(0) - 65) * per + num;
+  }
   return /^\d+$/.test(t) ? parseInt(t, 10) : NaN;
 };
 
