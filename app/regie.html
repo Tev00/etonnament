@@ -1319,7 +1319,7 @@
       // même plus une fois le statut passé à `validated`.
       if (p.statement) {
         op = op.then(function () {
-          return R().collection('statements').update(p.statement, { text: descVal });
+          return R().collection('statements').update(p.statement, { text: descVal, constat: p.problem || '' });
         });
       }
 
@@ -1335,7 +1335,7 @@
       var op = R().collection('propositions').update(p.id, { modified: false });
       if (p.statement) {
         op = op.then(function () {
-          return R().collection('statements').update(p.statement, { text: p.description || '' });
+          return R().collection('statements').update(p.statement, { text: p.description || '', constat: p.problem || '' });
         });
       }
       op.then(loadProps).catch(function (e) { button.disabled = false; fail(e); });
@@ -1350,7 +1350,7 @@
       // Déjà injectée ? Ne pas créer un doublon si on reclique — mais
       // resynchroniser le texte, au cas où il aurait été édité entre-temps.
       if (p.statement) {
-        return R().collection('statements').update(p.statement, { text: text })
+        return R().collection('statements').update(p.statement, { text: text, constat: p.problem || '' })
           .then(function () {
             return R().collection('propositions').update(p.id, { status: 'validated' });
           })
@@ -1358,7 +1358,7 @@
       }
 
       R().collection('statements')
-        .create({ text: text, active: true })
+        .create({ text: text, constat: p.problem || '', active: true })
         .then(function (st) {
           // Le lien est écrit sur la proposition, jamais sur l'énoncé.
           return R().collection('propositions')

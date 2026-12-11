@@ -87,6 +87,7 @@ participant revient en arrière et change sa réponse.
 |---|---|---|
 | `text` | text (max 300) | |
 | `active` | bool | `false` par défaut ; passe à `true` à la validation régie |
+| `constat` | text (max 2000) | constat de la tablée, copié depuis `propositions.problem` à la validation (et resynchronisé avec le texte) ; affiché au-dessus de l'énoncé pendant le vote. Vide pour les graines. Ajouté par la migration `server/pb_migrations/1765500000_statements_constat.js`. |
 
 **Pas de champ `source`.** Les graines doivent être indistinguables : le plus
 simple est que l'information n'existe pas dans cette collection. La provenance
