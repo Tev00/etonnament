@@ -644,6 +644,34 @@ toucher que cette liste.
 > surveiller si ce fichier change encore sans que ces deux constantes
 > suivent.
 
+**Question de constat (11 déc.)** : `p3_a`, dernière question de la mission,
+texte libre — « Vous avez été assigné au thème : *{thème de la tablée}*. Quel
+est selon vous le problème le plus important sur ce sujet ? Quel constat
+avez-vous ? ». Comme le thème dépend de la tablée, l'affectation
+(`assign-island`) se fait **avant** cette question, une fois les huit
+questions d'opinion répondues (le client attend que la dernière réponse soit
+partie, puis appelle le hook ; bouton « Réessayer » si le réseau manque). Les
+arrivées par QR code de tablée la voient tout de suite. La réponse est dans
+`entry_answers` (`question = p3_a`, `choice` = le texte), hors de l'affinité
+(le hook ne lit que `p1_*`) et sans bouton de projection en régie.
+Conséquence : `entry_done` passe à vrai à l'affectation, donc avant la
+réponse à `p3_a`.
+
+**Constat de synthèse par tablée — `POST /api/suggest-table-constat`** (11 déc.,
+`server/pb_hooks/suggest-table-constat.pb.js`, auth `facilitators`, corps
+`{ island, theme?, overwrite? }`) : relit les constats `p3_a` des membres de la
+tablée, demande à Claude (`claude-sonnet-5-5`) UN constat de synthèse (30 mots
+max, aucune solution), et l'écrit dans `propositions.problem` de la première
+proposition de la tablée (créée en brouillon si absente). `description`, la
+proposition, n'est **jamais** touchée. Pas d'écrasement d'un constat déjà
+rédigé sans `overwrite: true`, et jamais sur une proposition retenue/écartée.
+Renvoie `{ island, count, constat, written, reason }`. La régie (onglet
+Propositions) lance un appel par tablée en parallèle ; les téléphones de la
+tablée voient le constat arriver (abonnement temps réel). Les constats partent
+sans identifiant ni nom de tablée. Prompt éditable à chaud :
+`prompts/table-constat.txt`. ⚠️ `max_tokens` large (4000) : le modèle raisonne
+avant de répondre et ce raisonnement compte, à 200 la réponse arrivait vide.
+
 **Arrivée à n'importe quel moment — `POST /api/join-table`** (ajouté le 11 déc.,
 `server/pb_hooks/join-table.pb.js`, auth `participants`, corps `{ table?: N }`) :
 

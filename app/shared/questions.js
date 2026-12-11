@@ -117,6 +117,23 @@ window.QUESTIONS = [
     art: 'faces',
     text: 'Je pense qu’il est possible de travailler avec les gens du camp adverse pour trouver les meilleures solutions à nos plus grands problèmes.',
     options: agreeOptions('p2_c')
+  },
+
+  // --- Partie 3 : le constat, sur le thème de SA tablée --------------------
+  // Texte libre, posé APRÈS l'affectation à une tablée : le texte contient
+  // `{theme}`, remplacé côté participant par `islandTheme(sa tablée)`. La
+  // tablée est attribuée juste avant (Partie 1 et 2 → hook assign-island),
+  // d'où `needsTable`. La réponse est stockée telle quelle dans
+  // `entry_answers.choice`. Hors de l'affinité (le hook ne lit que p1_*) et
+  // hors du projeté « Questionnaire | Intro » (pas d'options à compter).
+  {
+    key: 'p3_a',
+    section: 'Partie 3',
+    type: 'text',
+    needsTable: true,
+    max: 600,
+    placeholder: 'Quelques phrases suffisent.',
+    text: 'Vous avez été assigné au thème : {theme}. Quel est selon vous le problème le plus important sur ce sujet ? Quel constat avez-vous ?'
   }
 ];
 

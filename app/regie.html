@@ -101,6 +101,7 @@
     .tag.rejected  { color: #fff; background: var(--ink-muted); border-color: var(--ink-muted); }
     .tag.modified  { color: #fff; background: var(--accent); border-color: var(--accent); }
     .prop-desc { font-size: 16px; margin: 6px 0; }
+    .prop-desc.is-error { color: var(--warn); font-size: 14px; }
     .prop-meta { font-size: 13px; color: var(--ink-muted); }
     .prop-final {
       font-size: 13px; color: var(--ink-muted);
@@ -356,6 +357,27 @@
       </fieldset>
 
       <fieldset>
+        <legend>Constat de synthèse par tablée (IA)</legend>
+        <p class="note">
+          Pour chaque tablée, Claude lit les constats écrits à la fin de la
+          mission d'entrée, en fait <strong>un seul constat</strong>, et le
+          <strong>pré-remplit dans « Le constat » de la proposition 1</strong>
+          (visible en direct sur les téléphones de la tablée). Le champ
+          «&nbsp;La proposition&nbsp;» reste <strong>vide</strong>&nbsp;: c'est à
+          la tablée de l'écrire. Un constat déjà rédigé par la tablée n'est
+          jamais écrasé sans clic sur «&nbsp;Remplacer&nbsp;». À lancer avant
+          d'ouvrir la saisie des propositions. Les constats partent sans nom de
+          tablée ni identifiant ; le texte d'instruction est éditable sur le
+          serveur&nbsp;: <code>prompts/table-constat.txt</code>.
+        </p>
+        <p class="note">
+          <button id="genSuggestions" type="button">Générer le constat de chaque tablée</button>
+          <span id="suggestionStats"></span>
+        </p>
+        <div id="suggestionList"></div>
+      </fieldset>
+
+      <fieldset>
         <legend>Export papier</legend>
         <p class="note">
           Les tablées avec leurs membres, et les énoncés retenus. À sortir
@@ -529,6 +551,7 @@
     });
 
     QUESTIONS.forEach(function (q) {
+      if (q.type === 'text') return;   // texte libre : rien à projeter en barres
       var b = document.createElement('button');
       b.textContent = q.key;
       b.dataset.pq = q.key;
@@ -582,6 +605,105 @@
       ok();
       summaryStats.textContent = '';
       patch({ text_summary: '' }).catch(fail);
+    });
+
+    // --- constat de synthèse par tablée (IA) ---
+    var genSuggestionsBtn = document.getElementById('genSuggestions');
+    var suggestionStats = document.getElementById('suggestionStats');
+    var suggestionList = document.getElementById('suggestionList');
+
+    function suggestionRow(n) {
+      var row = document.createElement('div');
+      row.className = 'prop-row';
+      var head = document.createElement('div');
+      head.className = 'prop-head';
+      var title = document.createElement('strong');
+      title.textContent = 'Tablée ' + window.islandLabel(n) +
+        (window.islandTheme(n) ? ' · ' + window.islandTheme(n) : '');
+      var meta = document.createElement('span');
+      meta.className = 'muted';
+      head.appendChild(title);
+      head.appendChild(meta);
+      var text = document.createElement('div');
+      text.className = 'prop-desc';
+      var state = document.createElement('div');
+      state.className = 'muted';
+      var actions = document.createElement('div');
+      actions.className = 'prop-actions';
+      var replace = document.createElement('button');
+      replace.type = 'button';
+      replace.textContent = 'Remplacer';
+      replace.hidden = true;
+      var copy = document.createElement('button');
+      copy.type = 'button';
+      copy.textContent = 'Copier';
+      copy.disabled = true;
+      copy.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(text.textContent);
+      });
+      actions.appendChild(replace);
+      actions.appendChild(copy);
+      row.appendChild(head);
+      row.appendChild(text);
+      row.appendChild(state);
+      row.appendChild(actions);
+
+      // overwrite = false au premier passage : on ne défait jamais le travail
+      // d'une tablée. « Remplacer » le demande explicitement.
+      function run(overwrite) {
+        replace.disabled = true;
+        copy.disabled = true;
+        text.textContent = '…';
+        text.classList.remove('is-error');
+        state.textContent = '';
+        meta.textContent = '';
+        return R().send('/api/suggest-table-constat', {
+          method: 'POST',
+          body: { island: n, theme: window.islandTheme(n), overwrite: !!overwrite }
+        }).then(function (r) {
+          text.textContent = r.constat;
+          meta.textContent = ' — synthèse de ' + r.count + ' constat' + (r.count > 1 ? 's' : '');
+          state.textContent = r.written
+            ? '✓ écrit dans « Le constat » de la proposition 1 (la proposition reste vide).'
+            : 'Non écrit : ' + r.reason + '. Le texte ci-dessus est une suggestion seulement.';
+          replace.hidden = r.written;
+          copy.disabled = false;
+          return true;
+        }).catch(function (e) {
+          var msg = (e && e.response && e.response.message) || (e && e.message) || String(e);
+          text.textContent = msg;
+          text.classList.add('is-error');
+          replace.hidden = true;
+          return false;
+        }).then(function (okRun) {
+          replace.disabled = false;
+          return okRun;
+        });
+      }
+      replace.addEventListener('click', function () {
+        if (window.confirm('Remplacer le constat déjà présent dans la proposition 1 de cette tablée ?')) run(true);
+      });
+      return { row: row, run: function () { return run(false); } };
+    }
+
+    genSuggestionsBtn.addEventListener('click', function () {
+      ok();
+      var s = App.session;
+      var count = (s && s.islands_count) || 10;
+      genSuggestionsBtn.disabled = true;
+      suggestionStats.textContent = 'Génération en cours…';
+      suggestionList.textContent = '';
+      var runs = [];
+      for (var n = 1; n <= count; n++) {
+        var r = suggestionRow(n);
+        suggestionList.appendChild(r.row);
+        runs.push(r.run());
+      }
+      Promise.all(runs).then(function (results) {
+        var good = results.filter(Boolean).length;
+        suggestionStats.textContent = good + ' / ' + count + ' tablée(s) traitée(s).';
+        genSuggestionsBtn.disabled = false;
+      });
     });
 
     /* Tablée 0 = « sans tablée ». Les tablées vides sont conservées dans le

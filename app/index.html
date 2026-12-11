@@ -72,7 +72,14 @@
     }
     .scale-labels span:nth-child(2) { text-align: center; flex: 1.4; }
     .scale-labels span:last-child { text-align: right; }
-    #scaleNext { width: 100%; padding: 14px; font-size: 16px; }
+    #scaleNext, #textNext { width: 100%; padding: 14px; font-size: 16px; }
+    #textInput {
+      width: 100%; font: inherit; min-height: 120px; padding: 10px 12px; margin-bottom: 4px;
+      border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); resize: vertical;
+    }
+    #textInput:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    #textWrap .count { margin-bottom: 12px; }
+    .q-theme { color: var(--accent-aa, var(--accent)); }
     /* Clôture : pas de bouton « Suivant », le curseur sauvegarde en direct,
        comme les autres champs de ce formulaire (toutes les questions sont
        visibles en même temps, pas une par écran). */
@@ -448,6 +455,11 @@
           </div>
           <button id="scaleNext" type="button">Suivant</button>
         </div>
+        <div id="textWrap" hidden>
+          <textarea id="textInput" rows="5"></textarea>
+          <div class="count" id="textCount"></div>
+          <button id="textNext" type="button" disabled>Suivant</button>
+        </div>
         <div class="nav">
           <button id="prev" type="button">Retour</button>
           <span class="saved muted" id="saved"></span>
@@ -779,8 +791,13 @@
     var barEl = document.getElementById('progressBar');
     var prevBtn = document.getElementById('prev');
     var savedEl = document.getElementById('saved');
+    var textWrapEl = document.getElementById('textWrap');
+    var textInputEl = document.getElementById('textInput');
+    var textCountEl = document.getElementById('textCount');
+    var textNextBtn = document.getElementById('textNext');
 
     var answers = {};   // question -> choice
+    var lastSave = Promise.resolve();   // dernière écriture de réponse (voir placeMe)
     var index = 0;
     var ready = false;
 
@@ -857,10 +874,38 @@
       barEl.style.width = Math.round((index / QUESTIONS.length) * 100) + '%';
       qintroEl.hidden = !q.sectionIntro;
       qintroEl.textContent = q.sectionIntro || '';
-      qtext.textContent = q.text;
+      setQuestionText(q);
       prevBtn.hidden = index === 0;
+      textWrapEl.hidden = true;
 
-      if (q.type === 'scale') {
+      if (q.type === 'text') {
+        scaleWrapEl.hidden = true;
+        optionsEl.hidden = true;
+        optionsEl.textContent = '';
+        if (q.needsTable && !(myIsland > 0)) {
+          // La tablée est attribuée juste avant cette question : on la demande
+          // maintenant, et on se redessine dès qu'elle arrive.
+          if (placeFailed) {
+            qtext.textContent = 'Connexion impossible pour le moment.';
+            optionsEl.hidden = false;
+            optionsEl.classList.remove('likert');
+            var retry = document.createElement('button');
+            retry.type = 'button';
+            retry.textContent = 'Réessayer';
+            retry.addEventListener('click', function () { placeFailed = false; renderMission(); });
+            optionsEl.appendChild(retry);
+            return;
+          }
+          qtext.textContent = 'Attribution de votre tablée…';
+          placeMe();
+          return;
+        }
+        textWrapEl.hidden = false;
+        textInputEl.maxLength = q.max || 600;
+        textInputEl.placeholder = q.placeholder || '';
+        if (document.activeElement !== textInputEl) textInputEl.value = answers[q.key] || '';
+        updateTextState(q);
+      } else if (q.type === 'scale') {
         optionsEl.hidden = true;
         optionsEl.textContent = '';
         scaleWrapEl.hidden = false;
@@ -886,6 +931,51 @@
       }
     }
 
+    /* Texte de la question. `{theme}` devient le thème de la tablée attribuée,
+     * en couleur : la personne doit le repérer au premier coup d'œil. */
+    function setQuestionText(q) {
+      qtext.textContent = '';
+      var parts = q.text.split('{theme}');
+      if (parts.length === 1) { qtext.textContent = q.text; return; }
+      qtext.appendChild(document.createTextNode(parts[0]));
+      var th = document.createElement('span');
+      th.className = 'q-theme';
+      th.textContent = window.islandTheme(myIsland) || ('tablée ' + window.islandLabel(myIsland));
+      qtext.appendChild(th);
+      qtext.appendChild(document.createTextNode(parts.slice(1).join('{theme}')));
+    }
+
+    function updateTextState(q) {
+      var n = textInputEl.value.length;
+      textCountEl.textContent = n + ' / ' + (q.max || 600);
+      textNextBtn.disabled = textInputEl.value.trim().length < 3;
+    }
+    textInputEl.addEventListener('input', function () { updateTextState(QUESTIONS[index]); });
+    textNextBtn.addEventListener('click', function () {
+      var q = QUESTIONS[index];
+      advance(q, textInputEl.value.trim());
+    });
+
+    /* Attribue la tablée au milieu du questionnaire (avant la question qui
+     * cite son thème). Attend que la dernière réponse soit PARTIE : le hook
+     * calcule l'affinité sur ce qui est en base. Hors ligne, un bouton « Réessayer »
+     * plutôt qu'une boucle de requêtes ou un écran vide. */
+    var placing = false;
+    var placeFailed = false;
+    function placeMe() {
+      if (placing) return;
+      placing = true;
+      lastSave
+        .then(function () { return App.assignIsland(); })
+        .then(function (r) { setIsland(r.island); placing = false; renderMission(); })
+        .catch(function (e) {
+          console.warn('tablée non attribuée', e);
+          placing = false;
+          placeFailed = true;     // pas de nouvelle tentative automatique : bouton « Réessayer »
+          renderMission();
+        });
+    }
+
     scaleInputEl.addEventListener('input', function () {
       scaleValueEl.textContent = scaleInputEl.value;
     });
@@ -899,7 +989,7 @@
       // On avance tout de suite. L'écriture réseau ne doit jamais faire
       // attendre quelqu'un debout dans un hall : en cas d'échec elle part
       // dans la file et sera rejouée (spec §7).
-      App.saveAnswer(q.key, value).then(function () {
+      lastSave = App.saveAnswer(q.key, value).then(function () {
         savedEl.textContent = App.pendingWrites
           ? App.pendingWrites + ' réponse(s) en attente d’envoi'
           : '';
