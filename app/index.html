@@ -525,8 +525,8 @@
       <p class="closed" data-when-closed="propositions_open">La saisie n'est pas encore ouverte.</p>
       <div id="propsWrap" hidden>
         <p class="muted">
-          Deux propositions pour votre tablée. N'importe qui à votre table peut
-          les écrire ou les corriger — le texte se synchronise entre vos
+          Un constat et jusqu'à deux propositions pour votre tablée. N'importe
+          qui à votre table peut les écrire ou les corriger — le texte se synchronise entre vos
           téléphones.
         </p>
         <div id="props"></div>
@@ -1114,14 +1114,13 @@
     var propsBuilt = false;
     var saveTimers = {};
 
+    var constatEl, constatCount, constatBox, constatState, addPropBtn;
+    var secondShown = false;     // la 2e proposition a été dévoilée
+
     function propFields(slot) {
       return {
-        problem: document.getElementById('p' + slot + 'problem'),
         description: document.getElementById('p' + slot + 'desc'),
-        counts: {
-          problem: document.getElementById('p' + slot + 'problemCount'),
-          description: document.getElementById('p' + slot + 'descCount')
-        },
+        count: document.getElementById('p' + slot + 'descCount'),
         state: document.getElementById('p' + slot + 'state'),
         box: document.getElementById('p' + slot + 'box')
       };
@@ -1146,11 +1145,21 @@
       if (!el.scrollHeight) return;        // caché : on réessaiera à l'affichage
       el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px';
     }
-    function updateFieldCount(f, key) {
-      var n = countWords(f[key].value);
-      f.counts[key].textContent = n + ' / ' + MAX_WORDS + ' mots';
-      f.counts[key].classList.toggle('over', n >= MAX_WORDS);
-      autoGrow(f[key]);
+    function updateCount(el, countEl) {
+      var n = countWords(el.value);
+      countEl.textContent = n + ' / ' + MAX_WORDS + ' mots';
+      countEl.classList.toggle('over', n >= MAX_WORDS);
+      autoGrow(el);
+    }
+
+    /* La 2e proposition n'apparaît qu'à la demande, et le bouton seulement
+       une fois la 1re un peu écrite (plus de 5 mots). */
+    var MIN_WORDS_FOR_SECOND = 5;
+    function updateSecond() {
+      var f0 = propFields(0), f1 = propFields(1);
+      if (propRecords[1]) secondShown = true;
+      f1.box.hidden = !secondShown;
+      addPropBtn.hidden = secondShown || countWords(f0.description.value) <= MIN_WORDS_FOR_SECOND;
     }
 
     function buildProps() {
@@ -1158,15 +1167,25 @@
       propsBuilt = true;
       propsEl.textContent = '';
 
+      constatBox = document.createElement('div');
+      constatBox.className = 'prop';
+      constatBox.innerHTML =
+        '<h2>Le constat de votre tablée</h2>' +
+        '<label for="constat">Le problème, tel que votre tablée le voit</label>' +
+        '<textarea id="constat" rows="2"></textarea>' +
+        '<div class="count field-count" id="constatCount"></div>' +
+        '<div class="prop-foot"><span class="prop-state" id="constatState"></span></div>';
+      propsEl.appendChild(constatBox);
+      constatEl = document.getElementById('constat');
+      constatCount = document.getElementById('constatCount');
+      constatState = document.getElementById('constatState');
+
       for (var s = 0; s < PROP_SLOTS; s++) {
         var box = document.createElement('div');
         box.className = 'prop';
         box.id = 'p' + s + 'box';
         box.innerHTML =
           '<h2>Proposition ' + (s + 1) + '</h2>' +
-          '<label for="p' + s + 'problem">Le constat</label>' +
-          '<textarea id="p' + s + 'problem" rows="2"></textarea>' +
-          '<div class="count field-count" id="p' + s + 'problemCount"></div>' +
           '<label for="p' + s + 'desc">La proposition, en deux phrases</label>' +
           '<textarea id="p' + s + 'desc" rows="3"></textarea>' +
           '<div class="count field-count" id="p' + s + 'descCount"></div>' +
@@ -1174,9 +1193,23 @@
             '<span class="prop-state" id="p' + s + 'state"></span>' +
           '</div>';
         propsEl.appendChild(box);
+        if (s === 0) {
+          addPropBtn = document.createElement('button');
+          addPropBtn.type = 'button';
+          addPropBtn.textContent = 'Écrire une deuxième proposition';
+          addPropBtn.hidden = true;
+          addPropBtn.addEventListener('click', function () {
+            secondShown = true;
+            updateSecond();
+            propFields(1).description.focus();
+          });
+          propsEl.appendChild(addPropBtn);
+        }
       }
+      propFields(1).box.hidden = true;
 
       for (var i = 0; i < PROP_SLOTS; i++) bindProp(i);
+      bindConstat();
 
       // Les champs sont dimensionnés quand ils sont visibles (scrollHeight = 0
       // tant que la section est cachée) et quand la largeur change.
@@ -1187,33 +1220,59 @@
       }
     }
 
+    function markPending(stateEl, box, slot) {
+      if (saveTimers[slot]) clearTimeout(saveTimers[slot]);
+      stateEl.textContent = 'modification en cours…';
+      stateEl.className = 'prop-state';
+      box.classList.remove('just-saved');
+    }
+
     function bindProp(slot) {
       var f = propFields(slot);
-
-      function onInput(ev) {
+      f.description.addEventListener('input', function (ev) {
         var el = ev.target;
         var clamped = clampWords(el.value);
         if (clamped !== el.value) el.value = clamped;   // collage trop long
-        ['problem', 'description'].forEach(function (k) { updateFieldCount(f, k); });
-
+        updateCount(el, f.count);
+        updateSecond();
+        markPending(f.state, f.box, 'p' + slot);
         // Débounce : on écrit pendant qu'on tape, mais pas à chaque lettre.
-        if (saveTimers[slot]) clearTimeout(saveTimers[slot]);
-        f.state.textContent = 'modification en cours…';
-        f.state.className = 'prop-state';
-        f.box.classList.remove('just-saved');
-        saveTimers[slot] = setTimeout(function () { saveProp(slot); }, 800);
-      }
-
-      [f.problem, f.description].forEach(function (el) {
-        el.addEventListener('input', onInput);
+        saveTimers['p' + slot] = setTimeout(function () { saveProp(slot); }, 800);
       });
     }
 
-    function saveProp(slot) {
+    /* Un seul constat par tablée : il vit sur la 1re proposition et est
+       recopié sur la 2e (le champ `problem` existe sur chaque enregistrement). */
+    function bindConstat() {
+      constatEl.addEventListener('input', function () {
+        var clamped = clampWords(constatEl.value);
+        if (clamped !== constatEl.value) constatEl.value = clamped;
+        updateCount(constatEl, constatCount);
+        markPending(constatState, constatBox, 'c');
+        saveTimers.c = setTimeout(function () {
+          saveProp(0, constatState, constatBox);
+          if (propRecords[1]) saveProp(1);
+        }, 800);
+      });
+    }
+
+    /* Écritures sérialisées par emplacement : constat et proposition 1 partagent
+       un enregistrement, deux « create » simultanés en feraient deux. */
+    var saveChain = {};
+    function saveProp(slot, stateEl, box) {
+      var prev = saveChain[slot] || Promise.resolve();
+      var next = prev.then(function () { return doSaveProp(slot, stateEl, box); });
+      saveChain[slot] = next;
+      return next;
+    }
+
+    function doSaveProp(slot, stateEl, box) {
       var f = propFields(slot);
+      stateEl = stateEl || f.state;
+      box = box || f.box;
       var data = {
         island: myIsland,
-        problem: f.problem.value,
+        problem: constatEl.value,
         description: f.description.value
       };
       var existing = propRecords[slot];
@@ -1225,41 +1284,51 @@
 
       return op.then(function (rec) {
         propRecords[slot] = rec;
-        f.state.textContent = '✓ enregistré';
-        f.state.className = 'prop-state ok';
-        f.box.classList.add('just-saved');
-        setTimeout(function () { f.box.classList.remove('just-saved'); }, 1500);
+        stateEl.textContent = '✓ enregistré';
+        stateEl.className = 'prop-state ok';
+        box.classList.add('just-saved');
+        setTimeout(function () { box.classList.remove('just-saved'); }, 1500);
       }).catch(function (e) {
-        f.state.textContent = 'non enregistré — la saisie est peut-être fermée';
-        f.state.className = 'prop-state';
-        f.box.classList.remove('just-saved');
+        stateEl.textContent = 'non enregistré — la saisie est peut-être fermée';
+        stateEl.className = 'prop-state';
+        box.classList.remove('just-saved');
         console.warn('proposition non enregistrée', e);
       });
     }
 
     function fillProp(slot, rec) {
       var f = propFields(slot);
-      if (!f.problem) return;
+      if (!f.description) return;
 
       // Ne jamais écraser le champ que quelqu'un est en train de remplir :
       // deux personnes de la même tablée peuvent écrire en même temps.
-      [['problem', f.problem], ['description', f.description]]
-        .forEach(function (pair) {
-          var el = pair[1];
-          if (document.activeElement === el) return;
-          var v = rec ? (rec[pair[0]] || '') : '';
-          if (el.value !== v) el.value = v;
-        });
+      if (document.activeElement !== f.description) {
+        var v = rec ? (rec.description || '') : '';
+        if (f.description.value !== v) f.description.value = v;
+      }
 
       var locked = rec && rec.status !== 'draft';
       f.box.classList.toggle('locked', !!locked);
-      [f.problem, f.description].forEach(function (el) { el.disabled = !!locked; });
+      f.description.disabled = !!locked;
 
-      ['problem', 'description'].forEach(function (k) { updateFieldCount(f, k); });
+      updateCount(f.description, f.count);
       f.state.textContent = !rec ? ''
         : rec.status === 'validated' ? 'retenue par la régie'
         : rec.status === 'rejected' ? 'écartée'
         : 'enregistré';
+    }
+
+    function fillConstat() {
+      var rec = propRecords[0];
+      var locked = rec && rec.status !== 'draft';
+      if (document.activeElement !== constatEl) {
+        var v = (rec && rec.problem) || '';
+        if (!v && propRecords[1]) v = propRecords[1].problem || '';
+        if (constatEl.value !== v) constatEl.value = v;
+      }
+      constatBox.classList.toggle('locked', !!locked);
+      constatEl.disabled = !!locked;
+      updateCount(constatEl, constatCount);
     }
 
     function loadProps() {
@@ -1271,7 +1340,9 @@
       }).then(function (rows) {
         propRecords = rows.slice(0, PROP_SLOTS);
         buildProps();
+        fillConstat();
         for (var s = 0; s < PROP_SLOTS; s++) fillProp(s, propRecords[s]);
+        updateSecond();
       }).catch(function (e) {
         console.warn('propositions illisibles', e);
       });
