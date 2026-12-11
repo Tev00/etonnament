@@ -1459,6 +1459,7 @@
         var label = q.spare ? ('question de rechange ' + (POLQUIZ.filter(function (x) { return x.spare; }).indexOf(q) + 1)) : ('question ' + (idx + 1) + '/' + POLQUIZ_MAIN.length);
         polquizStateEl.textContent = (phase === 'reveal' ? 'Réponse révélée — ' : 'En cours — ') +
           label + ' : « ' + q.text + ' »';
+        if (q.facilitatorNote) polquizStateEl.textContent += '  ⚠ Note facilitateur : ' + q.facilitatorNote;
       }
 
       polquizNextBtn.textContent = (!q || phase === 'idle' || !phase || phase === 'done')

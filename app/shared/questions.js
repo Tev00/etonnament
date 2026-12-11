@@ -49,7 +49,10 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Instaurer un impôt minimum de 2 % sur les patrimoines de plus de 100 millions d’euros (taxe Zucman).',
+    text: 'Mieux vaut un emploi mal payé que pas d’emploi du tout.',
+    // Sous-thème lié : rang 1 de ISLAND_THEMES. Repère national : pas encore affiché.
+    themeRank: 1,
+    nationalRef: 'Pas de sondage représentatif sur cette formulation : la projection montre la répartition de la salle seule.',
     art: 'thumbs',
     options: agreeOptions('p1_1')
   },
@@ -58,7 +61,10 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Augmenter la taxe carbone sur les carburants et le chauffage pour lutter contre le changement climatique.',
+    text: 'Les personnes qui travaillent devraient être prioritaires pour obtenir un logement social.',
+    // Sous-thème lié : rang 2 de ISLAND_THEMES. Repère national : pas encore affiché.
+    themeRank: 2,
+    nationalRef: 'Pas de sondage récent : salle seule. Repère pour le facilitateur : une proposition de loi visant à inscrire les personnes en activité professionnelle parmi les publics prioritaires du logement social a été examinée à l’Assemblée nationale (17e législature, rapport n° 865, commission des affaires économiques). La loi n° 2026-553 du 29 juin 2026 facilite par ailleurs l’accès au logement social des seuls travailleurs des services publics.',
     art: 'thumbs',
     options: agreeOptions('p1_2')
   },
@@ -67,7 +73,10 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Faire payer l’impôt sur le revenu à tous les ménages, même de façon symbolique.',
+    text: 'L’obligation de 15 heures d’activité par semaine pour toucher le RSA est une bonne mesure.',
+    // Sous-thème lié : rang 3 de ISLAND_THEMES. Repère national : pas encore affiché.
+    themeRank: 3,
+    nationalRef: '80 % des Français favorables à un RSA conditionné à 15 à 20 heures d’activité par semaine (Ifop pour le JDD, mars 2022, avant l’entrée en vigueur de la mesure).',
     art: 'thumbs',
     options: agreeOptions('p1_3')
   },
@@ -76,7 +85,10 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Baisser les impôts, quitte à réduire les services publics.',
+    text: 'Il faut répartir les élèves entre les collèges pour mélanger les milieux sociaux, même contre le choix des familles.',
+    // Sous-thème lié : rang 4 de ISLAND_THEMES. Repère national : pas encore affiché.
+    themeRank: 4,
+    nationalRef: 'Pas de sondage représentatif sur cette formulation : salle seule.',
     art: 'thumbs',
     options: agreeOptions('p1_4')
   },
@@ -85,7 +97,10 @@ window.QUESTIONS = [
     section: 'Partie 1',
     sectionIntro: 'Voici des propositions qui circulent dans le débat public :',
     type: 'choice',
-    text: 'Taxer à 100 % la part d’un héritage qui dépasse 12 millions d’euros.',
+    text: 'Pour rendre un quartier plus mixte, il faut accepter d’y démolir des logements sociaux pour attirer d’autres habitants.',
+    // Sous-thème lié : rang 5 de ISLAND_THEMES. Repère national : pas encore affiché.
+    themeRank: 5,
+    nationalRef: 'Pas de sondage représentatif sur cette formulation : salle seule.',
     art: 'thumbs',
     options: agreeOptions('p1_5')
   },
@@ -238,12 +253,27 @@ window.FEEDBACK = [
  * liste.
  */
 window.ISLAND_THEMES = [
-  'La taxation des grandes fortunes',
-  'La fiscalité de l’héritage',
-  'La répartition de l’impôt entre les ménages',
-  'L’utilisation de l’argent public',
-  'Les taxes sur la consommation et l’énergie'
+  'Trouver sa place dans le travail',
+  'Avoir un toit et le garder',
+  'Demander de l’aide',
+  'Ce que l’école nous a donné, ou pas',
+  'Vivre dans son quartier'
 ];
+
+/* Phrase de lancement des vécus, dans le même ordre que `ISLAND_THEMES` :
+ * l'invitation à raconter une expérience vécue sur le sous-thème. Pas encore
+ * affichée — `islandPrompt(n)` la rend pour la tablée n (comme `islandTheme`). */
+window.ISLAND_THEME_PROMPTS = [
+  'Racontez un moment où une porte du travail s’est ouverte, ou fermée, pour vous ou pour quelqu’un que vous connaissez.',
+  'Racontez une période où se loger a été difficile, pour vous ou pour quelqu’un autour de vous.',
+  'Racontez une démarche pour obtenir une aide ou un droit : ce qui a aidé, ce qui a bloqué.',
+  'Racontez un moment de votre scolarité, ou de celle d’un proche, où l’avenir s’est joué.',
+  'Racontez ce qui vous attache à votre quartier, ou ce qui vous donne envie d’en partir.'
+];
+window.islandPrompt = function (n) {
+  n = Number(n);
+  return n >= 1 ? (window.ISLAND_THEME_PROMPTS[(n - 1) % window.ISLAND_THEME_PROMPTS.length] || '') : '';
+};
 window.islandTheme = function (n) {
   n = Number(n);
   return n >= 1 ? (window.ISLAND_THEMES[(n - 1) % window.ISLAND_THEMES.length] || '') : '';
@@ -286,6 +316,11 @@ window.islandFromLabel = function (txt) {
  * qu'en phase `reveal`. `category` est le petit sous-titre de la question
  * (« Question N · … »).
  *
+ * Contenu remplacé le 11 déc. (sous-thèmes travail / logement / aide / école /
+ * quartier : 5 questions, une par rang de `ISLAND_THEMES`). Les trois questions
+ * de rechange ne l'ont PAS été : elles datent du thème fiscalité (voir plus bas).
+ * `facilitatorNote` (facultatif) : note réservée à la régie.
+ *
  * Contenu remplacé le 4 déc. (thème fiscalité : 5 questions, une par paire de
  * tablées, dans l'ordre des thèmes). Les deux questions de rechange ci-dessous
  * sont désormais trois (pq_spare, pq_spare2, pq_spare3), refaites le 4 déc.
@@ -303,73 +338,75 @@ window.islandFromLabel = function (txt) {
 window.POLQUIZ = [
   {
     key: 'pq1',
-    category: 'Question 1 · La taxation des grandes fortunes',
-    text: 'Le patrimoine cumulé des 500 plus grandes fortunes professionnelles de France représente environ quelle part de tout ce que le pays produit en un an (son PIB) ?',
+    category: 'Question 1 · Trouver sa place dans le travail',
+    text: 'À CV identique, de combien baissent les chances d’être rappelé par un recruteur quand le prénom et le nom ont une consonance maghrébine ?',
     options: [
-      { key: 'pq1_c1', label: '5 %' },
-      { key: 'pq1_c2', label: '15 %' },
-      { key: 'pq1_c3', label: '35 %' },
-      { key: 'pq1_c4', label: '75 %' }
+      { key: 'pq1_c1', label: '12 %' },
+      { key: 'pq1_c2', label: '31 %' },
+      { key: 'pq1_c3', label: '47 %' },
+      { key: 'pq1_c4', label: '64 %' }
     ],
-    correct: 'pq1_c3',
-    explanation: 'Ces 500 fortunes totalisent 1 076 milliards d’euros en 2026, pour un PIB de 2 991 milliards d’euros en 2025, soit environ 36 %. Ce patrimoine a été multiplié par 6,6 entre 2003 et 2025. Il est constitué surtout de parts d’entreprises.',
-    source: 'Classement Challenges 2026 ; Insee, comptes de la Nation 2025 ; Observatoire des inégalités, juin 2026.'
+    correct: 'pq1_c2',
+    explanation: 'Les candidatures dont l’identité suggère une origine maghrébine ont 31,5 % de chances en moins d’être contactées par les recruteurs, à qualité égale. Pour obtenir autant de réponses positives, il faut envoyer en moyenne 1,5 fois plus de candidatures. L’écart est plus faible, sans disparaître, dans les métiers les plus qualifiés. Le test a porté sur 9 600 candidatures envoyées à 2 400 offres d’emploi entre décembre 2019 et avril 2021.',
+    source: 'Dares Analyses, « Discrimination à l’embauche des personnes d’origine supposée maghrébine », 2021 (testing ISM Corum et Institut des politiques publiques) ; Note IPP n° 76.'
   },
   {
     key: 'pq2',
-    category: 'Question 2 · La fiscalité de l’héritage',
-    text: '74 % des Français souhaitent baisser les droits de succession. Après avoir reçu des explications sur leur fonctionnement réel, quelle part maintient ce souhait ?',
+    category: 'Question 2 · Avoir un toit et le garder',
+    text: 'Parmi les personnes sans domicile, combien ont un emploi ?',
     options: [
-      { key: 'pq2_c1', label: '14 %' },
-      { key: 'pq2_c2', label: '44 %' },
-      { key: 'pq2_c3', label: '64 %' },
-      { key: 'pq2_c4', label: '74 %' }
+      { key: 'pq2_c1', label: 'Une sur 4' },
+      { key: 'pq2_c2', label: 'Une sur 8' },
+      { key: 'pq2_c3', label: 'Une sur 15' },
+      { key: 'pq2_c4', label: 'Une sur 40' }
     ],
-    correct: 'pq2_c2',
-    explanation: 'Une fois informés du niveau réel des droits, seuls 44 % maintiennent leur souhait de baisse. Moins d’une succession sur deux donne lieu au paiement de droits, et chaque enfant peut recevoir 100 000 euros de chacun de ses parents sans en payer.',
-    source: 'YouGov pour MoneyVox, octobre 2025 ; article 779 du Code général des impôts (BOFiP, BOI-ENR-DMTG-10-50-20).'
+    correct: 'pq2_c1',
+    explanation: 'Début 2012, un quart des adultes sans domicile qui fréquentaient les services d’aide occupaient un emploi, et deux sur cinq étaient au chômage. Neuf sur dix avaient déjà travaillé au cours de leur vie. Ce sont souvent des emplois peu qualifiés et précaires.',
+    // Réservé à la régie (jamais projeté ni envoyé aux téléphones).
+    facilitatorNote: 'Une nouvelle enquête de l’Insee et de la Drees a été menée en 2025, et ses résultats étaient attendus en 2026. S’ils sont publiés avant le 15 décembre, mettre à jour le chiffre.',
+    source: 'Insee, « Les sans-domicile et l’emploi », enquête Sans-domicile 2012 (publication 2014).'
   },
   {
     key: 'pq3',
-    category: 'Question 3 · La répartition de l’impôt entre les ménages',
-    text: 'Quelle part des foyers fiscaux paie l’impôt sur le revenu ?',
+    category: 'Question 3 · Demander de l’aide',
+    text: 'En 2020, 17 % des habitants des Hauts-de-France vivaient sous le seuil de pauvreté. Sans les impôts et les prestations sociales, quelle part y vivrait ?',
     options: [
-      { key: 'pq3_c1', label: '27 %' },
-      { key: 'pq3_c2', label: '47 %' },
-      { key: 'pq3_c3', label: '67 %' },
-      { key: 'pq3_c4', label: '87 %' }
+      { key: 'pq3_c1', label: '19 %' },
+      { key: 'pq3_c2', label: '22 %' },
+      { key: 'pq3_c3', label: '24 %' },
+      { key: 'pq3_c4', label: '27 %' }
     ],
-    correct: 'pq3_c2',
-    explanation: 'En 2025, 20,1 millions de foyers ont payé l’impôt sur le revenu, soit 47,7 % des foyers fiscaux, la proportion la plus élevée depuis 2012. Les 10 % de foyers aux revenus les plus élevés paient 73 % de cet impôt. Tous les ménages paient en revanche la TVA et la CSG.',
-    source: 'DGFiP Statistiques n° 53, 10 novembre 2026.'
+    correct: 'pq3_c4',
+    explanation: 'Avant redistribution, 26,8 % de la population des Hauts-de-France pourrait être sous le seuil de pauvreté, le taux le plus élevé des régions de métropole. Après impôts et prestations, ce taux tombe à 17,2 % : la redistribution sort de la pauvreté près d’un habitant sur dix.',
+    source: 'Insee Analyses Hauts-de-France n° 159, « Les multiples visages de la pauvreté dans les Hauts-de-France », octobre 2023.'
   },
   {
     key: 'pq4',
-    category: 'Question 4 · L’utilisation de l’argent public',
-    text: 'Quelle part du budget de l’Éducation nationale sert en réalité à payer les retraites des fonctionnaires ?',
+    category: 'Question 4 · Ce que l’école nous a donné, ou pas',
+    text: 'La collectivité dépense en moyenne 12 250 € par an pour un étudiant à l’université. Combien dépense-t-elle pour un élève de classe préparatoire aux grandes écoles ?',
     options: [
-      { key: 'pq4_c1', label: '5 %' },
-      { key: 'pq4_c2', label: '12 %' },
-      { key: 'pq4_c3', label: '22 %' },
-      { key: 'pq4_c4', label: '32 %' }
+      { key: 'pq4_c1', label: '8 500 €' },
+      { key: 'pq4_c2', label: '13 500 €' },
+      { key: 'pq4_c3', label: '18 500 €' },
+      { key: 'pq4_c4', label: '23 500 €' }
     ],
-    correct: 'pq4_c4',
-    explanation: 'Selon l’annexe du projet de budget 2027, 28,5 milliards d’euros sur les 89,1 milliards du budget de l’Éducation nationale financent les pensions des fonctionnaires, cotisations employeur et salariales confondues. En moyenne, 13 % des crédits des ministères vont aux retraites, et jusqu’à 30 % au ministère de l’Intérieur. Ces montants étaient publics mais peu lisibles. Le Conseil d’analyse économique estime de son côté que la convention comptable actuelle surévalue ce coût.',
-    source: 'Projet de loi de finances pour 2027, annexe sur les pensions par ministère (direction du budget, octobre 2026) ; Conseil d’analyse économique, focus « Retraite des fonctionnaires », septembre 2025.'
+    correct: 'pq4_c3',
+    explanation: 'En 2023, la dépense moyenne est de 18 560 € pour un élève de classe préparatoire, 16 730 € pour un étudiant de BTS et 12 250 € pour un étudiant à l’université (données provisoires).',
+    source: 'Ministère de l’Éducation nationale, DEPP, Repères et références statistiques 2025, chapitre 10.'
   },
   {
     key: 'pq5',
-    category: 'Question 5 · Les taxes sur la consommation et l’énergie',
-    text: 'Aujourd’hui, quelle part du prix d’un litre de gazole correspond à des taxes ?',
+    category: 'Question 5 · Vivre dans son quartier',
+    text: 'Dans le quartier prioritaire Lille Secteur Sud, où nous sommes, quelle part des habitants vit sous le seuil de pauvreté ?',
     options: [
-      { key: 'pq5_c1', label: '14 %' },
-      { key: 'pq5_c2', label: '24 %' },
-      { key: 'pq5_c3', label: '44 %' },
-      { key: 'pq5_c4', label: '74 %' }
+      { key: 'pq5_c1', label: '31 %' },
+      { key: 'pq5_c2', label: '46 %' },
+      { key: 'pq5_c3', label: '54 %' },
+      { key: 'pq5_c4', label: '63 %' }
     ],
-    correct: 'pq5_c3',
-    explanation: 'Fin août 2026, sur un litre de gazole à 2,23 euros, les taxes représentaient 0,98 euro, soit 43,9 % : 27,2 % pour l’accise (ex-TICPE) et 16,7 % pour la TVA. Le chiffre de « 60 % de taxes », encore souvent repris, date d’un gazole autour de 1,40 euro : l’accise étant un montant fixe par litre, sa part baisse quand le prix du pétrole monte.',
-    source: 'Bulletin pétrolier hebdomadaire de la Commission européenne, semaine du 24 août 2026, repris par Connaissance des énergies ; tarifs d’accise 2026 (0,6075 euro par litre de gazole).'
+    correct: 'pq5_c2',
+    explanation: '46,1 % des habitants du quartier vivent sous le seuil de pauvreté, contre 24,2 % sur l’ensemble des communes qu’il couvre (Lille, Loos, Faches-Thumesnil, Lezennes) et 19,3 % dans la Métropole européenne de Lille. Avec environ 53 000 habitants, c’est l’un des quartiers prioritaires les plus peuplés de France.',
+    source: 'Insee, FiLoSoFi, fiche Revenus du quartier prioritaire Secteur Sud (SIG Ville, édition 2023) ; Insee Analyses Hauts-de-France n° 178.'
   },
   {
     key: 'pq_spare',
