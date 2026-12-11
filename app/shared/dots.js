@@ -127,7 +127,14 @@
   }
 
   /* ---- Moteur ---------------------------------------------------------- */
-  function create(canvas) {
+  /* opts.width / opts.height : taille VIRTUELLE fixe (aperçu de la régie).
+   * Le canvas est alors dessiné à cette taille et réduit en CSS à la largeur
+   * de son conteneur : l'aperçu est la projection en miniature, mêmes
+   * proportions, même mise en page. Sans opts : plein écran. */
+  function create(canvas, opts) {
+    opts = opts || {};
+    // Agrandit les textes (aperçu réduit de la régie, sinon illisibles).
+    var TS = opts.textScale || 1;
     var ctx = canvas.getContext('2d');
     var W = 0, H = 0, dpr = 1;
     var dots = Object.create(null);   // clé -> point
@@ -143,6 +150,15 @@
 
     function resize() {
       dpr = Math.min(global.devicePixelRatio || 1, 2);
+      if (opts.width) {
+        W = opts.width; H = opts.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+        canvas.style.aspectRatio = W + ' / ' + H;
+        return;
+      }
       W = global.innerWidth; H = global.innerHeight;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -170,26 +186,26 @@
 
     /* En-tête d'une zone : un gros chiffre terracotta puis une légende. */
     function header(F, n, caption, extra) {
-      var size = Math.max(vh(3.6), Math.min(F.h * 0.13, vh(7)));
+      var size = TS * Math.max(vh(3.6), Math.min(F.h * 0.13, vh(7)));
       var nTxt = String(n);
-      labels.push({ text: nTxt, x: F.x, y: F.y + size * 0.85, size: size, font: FONT_TITLE, weight: 900, color: C.terra, align: 'left' });
+      labels.push({ text: nTxt, x: F.x, y: F.y + size * 0.85, size: size, font: FONT_TITLE, weight: 900, color: C.terra, align: 'left', scaled: true });
       var nw = measure(nTxt, size, FONT_TITLE, 900);
       var cs = size * 0.42;
-      labels.push({ text: caption, x: F.x + nw + size * 0.25, y: F.y + size * 0.85, size: cs, font: FONT_TEXT, weight: 500, color: C.petrol, align: 'left' });
+      labels.push({ text: caption, x: F.x + nw + size * 0.25, y: F.y + size * 0.85, size: cs, font: FONT_TEXT, weight: 500, color: C.petrol, align: 'left', scaled: true });
       if (extra) {
         var cw = measure(caption, cs, FONT_TEXT, 500);
-        labels.push({ text: extra, x: F.x + nw + size * 0.25 + cw + cs * 0.8, y: F.y + size * 0.85, size: cs, font: FONT_TEXT, weight: 400, color: C.muted, align: 'left' });
+        labels.push({ text: extra, x: F.x + nw + size * 0.25 + cw + cs * 0.8, y: F.y + size * 0.85, size: cs, font: FONT_TEXT, weight: 400, color: C.muted, align: 'left', scaled: true });
       }
       return size * 1.25;
     }
 
     function legend(F, items) {
-      var size = Math.min(vh(2.2), 22);
+      var size = TS * Math.min(vh(2.2), 22);
       var x = F.x, y = F.y + F.h - size * 0.3;
       items.forEach(function (it) {
         labels.push({ kind: it.ring ? 'ring' : 'dot', x: x + size * 0.45, y: y - size * 0.35, r: size * 0.42, color: it.color });
         var txt = it.text;
-        labels.push({ text: txt, x: x + size * 1.2, y: y, size: size, font: FONT_TEXT, weight: 400, color: C.petrol, align: 'left' });
+        labels.push({ text: txt, x: x + size * 1.2, y: y, size: size, font: FONT_TEXT, weight: 400, color: C.petrol, align: 'left', scaled: true });
         x += size * 1.2 + measure(txt, size, FONT_TEXT, 400) + size * 1.6;
       });
       return size * 1.8;
@@ -347,6 +363,12 @@
           var per = q.options.map(function () { return []; });
           Object.keys(groups).map(Number).sort(function (x, y) { return x - y; }).forEach(function (n) {
             q.options.forEach(function (o, oi) { if (o.key === tables[n]) per[oi].push(n); });
+          });
+          boxes.forEach(function (bx, oi) {
+            if (!bx.label) return;
+            var ok = q.options[oi].key === q.correct;
+            labels.push({ kind: 'box', x: bx.x, y: bx.y, w: bx.w, h: bx.h, color: ok ? C.sky : C.sand, fill: ok });
+            labels.push({ text: ellipsize(bx.label, bx.h * 0.32, FONT_TEXT, 600, bx.w * 0.27), x: bx.x + bx.h * 0.25, y: bx.y + bx.h * 0.6, size: bx.h * 0.32, font: FONT_TEXT, weight: 600, color: C.petrol, align: 'left' });
           });
           var areas = boxes.map(function (bx) {
             return { x: bx.x + bx.w * 0.3, y: bx.y + 6, w: bx.w * 0.7 - 12, h: bx.h - 12 };
@@ -606,6 +628,10 @@
         if (l.kind === 'line') {
           ctx.strokeStyle = l.color; ctx.lineWidth = l.w || 1; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+        } else if (l.kind === 'box') {
+          roundRect(l.x, l.y, l.w, l.h, 10);
+          if (l.fill) { ctx.fillStyle = l.color; ctx.globalAlpha = labelAlpha * 0.14; ctx.fill(); ctx.globalAlpha = labelAlpha; }
+          ctx.strokeStyle = l.color; ctx.lineWidth = l.fill ? 3 : 1.5; ctx.stroke();
         } else if (l.kind === 'rect') {
           ctx.fillStyle = l.color; ctx.globalAlpha = labelAlpha * 0.1;
           roundRect(l.x, l.y, l.w, l.h, 14); ctx.fill();
@@ -681,7 +707,7 @@
           return;
         }
         if (l.kind && l.kind !== 'count') return;
-        ctx.font = (l.weight || 400) + ' ' + l.size + 'px ' + l.font;
+        ctx.font = (l.weight || 400) + ' ' + (l.scaled ? l.size : l.size * TS) + 'px ' + l.font;
         ctx.fillStyle = l.color;
         ctx.textAlign = l.align || 'left';
         ctx.textBaseline = 'alphabetic';

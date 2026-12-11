@@ -7,6 +7,14 @@
   <meta name="robots" content="noindex, nofollow" />
 
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <!-- « Ajouter à l'écran d'accueil » : la régie s'ouvre plein écran, comme
+       une app (manifeste pour Android, balises apple-* pour iOS). -->
+  <link rel="manifest" href="regie.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#294f51" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Régie" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -144,6 +152,96 @@
     .login button { margin-top: 18px; width: 100%; padding: 12px; }
     .login .err { margin-top: 14px; }
 
+    /* ---- Soirée : l'écran de pilotage (onglet par défaut) ---- */
+    .mini { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+    .mini canvas { display: block; width: 100%; }
+    .mini-caption { font-size: 13px; color: var(--ink-muted); padding: 6px 12px; border-top: 1px solid var(--line); }
+    .mini-caption b { color: var(--ink); }
+    .step-card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 14px; margin-bottom: 12px; }
+    .step-n { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); }
+    .step-name { display: block; font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: 34px; line-height: 1.05; margin: 2px 0 6px; }
+    .step-hint { font-size: 14px; color: var(--ink-muted); margin: 0 0 12px; }
+    .step-warn { font-size: 14px; margin: 0 0 12px; }
+    .step-warn button { margin-top: 8px; width: 100%; }
+    .big { width: 100%; min-height: 56px; font-size: 18px; font-weight: 600; }
+    .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .primary:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+    .ghost { width: 100%; background: transparent; margin-top: 8px; font-size: 15px; }
+    .link-btn { width: 100%; background: transparent; border: 0; color: var(--ink-muted); text-decoration: underline; font-size: 14px; margin-top: 4px; }
+    .ctx { margin-bottom: 12px; }
+    .ctx-line { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+    .ctx-line b { font-variant-numeric: tabular-nums; text-align: right; }
+    .ctx-q { font-size: 15px; margin: 4px 0 8px; }
+    .dock {
+      position: sticky; bottom: 12px; z-index: 35;
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; margin-top: 12px;
+      background: rgba(255, 251, 246, .94); backdrop-filter: blur(6px);
+      border: 1px solid var(--line); border-radius: 14px;
+    }
+    .dock[hidden] { display: none; }
+    .dock > button { flex: 1 1 0; min-height: 56px; font-size: 16px; font-weight: 600; }
+    .dock details { position: relative; flex: 0 0 auto; }
+    .dock summary { list-style: none; cursor: pointer; min-height: 56px; min-width: 56px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; font-size: 22px; }
+    .dock summary::-webkit-details-marker { display: none; }
+    .dock .more-menu { position: absolute; right: 0; bottom: 64px; display: grid; gap: 6px; min-width: 240px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
+    .dock .more-menu button { width: 100%; text-align: left; min-height: 48px; }
+    .danger { border-color: var(--warn); color: var(--warn); }
+    .danger:hover { background: #F5E3DD; }
+
+    /* Toast : confirmation d'étape (avec « Annuler »), erreur, alerte. */
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 70;
+      display: flex; align-items: center; gap: 12px; max-width: 92vw;
+      background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px;
+      font-size: 15px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+    }
+    .toast[hidden] { display: none; }
+    .toast.error { background: var(--warn); }
+    .toast button { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); min-height: 40px; white-space: nowrap; }
+
+    /* Mode verrouillé : téléphone dans la poche, rien ne part par accident.
+       Seuls les onglets et le cadenas restent actifs. */
+    .lock-banner { display: none; margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: #E8EEEE; font-size: 14px; }
+    body.locked .lock-banner { display: block; }
+    body.locked #console button:not(.tab):not(#lockBtn),
+    body.locked #console input,
+    body.locked #console textarea,
+    body.locked #console summary,
+    body.locked #console a { pointer-events: none; opacity: .4; }
+    .topbar-actions { display: flex; gap: 8px; }
+
+    /* ---- Téléphone : une colonne, gros boutons, onglets en bas ---- */
+    @media (max-width: 720px) {
+      .wrap { padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); }
+      #console button { min-height: 44px; }
+      .tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        margin: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+        background: #fff; border-top: 1px solid var(--line); border-bottom: 0;
+      }
+      .tab { padding: 8px 2px; font-size: 13px; min-height: 52px; border-radius: 10px; }
+      .dock { bottom: calc(76px + env(safe-area-inset-bottom)); }
+      .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+      .live-strip { position: sticky; top: 0; z-index: 30; }
+      fieldset { padding: 12px; }
+      .grid button { flex: 1 1 45%; }
+      .prop-actions button { flex: 1 1 45%; font-size: 15px; padding: 10px; }
+      .isl { grid-template-columns: 4.2em 2em 1fr; }
+      .isl-members button { min-height: 36px !important; font-size: 13px; padding: 4px 10px; }
+      .topbar h1 { font-size: 28px; }
+      /* L'édition d'une proposition prend tout l'écran : on y écrit au pouce. */
+      .prop-edit {
+        position: fixed; inset: 0; z-index: 60; margin: 0; border: 0;
+        background: var(--bg); overflow: auto;
+        padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      }
+      .prop-edit textarea { font-size: 16px; }
+      .prop-edit-actions button { flex: 1; min-height: 52px; }
+    }
+    .prop-edit-title { display: block; font-weight: 600; margin-bottom: 4px; }
+
     /* ---- Export papier ----
        À l'écran, #printable n'existe pas. À l'impression, il est le seul
        contenu : on masque tout le reste plutôt que de mettre en forme la
@@ -216,18 +314,49 @@
   <main class="wrap" id="console" hidden>
     <div class="topbar">
       <h1>Régie</h1>
-      <button type="button" id="logout">Se déconnecter</button>
+      <div class="topbar-actions">
+        <button type="button" id="lockBtn" aria-pressed="false">🔓 Verrouiller</button>
+        <button type="button" id="logout">Se déconnecter</button>
+      </div>
     </div>
+    <p class="lock-banner">🔒 Régie verrouillée : rien ne peut être modifié. Touchez « Verrouillé » pour reprendre la main.</p>
     <p class="note" id="now">…</p>
     <div class="live-strip" id="liveStrip">…</div>
 
     <div class="err" id="err" hidden></div>
 
     <div class="tabs" id="tabs" role="tablist">
-      <button type="button" class="tab" data-tab="affichage" role="tab">Affichage</button>
+      <button type="button" class="tab" data-tab="soiree" role="tab">Soirée</button>
       <button type="button" class="tab" data-tab="tablees" role="tab">Tablées</button>
-      <button type="button" class="tab" data-tab="propositions" role="tab">Propositions &amp; résumé</button>
-      <button type="button" class="tab" data-tab="participation" role="tab">Participation</button>
+      <button type="button" class="tab" data-tab="propositions" role="tab">Propositions</button>
+      <button type="button" class="tab" data-tab="participation" role="tab">Direct</button>
+      <button type="button" class="tab" data-tab="affichage" role="tab">Réglages</button>
+    </div>
+
+    <!-- Soirée : piloter depuis le téléphone. Un aperçu de la projection,
+         l'étape en cours avec UN bouton pour passer à la suivante (qui règle
+         d'un coup stage, ouvertures et projection), et en bas, à portée de
+         pouce, les seules actions utiles à cette étape. Le détail fin reste
+         dans « Réglages ». -->
+    <div class="tab-panel" data-tab="soiree">
+      <div class="mini">
+        <canvas id="miniDots" aria-label="Aperçu de la projection"></canvas>
+        <div class="mini-caption" id="miniCaption">Aperçu de la projection…</div>
+      </div>
+
+      <section class="ctx" id="ctx"></section>
+
+      <section class="step-card">
+        <span class="step-n" id="stepN"></span>
+        <span class="step-name" id="stepName">…</span>
+        <p class="step-hint" id="stepHint"></p>
+        <div class="err step-warn" id="stepWarn" hidden></div>
+        <button type="button" class="big primary" id="stepNext"></button>
+        <button type="button" class="link-btn" id="stepOptional" hidden></button>
+        <button type="button" class="ghost" id="stepPrev"></button>
+      </section>
+
+      <div class="dock" id="dock" hidden></div>
     </div>
 
     <div class="tab-panel" data-tab="affichage">
@@ -281,7 +410,7 @@
           <button id="polquizSpare2" type="button" data-spare="1">Rechange 2</button>
           <button id="polquizSpare3" type="button" data-spare="2">Rechange 3</button>
           <button id="polquizFinish" type="button">Terminer — calculer le classement</button>
-          <button id="polquizReset" type="button">Recommencer</button>
+          <button id="polquizReset" type="button" class="danger">Recommencer (efface l’avancement)</button>
         </div>
         <div id="polquizRanking"></div>
       </fieldset>
@@ -350,7 +479,7 @@
         </p>
         <p class="note">
           <button id="genSummary" type="button">Générer le résumé</button>
-          <button id="clearSummary" type="button">Vider (masquer sur la projection)</button>
+          <button id="clearSummary" type="button" class="danger">Vider (masquer sur la projection)</button>
           <span id="summaryStats"></span>
         </p>
         <p class="note" id="summaryPreview"></p>
@@ -398,6 +527,7 @@
           vote. C'est cette copie qui coupe le lien&nbsp;: à partir de là, plus
           rien ne dit d'où vient la proposition.
         </p>
+        <p class="note" id="propSummary"></p>
         <div id="propList" class="roster"></div>
         <p class="note">
           <button id="refreshProps" type="button">Rafraîchir</button>
@@ -411,11 +541,12 @@
       <div id="liveSections"></div>
     </div>
 
-    <p class="note">
-      ⚠️ Les règles d'API sont ouvertes pour le développement. À fermer avant
-      l'événement — voir docs/app-spec.md §4.
-    </p>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button type="button" id="toastAction" hidden></button>
+  </div>
 
   <!-- Rempli à la demande, invisible à l'écran, seul contenu imprimé. -->
   <div id="printable" aria-hidden="true"></div>
@@ -423,6 +554,7 @@
   <script src="shared/pocketbase.umd.js"></script>
   <script src="shared/questions.js"></script>
   <script src="shared/app.js"></script>
+  <script src="shared/dots.js"></script>
   <script>
     var STAGES = ['accueil','mission','consigne','ilots','polquiz','propositions','vote','resultats','cloture'];
     // Libellés affichés sur les boutons de stage — la valeur de `stage` en
@@ -431,7 +563,7 @@
     var STAGE_LABELS = {
       accueil:      'Accueil',
       mission:      'Questionnaire | Intro',
-      consigne:     'Paires',
+      consigne:     'Rencontre',
       ilots:        'Tablées',
       polquiz:      'Pol’ quiz',
       propositions: 'Propositions',
@@ -465,6 +597,8 @@
         p.classList.toggle('is-active', p.dataset.tab === name);
       });
       try { window.localStorage.setItem(TAB_KEY, name); } catch (e) { /* tant pis */ }
+      if (name === 'soiree' && typeof pollMini === 'function') pollMini();
+      window.scrollTo(0, 0);
     }
 
     tabButtons.forEach(function (b) {
@@ -496,6 +630,38 @@
     function fail(e) {
       err.hidden = false;
       err.textContent = 'Échec de l’écriture : ' + (e && e.message ? e.message : e);
+      // Sur téléphone, le bandeau d'erreur est souvent hors de l'écran.
+      toast(err.textContent, { error: true });
+    }
+
+    /* ---- Toast ------------------------------------------------------------ */
+    var toastEl = document.getElementById('toast');
+    var toastText = document.getElementById('toastText');
+    var toastAction = document.getElementById('toastAction');
+    var toastTimer = null;
+    function toast(msg, opts) {
+      opts = opts || {};
+      toastText.textContent = msg;
+      toastEl.classList.toggle('error', !!opts.error);
+      toastAction.hidden = !opts.action;
+      toastAction.textContent = opts.action || '';
+      toastAction.onclick = opts.action ? function () {
+        toastEl.hidden = true;
+        opts.onAction();
+      } : null;
+      toastEl.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.hidden = true; }, opts.ms || (opts.action ? 6000 : 3500));
+    }
+
+    /* Alerte ponctuelle (une seule fois par clé) : toast + vibration. La
+     * vibration n'existe pas sur iPhone (Safari) : le toast suffit. */
+    var notified = {};
+    function notify(key, msg) {
+      if (notified[key]) return;
+      notified[key] = true;
+      toast(msg, { ms: 6000 });
+      if (window.navigator.vibrate) window.navigator.vibrate([140, 70, 140]);
     }
     function ok() { err.hidden = true; }
 
@@ -602,6 +768,7 @@
         });
     });
     clearSummaryBtn.addEventListener('click', function () {
+      if (!window.confirm('Effacer le résumé IA (il disparaît de la projection) ?')) return;
       ok();
       summaryStats.textContent = '';
       patch({ text_summary: '' }).catch(fail);
@@ -1072,6 +1239,7 @@
     // bouge, y compris celle d'une autre tablée) pour ne pas refermer le
     // panneau sous les doigts de la régie.
     var propEditOpen = {};
+    var propEditDraft = {};
 
     function effectiveText(p) {
       return p.modified ? (p.description_final || '') : (p.description || '');
@@ -1273,11 +1441,19 @@
       var box = document.createElement('div');
       box.className = 'prop-edit';
 
+      var title = document.createElement('strong');
+      title.className = 'prop-edit-title';
+      title.textContent = 'Modifier — tablée ' + window.islandLabel(p.island);
+      box.appendChild(title);
       var descLabel = document.createElement('label');
       descLabel.textContent = 'Description (version finale)';
       var descTa = document.createElement('textarea');
       descTa.rows = 3;
-      descTa.value = p.description_final || p.description || '';
+      // Brouillon gardé : la liste se redessine dès qu'une autre tablée
+      // écrit, et l'édition ne doit pas perdre ce qu'on tapait.
+      descTa.value = propEditDraft[p.id] !== undefined
+        ? propEditDraft[p.id] : (p.description_final || p.description || '');
+      descTa.addEventListener('input', function () { propEditDraft[p.id] = descTa.value; });
 
       var editActions = document.createElement('div');
       editActions.className = 'prop-edit-actions';
@@ -1294,6 +1470,7 @@
       cancelBtn.textContent = 'Annuler';
       cancelBtn.addEventListener('click', function () {
         propEditOpen[p.id] = false;
+        delete propEditDraft[p.id];
         loadProps();
       });
 
@@ -1323,7 +1500,7 @@
         });
       }
 
-      op.then(function () { propEditOpen[p.id] = false; })
+      op.then(function () { propEditOpen[p.id] = false; delete propEditDraft[p.id]; })
         .then(loadProps)
         .catch(function (e) { button.disabled = false; fail(e); });
     }
@@ -1500,6 +1677,7 @@
     });
 
     polquizFinishBtn.addEventListener('click', function () {
+      if (!window.confirm('Terminer le Pol’ quiz et afficher le classement des tablées ?')) return;
       ok();
       R().collection('polquiz_answers').getFullList({ requestKey: null })
         .then(function (rows) {
@@ -1516,6 +1694,7 @@
     });
 
     polquizResetBtn.addEventListener('click', function () {
+      if (!window.confirm('Recommencer le Pol’ quiz ? La question en cours et le classement sont effacés (les réponses des tablées restent en base).')) return;
       ok();
       patch({
         polquiz_question: '', polquiz_phase: 'idle',
@@ -1563,6 +1742,8 @@
 
       renderPolquizControl(s);
       renderLive();
+      renderStep(s);
+      renderCtx();
     });
 
     /* --- Participation en direct ------------------------------------------
@@ -1662,6 +1843,16 @@
       });
       function size(o) { return o ? Object.keys(o).length : 0; }
 
+      var active = d.statements.filter(function (x) { return x.active; });
+      var activeIds = {};
+      active.forEach(function (x) { activeIds[x.id] = true; });
+      var perVoter = {};
+      d.votes.forEach(function (v) { if (activeIds[v.statement]) perVoter[v.participant] = (perVoter[v.participant] || 0) + 1; });
+      var allVoted = active.length
+        ? Object.keys(perVoter).filter(function (k) { return perVoter[k] >= active.length; }).length : 0;
+      var seated = {};
+      d.participants.forEach(function (x) { if (x.island > 0) seated[x.island] = true; });
+
       return {
         total: total, islands: islands,
         entryDone: d.participants.filter(function (x) { return x.entry_done; }).length,
@@ -1672,6 +1863,8 @@
         propIslands: Object.keys(propIslands).length, drafted: drafted, validated: validated, missing: missing,
         voters: distinct(d.votes, 'participant'),
         voteByStatement: function (id) { return size(voteBy[id]); },
+        activeStatements: active.length, allVoted: allVoted,
+        seatedTables: Object.keys(seated).length,
         fbCount: d.feedback.length,
         fbByQ: function (k) { return size(fbBy[k]); }
       };
@@ -1765,7 +1958,455 @@
 
       liveNote.textContent = 'En direct — mis à jour à ' + new Date().toLocaleTimeString('fr-FR') +
         '. « Inscrits » = comptes créés (personnes qui ont ouvert l’app).';
+
+      propSummaryEl.textContent = st.validated + ' retenue(s) sur ' + st.drafted + ' rédigée(s)' +
+        (st.missing.length ? ' · rien d’écrit : ' + st.missing.join(', ') : ' · toutes les tablées ont écrit');
+
+      // Alertes « tout le monde a fini » : une fois par seuil atteint.
+      if (cur === 'mission' && st.total > 0 && st.entryDone >= st.total) {
+        notify('mission-' + st.total, 'Tout le monde a terminé la mission d’entrée (' + st.total + ').');
+      }
+      if (cur === 'polquiz' && s.polquiz_phase === 'question' && s.polquiz_question &&
+          st.seatedTables > 0 && st.quizByQ(s.polquiz_question) >= st.seatedTables) {
+        notify('pq-' + s.polquiz_question + '-' + s.polquiz_started_at, 'Toutes les tablées ont répondu.');
+      }
+      if (cur === 'vote' && st.total > 0 && st.activeStatements > 0 && st.allVoted >= st.total) {
+        notify('vote-' + st.total + '-' + st.activeStatements, 'Tout le monde a voté sur toutes les propositions.');
+      }
+      renderCtx();
     }
+    var propSummaryEl = document.getElementById('propSummary');
+
+    /* ======================================================================
+     * SOIRÉE — piloter depuis le téléphone
+     * ====================================================================== */
+
+    /* La soirée en étapes. Chaque étape règle D'UN COUP le stage, ce qui est
+     * ouvert et la projection — fini les trois boutons à ne pas oublier. Les
+     * quatre ouvertures de phase sont toujours écrites explicitement, pour que
+     * « revenir » d'une étape remette aussi tout d'aplomb. `entry_open` n'est
+     * écrit qu'à l'accueil et à la mission : laissé ouvert ensuite, il permet
+     * aux retardataires de créer leur compte (règle de `participants`). */
+    var PHASES = { polquiz_open: false, propositions_open: false, vote_open: false, feedback_open: false };
+    function phases(open) {
+      var o = {};
+      Object.keys(PHASES).forEach(function (k) { o[k] = false; });
+      if (open) o[open] = true;
+      return o;
+    }
+    function withPhases(open, extra) {
+      var o = phases(open);
+      Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+      return o;
+    }
+    var STEPS = [
+      { stage: 'accueil', label: 'Accueil',
+        hint: 'QR code à l’écran ; chaque arrivée apparaît en point.',
+        set: withPhases(null, { entry_open: true, projection_view: 'idle' }) },
+      { stage: 'mission', label: 'Questionnaire | Intro',
+        hint: 'Chacun remplit la mission d’entrée ; la tablée est attribuée à la fin.',
+        set: withPhases(null, { entry_open: true, projection_view: 'idle' }) },
+      { stage: 'consigne', label: 'Rencontre', optional: true,
+        hint: '« Trouvez quelqu’un qui a répondu comme vous » — étape facultative.',
+        set: withPhases(null, { projection_view: 'idle' }) },
+      { stage: 'ilots', label: 'Tablées',
+        hint: 'Chacun rejoint sa tablée ; les retardataires scannent le QR de leur table.',
+        set: withPhases(null, { projection_view: 'idle' }) },
+      { stage: 'polquiz', label: 'Pol’ quiz',
+        hint: 'Lancez chaque question, laissez répondre, puis révélez.',
+        set: withPhases('polquiz_open', { projection_view: 'idle' }) },
+      { stage: 'propositions', label: 'Propositions',
+        hint: 'Générez les constats IA, puis laissez les tablées écrire.',
+        set: withPhases('propositions_open', { projection_view: 'idle' }) },
+      { stage: 'vote', label: 'Vote',
+        hint: 'Les propositions retenues partent au vote.',
+        set: withPhases('vote_open', { projection_view: 'idle' }) },
+      { stage: 'resultats', label: 'Résultats',
+        hint: 'Le vote est fermé ; faites défiler les énoncés, puis le résumé IA.',
+        set: withPhases(null, { projection_view: 'vote', projection_page: 0 }) },
+      { stage: 'cloture', label: 'Questionnaire | Fin',
+        hint: 'Le questionnaire de clôture s’ouvre sur les téléphones.',
+        set: withPhases('feedback_open', { projection_view: 'idle' }) }
+    ];
+    var FLAG_NAMES = {
+      entry_open: 'mission d’entrée', polquiz_open: 'Pol’ quiz', propositions_open: 'propositions',
+      vote_open: 'vote', feedback_open: 'questionnaire de fin'
+    };
+
+    function stepIndex(stage) {
+      for (var i = 0; i < STEPS.length; i++) if (STEPS[i].stage === stage) return i;
+      return -1;
+    }
+
+    function goStep(step) {
+      var s = App.session;
+      if (!s) return;
+      if (step.stage === 'vote' && live && liveStats().validated === 0 &&
+          !window.confirm('Aucune proposition n’est encore retenue. Ouvrir le vote quand même ?')) return;
+      var data = { stage: step.stage };
+      Object.keys(step.set).forEach(function (k) { data[k] = step.set[k]; });
+      // De quoi annuler : les valeurs d'avant, pour exactement ces champs.
+      var before = {};
+      Object.keys(data).forEach(function (k) { if (s[k] !== undefined) before[k] = s[k]; });
+      ok();
+      patch(data).then(function () {
+        toast('Étape : ' + step.label, {
+          action: 'Annuler',
+          onAction: function () { patch(before).catch(fail); }
+        });
+        if (window.navigator.vibrate) window.navigator.vibrate(30);
+      }).catch(fail);
+    }
+
+    var stepNEl = document.getElementById('stepN');
+    var stepNameEl = document.getElementById('stepName');
+    var stepHintEl = document.getElementById('stepHint');
+    var stepWarnEl = document.getElementById('stepWarn');
+    var stepNextBtn = document.getElementById('stepNext');
+    var stepOptBtn = document.getElementById('stepOptional');
+    var stepPrevBtn = document.getElementById('stepPrev');
+    var stepTargets = { next: null, optional: null, prev: null, current: null };
+
+    stepNextBtn.addEventListener('click', function () { if (stepTargets.next) goStep(stepTargets.next); });
+    stepOptBtn.addEventListener('click', function () { if (stepTargets.optional) goStep(stepTargets.optional); });
+    stepPrevBtn.addEventListener('click', function () {
+      if (stepTargets.prev && window.confirm('Revenir à l’étape « ' + stepTargets.prev.label + ' » ?')) goStep(stepTargets.prev);
+    });
+
+    function renderStep(s) {
+      var i = stepIndex(s.stage);
+      var cur = i >= 0 ? STEPS[i] : null;
+      stepNEl.textContent = cur
+        ? 'Étape ' + (i + 1) + ' / ' + STEPS.length + (cur.optional ? ' · facultative' : '')
+        : 'Hors séquence';
+      stepNameEl.textContent = cur ? cur.label : (STAGE_LABELS[s.stage] || s.stage || '…');
+      stepHintEl.textContent = cur ? cur.hint : '';
+
+      var next = null, optional = null, prev = null, j;
+      for (j = i + 1; j < STEPS.length; j++) {
+        if (STEPS[j].optional) { if (!optional) optional = STEPS[j]; continue; }
+        next = STEPS[j]; break;
+      }
+      for (j = i - 1; j >= 0; j--) { if (!STEPS[j].optional) { prev = STEPS[j]; break; } }
+      if (i < 0) next = STEPS[0];
+      stepTargets = { next: next, optional: optional, prev: prev, current: cur };
+
+      stepNextBtn.hidden = !next;
+      stepNextBtn.textContent = next ? 'Étape suivante : ' + next.label + ' →' : '';
+      stepOptBtn.hidden = !optional;
+      stepOptBtn.textContent = optional ? 'ou d’abord : ' + optional.label + ' (facultatif)' : '';
+      stepPrevBtn.hidden = !prev;
+      stepPrevBtn.textContent = prev ? '← Revenir à : ' + prev.label : '';
+
+      // Réglages fins modifiés à la main ? On le dit, avec de quoi corriger.
+      stepWarnEl.hidden = true;
+      if (cur) {
+        var diff = Object.keys(cur.set).filter(function (k) {
+          return /_open$/.test(k) && !!s[k] !== cur.set[k];
+        });
+        if (diff.length) {
+          stepWarnEl.textContent = '';
+          stepWarnEl.appendChild(document.createTextNode('⚠ Différent de l’étape : ' + diff.map(function (k) {
+            return FLAG_NAMES[k] + (s[k] ? ' ouvert' : ' fermé');
+          }).join(', ') + '.'));
+          var fix = document.createElement('button');
+          fix.type = 'button';
+          fix.textContent = 'Remettre les réglages de l’étape';
+          fix.addEventListener('click', function () { goStep(cur); });
+          stepWarnEl.appendChild(fix);
+          stepWarnEl.hidden = false;
+        }
+      }
+    }
+
+    /* ---- Actions de l'étape en cours (barre du bas) ------------------------
+     * Les boutons du « dock » appellent les boutons existants (Réglages,
+     * Propositions) : une seule logique, deux façons de l'atteindre. */
+    var ctxEl = document.getElementById('ctx');
+    var dockEl = document.getElementById('dock');
+    var dockMoreOpen = false;
+    var ctxCountdownEl = null;
+
+    function ctxLine(label, value) {
+      var row = el('div', 'ctx-line');
+      row.appendChild(el('span', null, label));
+      var b = el('b', null, value);
+      row.appendChild(b);
+      ctxEl.appendChild(row);
+      return b;
+    }
+    function dockBtn(label, fn, cls) {
+      var b = el('button', cls || '', label);
+      b.type = 'button';
+      b.addEventListener('click', function () { ok(); fn(); });
+      dockEl.appendChild(b);
+      return b;
+    }
+    function dockMore(items) {
+      if (!items.length) return;
+      var d = document.createElement('details');
+      d.open = dockMoreOpen;
+      d.addEventListener('toggle', function () { dockMoreOpen = d.open; });
+      var sum = el('summary', null, '⋯');
+      sum.setAttribute('aria-label', 'Plus d’actions');
+      d.appendChild(sum);
+      var menu = el('div', 'more-menu');
+      items.forEach(function (it) {
+        var b = el('button', it.cls || '', it.label);
+        b.type = 'button';
+        b.addEventListener('click', function () { d.open = false; dockMoreOpen = false; ok(); it.fn(); });
+        menu.appendChild(b);
+      });
+      d.appendChild(menu);
+      dockEl.appendChild(d);
+    }
+
+    function writingTables() {
+      if (!miniData || miniData.mode !== 'props') return null;
+      var pause = miniData.pause || 30, n = 0;
+      Object.keys(miniData.tables || {}).forEach(function (t) {
+        var x = miniData.tables[t];
+        if (x.ago !== null && x.ago < pause) n++;
+      });
+      return n;
+    }
+
+    function renderCtx() {
+      var s = App.session;
+      if (!s) return;
+      var st = live ? liveStats() : null;
+      ctxEl.textContent = '';
+      dockEl.textContent = '';
+      ctxCountdownEl = null;
+      var cur = s.stage;
+
+      if (st) ctxLine('Inscrits', String(st.total));
+
+      if (cur === 'mission' && st) {
+        ctxLine('Mission terminée', st.entryDone + ' / ' + st.total);
+        ctxLine('En train de répondre', String(Math.max(0, st.entryStarted - st.entryDone)));
+      }
+
+      if ((cur === 'consigne' || cur === 'ilots') && st) {
+        ctxLine('Avec une tablée', st.withIsland + ' / ' + st.total);
+        if (st.total - st.withIsland > 0) ctxLine('Sans tablée', String(st.total - st.withIsland));
+        dockBtn('Voir les tablées', function () { showTab('tablees'); });
+        dockBtn('QR des tablées', function () { window.open('tables-qr.html', '_blank', 'noopener'); });
+      }
+
+      if (cur === 'polquiz') {
+        var q = polquizByKey(s.polquiz_question), phase = s.polquiz_phase;
+        ctxEl.appendChild(el('p', 'ctx-q', polquizStateEl.textContent));
+        if (q && (phase === 'question' || phase === 'reveal') && st) {
+          ctxLine('Tablées ayant répondu', st.quizByQ(q.key) + ' / ' + st.seatedTables);
+        }
+        if (q && phase === 'question') ctxCountdownEl = ctxLine('Temps restant', '');
+        if (phase === 'done' && s.polquiz_ranking) {
+          s.polquiz_ranking.slice(0, 3).forEach(function (r, i) {
+            ctxLine((i + 1) + '. Tablée ' + window.islandLabel(r.island), r.correct + ' bonne(s)');
+          });
+        }
+        var idx = q && !q.spare ? POLQUIZ_MAIN.indexOf(q) : -1;
+        var hasNext = !!POLQUIZ_MAIN[idx + 1];
+        var more = POLQUIZ.filter(function (x) { return x.spare; }).map(function (x, i) {
+          return { label: 'Question de rechange ' + (i + 1), fn: function () {
+            document.getElementById(['polquizSpare', 'polquizSpare2', 'polquizSpare3'][i]).click();
+          } };
+        });
+        if (!q || !phase || phase === 'idle' || phase === 'done') {
+          if (phase !== 'done') dockBtn('Démarrer le quiz', function () { polquizNextBtn.click(); }, 'primary');
+        } else if (phase === 'question') {
+          dockBtn('Révéler la réponse', function () { polquizRevealBtn.click(); }, 'primary');
+          if (hasNext) more.unshift({ label: 'Passer à la question suivante (sans révéler)', fn: function () { polquizNextBtn.click(); } });
+        } else if (phase === 'reveal') {
+          if (hasNext) dockBtn('Question suivante', function () { polquizNextBtn.click(); }, 'primary');
+          else dockBtn('Terminer — classement', function () { polquizFinishBtn.click(); }, 'primary');
+        }
+        if (phase !== 'done' && (hasNext || phase === 'question')) {
+          more.push({ label: 'Terminer — calculer le classement', fn: function () { polquizFinishBtn.click(); } });
+        }
+        dockMore(more);
+      }
+
+      if (cur === 'propositions') {
+        if (st) {
+          ctxLine('Tablées avec une proposition', st.propIslands + ' / ' + st.islands);
+          var w = writingTables();
+          if (w !== null) ctxLine('En train d’écrire', w + ' tablée(s)');
+          if (st.missing.length) ctxLine('Rien d’écrit', st.missing.join(', '));
+          ctxLine('Retenues', String(st.validated));
+        }
+        dockBtn('Constats IA', function () {
+          if (!window.confirm('Générer le constat IA de chaque tablée ? Un constat déjà écrit par une tablée n’est jamais remplacé.')) return;
+          showTab('propositions');
+          genSuggestionsBtn.click();
+        });
+        dockBtn('Propositions →', function () { showTab('propositions'); }, 'primary');
+      }
+
+      if (cur === 'vote' && st) {
+        ctxLine('Énoncés en vote', String(st.activeStatements));
+        ctxLine('Ont voté au moins une fois', st.voters + ' / ' + st.total);
+        ctxLine('Ont voté sur tout', st.allVoted + ' / ' + st.total);
+        dockBtn('Propositions →', function () { showTab('propositions'); });
+      }
+
+      if (cur === 'resultats') {
+        if (s.projection_view !== 'vote') {
+          ctxLine('Projection', 'autre chose que les résultats');
+          dockBtn('Projeter les résultats', function () { patch({ projection_view: 'vote' }).catch(fail); }, 'primary');
+        } else {
+          if (resultsInfo && resultsInfo.total) {
+            ctxLine('À l’écran', 'énoncé ' + (resultsInfo.idx + 1) + ' / ' + resultsInfo.total);
+            ctxEl.appendChild(el('p', 'ctx-q', '« ' + resultsInfo.text + ' »'));
+          }
+          dockBtn('◀', function () { pageBy(-1); });
+          dockBtn('Énoncé suivant ▶', function () { pageBy(1); }, 'primary');
+        }
+        ctxLine('Résumé IA', s.text_summary ? 'affiché' : 'pas encore');
+        dockMore([
+          { label: s.text_summary ? 'Régénérer le résumé IA' : 'Générer le résumé IA', fn: function () {
+            toast('Résumé IA en cours…');
+            genSummaryBtn.click();
+          } },
+          { label: 'Revenir au premier énoncé', fn: function () { patch({ projection_page: 0 }).catch(fail); } },
+          { label: 'Masquer le résumé', cls: 'danger', fn: function () { clearSummaryBtn.click(); } }
+        ]);
+      }
+
+      if (cur === 'cloture' && st) {
+        ctxLine('Questionnaires reçus', st.fbCount + ' / ' + st.total);
+        dockBtn('Avant / après', function () { showTab('affichage'); loadBeforeAfter(); });
+      }
+
+      dockEl.hidden = !dockEl.childElementCount;
+      tickCountdown();
+    }
+
+    // Compte à rebours du Pol' quiz : affiché dans la Soirée, et une alerte
+    // quand le temps est écoulé (« vous pouvez révéler »).
+    function tickCountdown() {
+      var s = App.session;
+      if (!s || s.stage !== 'polquiz' || s.polquiz_phase !== 'question' || !s.polquiz_started_at) return;
+      var left = Math.max(0, window.POLQUIZ_COUNTDOWN - Math.floor((Date.now() - s.polquiz_started_at) / 1000));
+      if (ctxCountdownEl) ctxCountdownEl.textContent = left + ' s';
+      if (left === 0) notify('time-' + s.polquiz_question + '-' + s.polquiz_started_at, 'Temps écoulé — vous pouvez révéler la réponse.');
+    }
+    setInterval(tickCountdown, 1000);
+
+    /* ---- Aperçu de la projection ------------------------------------------
+     * Les mêmes points que le grand écran (shared/dots.js), dessinés sur un
+     * canvas de taille fixe réduit à la largeur du téléphone. Interrogé
+     * seulement quand l'onglet Soirée est visible. */
+    var MINI_W = 960, MINI_H = 480, MINI_POLL_MS = 2500;
+    var miniCanvas = document.getElementById('miniDots');
+    var miniCaption = document.getElementById('miniCaption');
+    var mini = window.Dots ? window.Dots.create(miniCanvas, { width: MINI_W, height: MINI_H, textScale: 1.8 }) : null;
+    var miniData = null, miniBusy = false, resultsInfo = null;
+    var PVIEW_NAMES = { entry: 'les réponses de la mission', proposition: 'une proposition', programme: 'le programme' };
+
+    function soireeVisible() {
+      var panel = document.querySelector('.tab-panel[data-tab="soiree"]');
+      return panel && panel.classList.contains('is-active') && !document.hidden;
+    }
+
+    // Même classement que la projection (ranked() dans projection.html).
+    function rankStatements(rows) {
+      return rows.map(function (r) {
+        var agree = r.agree || 0, disagree = r.disagree || 0, n = agree + disagree;
+        return { id: r.id, text: r.text, lean: n ? Math.abs(agree - disagree) / n : 0 };
+      }).sort(function (a, b) { return b.lean - a.lean; });
+    }
+
+    function pollMini() {
+      if (!mini || miniBusy || !soireeVisible() || !App.session) return;
+      miniBusy = true;
+      var s = App.session;
+      var p;
+      if (s.projection_view === 'vote') {
+        p = R().collection('vote_results').getFullList({ requestKey: null }).then(function (rows) {
+          var all = rankStatements(rows);
+          if (!all.length) { resultsInfo = { total: 0 }; return { mode: 'results', dots: [] }; }
+          var idx = Math.min(Math.max(s.projection_page || 0, 0), all.length - 1);
+          resultsInfo = { idx: idx, total: all.length, text: all[idx].text };
+          return R().send('/api/projection-dots', {
+            method: 'GET', query: { want: 'results', statement: all[idx].id }, requestKey: null
+          });
+        });
+      } else {
+        resultsInfo = null;
+        p = R().send('/api/projection-dots', { method: 'GET', requestKey: null });
+      }
+      p.then(function (d) {
+        var changedMode = !miniData || miniData.mode !== d.mode;
+        miniData = d;
+        drawMini();
+        if (changedMode || d.mode === 'props' || d.mode === 'results') renderCtx();
+      }).catch(function (e) {
+        miniCaption.textContent = 'Aperçu indisponible (' + (e && e.status ? e.status : 'réseau') + ')';
+      }).then(function () { miniBusy = false; });
+    }
+
+    function drawMini() {
+      if (!mini || !miniData) return;
+      var s = App.session || {};
+      var F = { x: 30, y: 24, w: MINI_W - 60, h: MINI_H - 48 };
+      var cols = null;
+      if (miniData.mode === 'results') {
+        cols = [0, 1, 2, 3, 4].map(function (i) {
+          return { x: 30 + i * (MINI_W - 60) / 5, y: 30, w: (MINI_W - 60) / 5, h: MINI_H - 60 };
+        });
+      } else if (miniData.mode === 'polquiz' && miniData.phase === 'reveal') {
+        var q = polquizByKey(miniData.question);
+        if (q) {
+          var bw = (MINI_W - 80) / 2, bh = 120, y0 = MINI_H / 2 - bh - 8;
+          cols = q.options.map(function (o, i) {
+            return { x: 30 + (i % 2) * (bw + 20), y: y0 + Math.floor(i / 2) * (bh + 16), w: bw, h: bh, label: o.label };
+          });
+        }
+      }
+      mini.show({ data: miniData, field: F, columns: cols });
+
+      var caption = 'Aperçu de la projection · ' + new Date().toLocaleTimeString('fr-FR');
+      if (miniData.mode === 'results' && resultsInfo && resultsInfo.total) {
+        caption = 'Énoncé ' + (resultsInfo.idx + 1) + ' / ' + resultsInfo.total + ' : ' + shorten(resultsInfo.text, 80);
+      }
+      miniCaption.textContent = caption;
+      if (PVIEW_NAMES[s.projection_view]) {
+        miniCaption.appendChild(document.createTextNode(' — '));
+        miniCaption.appendChild(el('b', null, 'la projection montre en ce moment ' + PVIEW_NAMES[s.projection_view]));
+      }
+    }
+
+    /* ---- Écran allumé ------------------------------------------------------
+     * Un téléphone qui se met en veille au milieu du Pol' quiz, c'est une
+     * régie perdue au mauvais moment. L'API Wake Lock le garde allumé tant
+     * que la page est au premier plan (relâché par le navigateur sinon). */
+    function keepAwake() {
+      if (!window.navigator.wakeLock || document.hidden) return;
+      window.navigator.wakeLock.request('screen').catch(function () { /* refusé : tant pis */ });
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden || !started) return;
+      keepAwake();
+      pollMini();
+    });
+
+    /* ---- Verrouillage ------------------------------------------------------ */
+    var LOCK_KEY = 'etonnamment.regie.locked';
+    var lockBtn = document.getElementById('lockBtn');
+    function setLocked(on) {
+      document.body.classList.toggle('locked', on);
+      lockBtn.setAttribute('aria-pressed', String(on));
+      lockBtn.textContent = on ? '🔒 Verrouillé' : '🔓 Verrouiller';
+      try { window.localStorage.setItem(LOCK_KEY, on ? '1' : ''); } catch (e) { /* tant pis */ }
+    }
+    lockBtn.addEventListener('click', function () {
+      var on = document.body.classList.contains('locked');
+      if (on && !window.confirm('Déverrouiller la régie ?')) return;
+      setLocked(!on);
+    });
+    try { setLocked(window.localStorage.getItem(LOCK_KEY) === '1'); } catch (e) { setLocked(false); }
 
     /* ---- Connexion --------------------------------------------------------
      * Le masquage de la console n'est PAS la sécurité : n'importe qui peut
@@ -1820,6 +2461,9 @@
         watchPropositions();
         loadLive();
         watchLive();
+        keepAwake();
+        setInterval(pollMini, MINI_POLL_MS);
+        pollMini();
       }
     });
   </script>

@@ -510,6 +510,35 @@ personne : `propositions` n'a pas d'auteur.
 
 `?points=non` sur la projection coupe les points.
 
+### 2.9 Régie pilotable au téléphone (ajouté le 11 déc.)
+
+`regie.html`, onglet **Soirée** (par défaut) :
+
+- **Étapes** (`STEPS`) : accueil → mission → (rencontre, facultative) →
+  tablées → Pol' quiz → propositions → vote → résultats → questionnaire de
+  fin. Un bouton « Étape suivante » écrit d'un coup `stage`, les quatre
+  ouvertures de phase (`polquiz_open`, `propositions_open`, `vote_open`,
+  `feedback_open` — une seule vraie à la fois) et `projection_view`
+  (`vote` aux résultats, `idle` ailleurs). `entry_open` n'est écrit qu'à
+  l'accueil et à la mission (vrai), puis laissé tel quel pour les
+  retardataires. Le vote se ferme en passant aux résultats. Toast
+  « Annuler » 6 s après chaque changement ; alerte si un réglage fin
+  contredit l'étape, avec « Remettre les réglages de l'étape ».
+- **Aperçu** : les points de la projection (`dots.js`, canvas virtuel
+  960×480) et, aux résultats, l'énoncé à l'écran.
+- **Barre du bas** : les actions de l'étape (Pol' quiz : démarrer, révéler,
+  suivante, rechanges, terminer ; propositions : constats IA ; résultats :
+  ◀ ▶, résumé IA). Elle déclenche les boutons de « Réglages », une seule
+  logique.
+- **Sécurité** : cadenas (rien n'est cliquable sauf les onglets),
+  confirmations sur Recommencer le quiz, Terminer, Vider le résumé,
+  Revenir d'une étape, ouvrir le vote sans proposition retenue.
+- **Téléphone** : onglets en bas, gros boutons, édition de proposition plein
+  écran (brouillon conservé si la liste se redessine), écran gardé allumé
+  (Wake Lock), vibration + toast quand tout le monde a fini une étape ou que
+  le temps du Pol' quiz est écoulé, installable sur l'écran d'accueil
+  (`regie.webmanifest`).
+
 ## 3. Machine à états
 
 Deux mécanismes distincts, volontairement découplés :
