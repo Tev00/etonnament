@@ -483,6 +483,33 @@ pas deviner ce qui a changé.
 
 ---
 
+### 2.8 Un point par participant sur la projection (ajouté le 11 déc.)
+
+`GET /api/projection-dots` (public, `server/pb_hooks/projection-dots.pb.js`),
+lu toutes les 2 s par `projection.html` et dessiné par `app/shared/dots.js`.
+Le mode suit `session.stage` :
+
+| Stage | Mode | Ce que montre chaque point |
+|---|---|---|
+| `accueil`, `cloture`, autres | `arrive` | une personne connectée (tournesol, les nouveaux entrent par le bas) |
+| `mission` | `entry` | nombre de réponses données (une colonne par réponse, « Terminé ») |
+| `consigne`, `ilots` | `tables` | sa tablée |
+| `polquiz` | `polquiz` | question : la tablée a répondu ou non ; révélation : la case de la réponse choisie par la tablée |
+| `propositions` | `props` | l'état de la tablée : écrit (dernière modif. < 30 s), en pause, pas commencé, retenue ; cercle en pointillé = 2e proposition |
+| `vote` | `vote` | nombre d'énoncés votés : 0, 1, 2, 3, 4 et +, toutes |
+| `projection_view = 'vote'` | `results` (`?want=results&statement=`) | la réponse à cet énoncé (5 colonnes) — remplace la courbe de sable, qui reste sur `?viz=sable` |
+
+Anonymat : aucun identifiant ne sort. Chaque point porte une clé hachée avec
+un sel tiré au démarrage et le mode (et l'énoncé en `results`) : on ne peut
+pas suivre un point d'un écran à l'autre, donc pas relier une tablée à un
+vote. La tablée n'est jamais donnée avec un vote. Pendant une question du
+Pol' quiz on dit seulement « a répondu », la réponse ne sort qu'à la
+révélation. `results` est vide tant que `projection_view` n'est pas `vote`
+(même garde que `vote_results`). « Écrit » est un état de tablée, pas de
+personne : `propositions` n'a pas d'auteur.
+
+`?points=non` sur la projection coupe les points.
+
 ## 3. Machine à états
 
 Deux mécanismes distincts, volontairement découplés :

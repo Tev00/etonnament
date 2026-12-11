@@ -280,10 +280,38 @@
     }
     .conn[data-status="offline"],
     .conn[data-status="connecting"] { transform: none; }
+
+    /* ---- Un point par participant (shared/dots.js) ----
+       Canvas plein écran derrière le texte. Deux mises en page : le texte en
+       haut et les points dessous (dots-top), ou le texte à gauche et les
+       points à droite (dots-side : accueil et clôture, où le QR code doit
+       rester grand). `?points=non` dans l'URL coupe les points. */
+    #dots { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #dots[hidden] { display: none; }
+    .stageview, #entryview, #polquizview, #propview, #voteview { position: relative; z-index: 1; }
+    body.dots-top #polquizview .pq-qtext { font-size: clamp(24px, 2.8vw, 46px); margin-bottom: 1.5vh; }
+    body.dots-top #polquizview .pq-countdown { font-size: clamp(24px, 3vw, 44px); margin-bottom: 1.5vh; }
+    body.dots-top #polquizview .pq-opt { padding: 1vh 1.2vw; }
+    body.dots-top #polquizview .pq-explanation { font-size: clamp(15px, 1.5vw, 26px); }
+    body.dots-top { align-items: flex-start; padding-top: 5vh; }
+    body.dots-top .headline { font-size: clamp(40px, 6.5vw, 120px); }
+    body.dots-top .sub { margin-top: 1.5vh; }
+    body.dots-top .stage-art { display: none; }
+    body.dots-top #islandThemes { margin-top: 2.5vh; }
+    body.dots-top .it-n { font-size: clamp(22px, 2.4vw, 40px); }
+    body.dots-top .it-t { font-size: clamp(14px, 1.4vw, 24px); }
+    body.dots-side { justify-content: flex-start; }
+    body.dots-side .stageview { width: 48vw; }
+    body.dots-side .headline { font-size: clamp(40px, 6.5vw, 120px); }
+    body.dots-side .stage-art--qr { max-width: min(420px, 34vw); max-height: 40vh; }
+    /* Résultats en points : la courbe de sable s'efface, ses colonnes (et
+       leurs libellés) servent de cadre aux points. */
+    #voteview2.dots-mode canvas { visibility: hidden; }
   </style>
 </head>
 <body>
   <div class="conn" id="conn"></div>
+  <canvas id="dots" aria-hidden="true" hidden></canvas>
 
   <div class="stageview" id="stageview">
     <div class="kicker" id="kicker">Étonnamment d'accord</div>
@@ -376,6 +404,7 @@
   <script src="shared/questions.js"></script>
   <script type="module" src="shared/vote-sand.js"></script>
   <script src="shared/app.js"></script>
+  <script src="shared/dots.js"></script>
   <script>
     // Étape 1 : la projection ne fait que refléter `stage`. Les agrégats
     // (entry_results, vote_results) arrivent aux étapes 3 et 6.
@@ -585,6 +614,8 @@
      * (0 = le plus consensuel) : les boutons « page suivante / précédente » de
      * la régie font défiler les énoncés, et un numéro au-delà de la fin retombe
      * sur le dernier, comme pour les pages. Le résumé IA n'y est pas affiché. */
+    var params = new window.URLSearchParams(window.location.search);
+    var SAND = params.get('viz') === 'sable';   // ancienne courbe de sable
     var voteview2 = document.getElementById('voteview2');
     var v2kicker = document.getElementById('v2kicker');
     var v2text = document.getElementById('v2text');
@@ -626,6 +657,7 @@
     }
 
     function renderVote2() {
+      if (!SAND) return renderVoteDots();
       if (!window.VoteSand) return;           // module pas encore chargé
       if (!sand) {
         var colors = v2Colors();
@@ -651,6 +683,36 @@
       v2total.textContent = (r.agree + r.neutral + r.disagree) + ' votes';
       levels.forEach(function (n, i) { v2n[i].textContent = String(n); });
       sand.setData(r.id, levels).catch(v2Fallback);
+    }
+
+    /* Résultats en points (défaut depuis le 11 déc.) : même écran que la
+       courbe de sable — titre, compteurs, libellés des colonnes — mais un
+       point par votant à la place du sable. `?viz=sable` remet le sable. */
+    var swatchesSet = false;
+    function renderVoteDots() {
+      voteview2.classList.add('dots-mode');
+      if (!swatchesSet) {
+        swatchesSet = true;
+        v2Colors().forEach(function (c, i) { document.getElementById('v2sw' + i).style.background = c; });
+      }
+      var all = ranked();
+      if (!all.length) {
+        v2kicker.textContent = 'Les votes arrivent…';
+        v2text.textContent = '';
+        v2total.textContent = '';
+        v2n.forEach(function (el) { el.textContent = '0'; });
+        setDotsStatement(null);
+        return;
+      }
+      var idx = Math.min(Math.max(votePage, 0), all.length - 1);
+      var r = all[idx];
+      var levels = [r.disagreeStrong, r.disagree - r.disagreeStrong, r.neutral,
+        r.agree - r.agreeStrong, r.agreeStrong];
+      v2kicker.textContent = 'Proposition ' + (idx + 1) + ' / ' + all.length;
+      v2text.textContent = r.text;
+      v2total.textContent = (r.agree + r.neutral + r.disagree) + ' votes · un point = une personne';
+      levels.forEach(function (n, i) { v2n[i].textContent = String(n); });
+      setDotsStatement(r.id);
     }
 
     function renderVote() {
@@ -822,6 +884,95 @@
       });
     }
 
+    /* ---- Un point par participant ------------------------------------------
+     * La page demande toutes les 2 s à /api/projection-dots où en est chacun
+     * (le mode suit le stage, côté serveur) et shared/dots.js range les
+     * points. Rien de nominatif ne transite : voir le hook. */
+    var dotsCanvas = document.getElementById('dots');
+    var dots = window.Dots && params.get('points') !== 'non' ? window.Dots.create(dotsCanvas) : null;
+    var dotsView = null;        // 'stage' | 'polquiz' | 'results' | null
+    var dotsSide = false;
+    var dotsStatement = null;
+    var lastDots = null;
+    var DOTS_POLL_MS = 2000;
+
+    function dotsField() {
+      var W = window.innerWidth, H = window.innerHeight;
+      if (dotsSide) return { x: W * 0.53, y: H * 0.1, w: W * 0.43, h: H * 0.8 };
+      var el = dotsView === 'polquiz' ? polquizview : stageview;
+      var top = Math.max(el.getBoundingClientRect().bottom + H * 0.04, H * 0.28);
+      return { x: W * 0.05, y: top, w: W * 0.9, h: H * 0.95 - top };
+    }
+
+    function dotsColumns() {
+      return v2canvases.map(function (c) {
+        var b = c.getBoundingClientRect();
+        return { x: b.left, y: b.top + window.innerHeight * 0.26, w: b.width, h: b.height - window.innerHeight * 0.27 };
+      });
+    }
+
+    function drawDots() {
+      if (!dots) return;
+      if (!dotsView || !lastDots) { dots.hide(); return; }
+      // Révélation du Pol' quiz : les points vont dans les cases des réponses.
+      var reveal = dotsView === 'polquiz' && lastDots.phase === 'reveal';
+      var full = dotsView === 'results' || reveal;
+      var field = full
+        ? { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight }
+        : dotsField();
+      if (field.h < window.innerHeight * 0.16) { dots.hide(); return; }   // pas la place
+      dots.show({
+        data: lastDots,
+        field: field,
+        columns: dotsView === 'results' ? dotsColumns()
+          : reveal ? Array.prototype.map.call(pqRevealOptsEl.children, function (el) {
+            var b = el.getBoundingClientRect();
+            return { x: b.left, y: b.top, w: b.width, h: b.height };
+          })
+          : null,
+        refresh: drawDots
+      });
+    }
+
+    function fetchDots() {
+      if (!dots || !dotsView) return;
+      var view = dotsView;
+      var query = view === 'results' ? { want: 'results', statement: dotsStatement || '' } : {};
+      if (view === 'results' && !dotsStatement) { lastDots = null; drawDots(); return; }
+      App.pb.send('/api/projection-dots', { method: 'GET', query: query, requestKey: null })
+        .then(function (data) {
+          if (view !== dotsView) return;                       // réponse périmée
+          if ((data.mode === 'results') !== (view === 'results')) return;
+          if (view === 'results' && data.statement !== dotsStatement) return;
+          lastDots = data;
+          drawDots();
+        })
+        .catch(function (e) { console.warn('points indisponibles', e); });
+    }
+
+    function setDotsStatement(id) {
+      if (id === dotsStatement) return;
+      dotsStatement = id;
+      lastDots = null;
+      if (dotsView === 'results') fetchDots();
+    }
+
+    function setDotsView(view, side) {
+      document.body.classList.toggle('dots-top', !!dots && (view === 'stage' || view === 'polquiz') && !side);
+      document.body.classList.toggle('dots-side', !!dots && view === 'stage' && side);
+      var changed = view !== dotsView;
+      dotsView = view;
+      dotsSide = side;
+      if (changed) lastDots = null;
+      // Le DOM vient de bouger : on mesure la place libre après le rendu.
+      window.requestAnimationFrame(function () { drawDots(); fetchDots(); });
+    }
+
+    if (dots) {
+      setInterval(fetchDots, DOTS_POLL_MS);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawDots);
+    }
+
     App.onSession(function (s) {
       var showEntry = s.projection_view === 'entry';
       var showVote = s.projection_view === 'vote';
@@ -865,6 +1016,12 @@
 
       updateStageArt(s.stage);
       renderIslandThemes(s);
+
+      var dv = showEntry || showProp || showVote ? null
+        : showVote2 ? (SAND ? null : 'results')
+        : showPolquiz ? 'polquiz'
+        : 'stage';
+      setDotsView(dv, dv === 'stage' && (s.stage === 'accueil' || s.stage === 'cloture'));
 
       var v = VUES[s.stage];
       if (!v) return;              // stage inconnu : on garde l'écran précédent
