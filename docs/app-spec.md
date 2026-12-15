@@ -798,9 +798,10 @@ Quatre points où j'ai tranché — dites-moi si vous voulez l'inverse.
 - **La projection garde son dernier état** en cas de perte de connexion : ne
   jamais afficher une page blanche ou une erreur sur grand écran. Afficher les
   derniers chiffres connus.
-- **Export papier.** Un bouton régie qui imprime : la liste des îlots avec leurs
-  membres, et les énoncés validés. À déclencher à 20h00, avant le vote — c'est
-  le point où une panne coûterait le plus cher.
+- ~~**Export papier.**~~ Retiré de la régie le 15 déc. (à la demande de Paul) :
+  il n'y a plus de feuille imprimable des tablées et des énoncés. En cas de
+  panne, les QR codes de tablées (`tables-qr.html`) restent le seul support
+  papier.
 - **`localStorage` est fragile** : navigation privée, effacement, changement
   d'appareil = nouvelle identité. Acceptable sur 2h30. À savoir, pas à corriger.
 

@@ -70,23 +70,40 @@
     .ba-table th, .ba-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: right; }
     .ba-table th:first-child, .ba-table td:first-child { text-align: left; }
     .ba-table .delta { font-weight: 700; }
+    /* Tablées : une carte par table. Déplacer quelqu'un = deux touchers :
+       la personne, puis la tablée d'arrivée (le glisser-déposer se bat avec
+       le défilement sur un téléphone). */
+    .roster.tables { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
     .isl {
-      display: grid;
-      grid-template-columns: 5.5em 3em 1fr;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 15px;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 10px 12px; background: #fff;
+      transition: border-color .15s ease, background .15s ease, opacity .15s ease;
     }
-    .isl-n { font-weight: 600; }
-    .isl-count { font-variant-numeric: tabular-nums; }
-    .isl-members { display: flex; flex-wrap: wrap; gap: 4px; }
+    .isl-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 15px; }
+    .isl-n { font-weight: 700; }
+    .isl-theme { color: var(--ink-muted); font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .isl-count { font-variant-numeric: tabular-nums; font-weight: 700; margin-left: auto; }
+    .isl-members { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
     .isl-members button {
-      font-size: 12px;
-      padding: 2px 7px;
-      border-radius: 999px;
+      font-size: 14px; padding: 6px 12px; min-height: 40px;
+      border-radius: 999px; font-variant-numeric: tabular-nums;
     }
+    .isl-empty { color: var(--ink-muted); font-size: 13px; align-self: center; }
+    /* Une personne est choisie : chaque autre tablée devient une cible. */
+    .roster.moving .isl { cursor: pointer; border-style: dashed; border-color: var(--accent); }
+    .roster.moving .isl.is-origin { cursor: default; border-style: solid; border-color: var(--line); background: #FBF7F2; }
+    .roster.moving .isl:not(.is-origin):active { background: #F5E3DD; }
+    .isl.just-moved { animation: isl-flash .8s ease; }
+    @keyframes isl-flash { 30% { background: #F5E3DD; border-color: var(--accent); } }
+    .move-bar {
+      position: sticky; bottom: 12px; z-index: 35; margin-top: 12px;
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: var(--accent); color: #fff; border-radius: 14px; font-size: 15px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.18);
+    }
+    .move-bar[hidden] { display: none; }
+    .move-bar span { flex: 1; }
+    .move-bar button { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
     .unassigned { color: var(--warn); }
 
 
@@ -109,6 +126,11 @@
     .tag.rejected  { color: #fff; background: var(--ink-muted); border-color: var(--ink-muted); }
     .tag.modified  { color: #fff; background: var(--accent); border-color: var(--accent); }
     .prop-desc { font-size: 16px; margin: 6px 0; }
+    .on-screen { border: 2px solid var(--accent); }
+    .on-screen legend { color: var(--accent); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .on-screen .prop-row { margin-bottom: 0; border-color: var(--accent); }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: live-pulse 1.6s ease-in-out infinite; }
+    @keyframes live-pulse { 50% { opacity: .25; } }
     .prop-desc.is-error { color: var(--warn); font-size: 14px; }
     .prop-meta { font-size: 13px; color: var(--ink-muted); }
     .prop-final {
@@ -195,6 +217,7 @@
       display: flex; align-items: center; gap: 12px; max-width: 92vw;
       background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px;
       font-size: 15px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+      width: max-content;
     }
     .toast[hidden] { display: none; }
     .toast.error { background: var(--warn); }
@@ -208,7 +231,8 @@
     body.locked #console input,
     body.locked #console textarea,
     body.locked #console summary,
-    body.locked #console a { pointer-events: none; opacity: .4; }
+    body.locked #console a,
+    body.locked #console .isl { pointer-events: none; opacity: .4; }
     .topbar-actions { display: flex; gap: 8px; }
 
     /* ---- Téléphone : une colonne, gros boutons, onglets en bas ---- */
@@ -228,8 +252,9 @@
       fieldset { padding: 12px; }
       .grid button { flex: 1 1 45%; }
       .prop-actions button { flex: 1 1 45%; font-size: 15px; padding: 10px; }
-      .isl { grid-template-columns: 4.2em 2em 1fr; }
-      .isl-members button { min-height: 36px !important; font-size: 13px; padding: 4px 10px; }
+      .roster.tables { grid-template-columns: 1fr; }
+      .isl-members button { min-height: 44px !important; font-size: 15px; padding: 6px 14px; }
+      .move-bar { bottom: calc(76px + env(safe-area-inset-bottom)); }
       .topbar h1 { font-size: 28px; }
       /* L'édition d'une proposition prend tout l'écran : on y écrit au pouce. */
       .prop-edit {
@@ -242,51 +267,6 @@
     }
     .prop-edit-title { display: block; font-weight: 600; margin-bottom: 4px; }
 
-    /* ---- Export papier ----
-       À l'écran, #printable n'existe pas. À l'impression, il est le seul
-       contenu : on masque tout le reste plutôt que de mettre en forme la
-       console, qui n'a aucun sens sur une feuille. */
-    #printable { display: none; }
-
-    @media print {
-      body > *:not(#printable) { display: none !important; }
-      #printable { display: block; }
-
-      /* Le noir sur blanc s'imprime ; le corail coûte de l'encre et ne dit
-         rien de plus sur une feuille. */
-      #printable, #printable * { color: #000; background: #fff; }
-
-      .pr-head { border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 18px; }
-      /* line-height serré + capitale accentuée = accent rogné en haut de
-         page. Londrina reste pour le titre, mais avec de l'air au-dessus. */
-      .pr-head h1 { font-size: 20pt; margin: 0 0 4px; line-height: 1.25; padding-top: 2mm; }
-      .pr-when { font-size: 9pt; }
-
-      .pr-section { break-inside: auto; }
-      /* Les intertitres portent des chiffres — « (6) énoncés ». Dans la
-         police d'affichage, un 6 se lit G. Sur une feuille de travail
-         photocopiée, la lisibilité passe avant la marque. */
-      .pr-section h2 {
-        font-family: "Inter", system-ui, sans-serif;
-        font-weight: 700;
-        font-size: 13pt;
-        margin: 0 0 10px;
-      }
-
-      /* Une tablée ne doit jamais être coupée entre deux pages : on cherche une
-         table dans la salle, pas une ligne dans un tableau. */
-      .pr-isl { break-inside: avoid; margin-bottom: 12px; }
-      .pr-isl-h { font-weight: 700; font-size: 11pt; border-bottom: 1px solid #999; }
-      .pr-isl-m { font-size: 10pt; }
-
-      /* Les énoncés commencent sur une nouvelle feuille : ils circulent
-         séparément des listes de tables. */
-      .pr-statements { break-before: page; }
-      .pr-st { break-inside: avoid; margin-bottom: 10px; font-size: 11pt; }
-      .pr-st b { margin-right: 6px; }
-
-      .pr-empty { font-style: italic; }
-    }
   </style>
 </head>
 <body>
@@ -462,27 +442,24 @@
         </p>
 
         <p class="note" style="margin-top:14px">
-          Remplissage — <button id="refreshRoster" type="button">Rafraîchir</button>
+          Remplissage — touchez une personne, puis la tablée où l’envoyer.
+          <button id="refreshRoster" type="button">Rafraîchir</button>
         </p>
         <div id="roster" class="roster"></div>
+        <div class="move-bar" id="moveBar" hidden>
+          <span id="moveText"></span>
+          <button type="button" id="moveCancel">Annuler</button>
+        </div>
       </fieldset>
     </div>
 
     <div class="tab-panel" data-tab="propositions">
-      <fieldset>
-        <legend>Résumé IA du vote</legend>
-        <p class="note">
-          Demande à Claude un court résumé des propositions les plus consensuelles
-          et l'affiche en direct sur la projection, sous les résultats du vote.
-          Le texte envoyé au modèle est éditable sans redéploiement de code —
-          <code>server/pb_hooks/prompts/vote-summary.txt</code> sur le serveur.
-        </p>
-        <p class="note">
-          <button id="genSummary" type="button">Générer le résumé</button>
-          <button id="clearSummary" type="button" class="danger">Vider (masquer sur la projection)</button>
-          <span id="summaryStats"></span>
-        </p>
-        <p class="note" id="summaryPreview"></p>
+      <!-- Ce qui est à l'écran en ce moment (résultats épinglés, ou
+           proposition projetée) : en tête, pour la retoucher sans la chercher. -->
+      <fieldset id="onScreenBox" class="on-screen" hidden>
+        <legend><span class="live-dot" aria-hidden="true"></span>À l’écran maintenant</legend>
+        <p class="note" id="onScreenNote"></p>
+        <div id="propOnScreen"></div>
       </fieldset>
 
       <fieldset>
@@ -504,20 +481,6 @@
           <span id="suggestionStats"></span>
         </p>
         <div id="suggestionList"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Export papier</legend>
-        <p class="note">
-          Les tablées avec leurs membres, et les énoncés retenus. À sortir
-          <strong>vers 20h00, avant le vote</strong>&nbsp;: c'est le moment où une
-          panne coûterait le plus cher (spec §7). S'il n'y a pas d'imprimante,
-          « enregistrer en PDF » dans la boîte d'impression fait le même office.
-        </p>
-        <p class="note">
-          <button id="printExport" type="button">Préparer et imprimer</button>
-          <span id="exportStats"></span>
-        </p>
       </fieldset>
 
       <fieldset>
@@ -548,8 +511,6 @@
     <button type="button" id="toastAction" hidden></button>
   </div>
 
-  <!-- Rempli à la demande, invisible à l'écran, seul contenu imprimé. -->
-  <div id="printable" aria-hidden="true"></div>
 
   <script src="shared/pocketbase.umd.js"></script>
   <script src="shared/questions.js"></script>
@@ -783,33 +744,23 @@
       });
     }
 
-    // --- résumé IA du vote ---
-    var genSummaryBtn = document.getElementById('genSummary');
-    var clearSummaryBtn = document.getElementById('clearSummary');
-    var summaryStats = document.getElementById('summaryStats');
-    var summaryPreview = document.getElementById('summaryPreview');
-    genSummaryBtn.addEventListener('click', function () {
+    // --- résumé IA du vote (menu ⋯ de l'étape Résultats) ---
+    var summaryBusy = false;
+    function genSummary() {
+      if (summaryBusy) return;
+      summaryBusy = true;
       ok();
-      genSummaryBtn.disabled = true;
-      summaryStats.textContent = 'Génération en cours…';
+      toast('Résumé IA en cours…');
       R().send('/api/summarize-votes', { method: 'POST' })
-        .then(function () {
-          summaryStats.textContent = 'Résumé généré — visible sur la projection.';
-        })
-        .catch(function (e) {
-          summaryStats.textContent = '';
-          fail(e);
-        })
-        .then(function () {
-          genSummaryBtn.disabled = false;
-        });
-    });
-    clearSummaryBtn.addEventListener('click', function () {
+        .then(function () { toast('Résumé IA généré — visible sur la projection.'); })
+        .catch(fail)
+        .then(function () { summaryBusy = false; });
+    }
+    function clearSummary() {
       if (!window.confirm('Effacer le résumé IA (il disparaît de la projection) ?')) return;
       ok();
-      summaryStats.textContent = '';
       patch({ text_summary: '' }).catch(fail);
-    });
+    }
 
     // --- constat de synthèse par tablée (IA) ---
     var genSuggestionsBtn = document.getElementById('genSuggestions');
@@ -912,7 +863,7 @@
 
     /* Tablée 0 = « sans tablée ». Les tablées vides sont conservées dans le
      * regroupement : une table sans personne est une information, pas un
-     * trou à masquer. Partagé par la console et par l'export papier. */
+     * trou à masquer. */
     function groupByIsland(rows, count) {
       var byIsland = {};
       for (var i = 0; i <= count; i++) byIsland[i] = [];
@@ -924,21 +875,6 @@
       return byIsland;
     }
 
-    /* ---- Export papier (spec §7) ------------------------------------------
-     * Le filet de sécurité de la soirée. Si le wifi tombe à 20h30, cette
-     * feuille est la seule chose qui dise encore qui est à quelle table et
-     * quels énoncés partent au vote.
-     *
-     * On relit les données au moment de l'export plutôt que de réutiliser ce
-     * qui est à l'écran : la feuille sortie doit correspondre à l'instant où
-     * on appuie, et non à la dernière fois que la console s'est rafraîchie.
-     *
-     * Rien ici ne dit d'où vient un énoncé. `statements` ne porte pas de tablée
-     * (spec §1.4) et la feuille ne rapproche pas les deux listes — sinon
-     * l'anonymat tomberait sur une photocopie. */
-    var exportStats = document.getElementById('exportStats');
-    var printable = document.getElementById('printable');
-
     function el(tag, cls, text) {
       var e = document.createElement(tag);
       if (cls) e.className = cls;
@@ -946,95 +882,6 @@
       return e;
     }
 
-    function buildExport() {
-      var count = (App.session && App.session.islands_count) || 10;
-
-      return Promise.all([
-        R().collection('participants').getFullList({ sort: 'created', requestKey: null }),
-        R().collection('statements').getFullList({
-          filter: 'active = true', sort: 'created', requestKey: null
-        })
-      ]).then(function (r) {
-        var byIsland = groupByIsland(r[0], count);
-        var statements = r[1];
-
-        printable.textContent = '';
-
-        var head = el('div', 'pr-head');
-        head.appendChild(el('h1', null, 'Étonnamment d’accord'));
-        head.appendChild(el('div', 'pr-when',
-          'Édité le ' + new Date().toLocaleString('fr-FR')));
-        printable.appendChild(head);
-
-        // --- tablées ---
-        var isl = el('div', 'pr-section');
-        isl.appendChild(el('h2', null, 'Tablées'));
-
-        Object.keys(byIsland).map(Number).sort(function (a, b) { return a - b; })
-          .forEach(function (n) {
-            var members = byIsland[n];
-            if (n === 0 && !members.length) return;
-
-            var box = el('div', 'pr-isl');
-            var title = (n === 0 ? 'Sans tablée' : 'Tablée ' + window.islandLabel(n) +
-              (window.islandTheme(n) ? ' · ' + window.islandTheme(n) : ''));
-
-            // Une tablée vide reste listée — savoir qu'une table est vide fait
-            // partie de ce qu'on lit sur cette feuille — mais tient sur une
-            // ligne, sans « 0 personne » suivi de « personne ».
-            box.appendChild(el('div', 'pr-isl-h', members.length
-              ? title + ' — ' + members.length + ' personne'
-                + (members.length > 1 ? 's' : '')
-              : title + ' — vide'));
-
-            if (members.length) {
-              box.appendChild(el('div', 'pr-isl-m', members.map(function (m) {
-                return shortName(m.username);
-              }).join(' · ')));
-            }
-
-            isl.appendChild(box);
-          });
-        printable.appendChild(isl);
-
-        // --- énoncés ---
-        var st = el('div', 'pr-section pr-statements');
-        st.appendChild(el('h2', null,
-          'Énoncés soumis au vote (' + statements.length + ')'));
-
-        if (!statements.length) {
-          st.appendChild(el('div', 'pr-empty',
-            'Aucun énoncé actif. Rien ne partira au vote en l’état.'));
-        } else {
-          statements.forEach(function (x, i) {
-            var row = el('div', 'pr-st');
-            // L'espace est écrit en toutes lettres et non laissé à la marge
-            // CSS : à la photocopie, c'est la mise en forme qui saute en
-            // premier, jamais le texte.
-            row.appendChild(el('b', null, (i + 1) + '.'));
-            row.appendChild(document.createTextNode(' ' + x.text));
-            st.appendChild(row);
-          });
-        }
-        printable.appendChild(st);
-
-        var people = r[0].length;
-        exportStats.textContent = people + ' participant' + (people > 1 ? 's' : '')
-          + ', ' + statements.length + ' énoncé' + (statements.length > 1 ? 's' : '');
-        return { people: people, statements: statements.length };
-      });
-    }
-
-    document.getElementById('printExport').addEventListener('click', function () {
-      ok();
-      exportStats.textContent = 'préparation…';
-      buildExport()
-        .then(function () { window.print(); })
-        .catch(function (e) {
-          exportStats.textContent = '';
-          fail(e);
-        });
-    });
 
     /* Compteur des questionnaires de clôture. `feedback` n'est lisible que par
      * la régie (spec §4), donc ce chiffre n'existe nulle part ailleurs. On ne
@@ -1188,57 +1035,122 @@
       return u.length > 8 ? u.slice(-4) : u;
     }
 
+    rosterEl.classList.add('tables');
+    var moveBar = document.getElementById('moveBar');
+    var moveText = document.getElementById('moveText');
+    var rosterRows = [];
+    var movingId = null;           // personne choisie, en attente d'une tablée
+    var flash = { island: null, until: 0 };   // tablée qui vient de recevoir quelqu'un
+
+    function islandName(isl) {
+      return isl === 0 ? 'sans tablée' : 'tablée ' + window.islandLabel(isl);
+    }
+
     function loadRoster() {
-      var count = App.session ? App.session.islands_count : 10;
       return R().collection('participants')
         .getFullList({ sort: 'created', requestKey: null })
         .then(function (rows) {
-          var byIsland = groupByIsland(rows, count);
-
-          rosterEl.textContent = '';
-          Object.keys(byIsland).map(Number).sort(function (a, b) { return a - b; })
-            .forEach(function (isl) {
-              var members = byIsland[isl];
-              if (isl === 0 && !members.length) return;
-
-              var row = document.createElement('div');
-              row.className = 'isl';
-
-              var n = document.createElement('span');
-              n.className = 'isl-n' + (isl === 0 ? ' unassigned' : '');
-              n.textContent = isl === 0 ? 'sans tablée' : 'tablée ' + window.islandLabel(isl) +
-                (window.islandTheme(isl) ? ' · ' + window.islandTheme(isl) : '');
-
-              var c = document.createElement('span');
-              c.className = 'isl-count';
-              c.textContent = members.length;
-
-              var list = document.createElement('div');
-              list.className = 'isl-members';
-              members.forEach(function (m) {
-                var b = document.createElement('button');
-                b.type = 'button';
-                b.textContent = shortName(m.username);
-                b.title = 'Déplacer ' + m.username;
-                b.addEventListener('click', function () {
-                  var target = prompt('Déplacer ' + m.username + ' vers quelle tablée ? (ex. 3B ; 0 = aucun)', window.islandLabel(m.island));
-                  if (target === null) return;
-                  var num = window.islandFromLabel(target);
-                  if (isNaN(num) || num < 0) return fail('numéro de tablée invalide');
-                  ok();
-                  R().collection('participants').update(m.id, { island: num })
-                    .then(loadRoster)
-                    .catch(fail);
-                });
-                list.appendChild(b);
-              });
-
-              row.appendChild(n); row.appendChild(c); row.appendChild(list);
-              rosterEl.appendChild(row);
-            });
+          rosterRows = rows;
+          renderRoster();
         })
         .catch(fail);
     }
+
+    function findPerson(id) {
+      for (var i = 0; i < rosterRows.length; i++) if (rosterRows[i].id === id) return rosterRows[i];
+      return null;
+    }
+
+    function setMoving(id) {
+      movingId = id;
+      renderRoster();
+    }
+
+    function moveTo(isl) {
+      var m = findPerson(movingId);
+      movingId = null;
+      if (!m || (m.island || 0) === isl) { renderRoster(); return; }
+      var from = m.island || 0;
+      // Tout de suite à l'écran ; l'écriture suit. En cas d'échec, on relit.
+      m.island = isl;
+      flash = { island: isl, until: Date.now() + 900 };
+      renderRoster();
+      ok();
+      if (window.navigator.vibrate) window.navigator.vibrate(20);
+      R().collection('participants').update(m.id, { island: isl })
+        .then(function () {
+          toast(shortName(m.username) + ' → ' + islandName(isl), {
+            action: 'Annuler',
+            onAction: function () {
+              m.island = from;
+              flash = { island: from, until: Date.now() + 900 };
+              renderRoster();
+              R().collection('participants').update(m.id, { island: from }).catch(function (e) { fail(e); loadRoster(); });
+            }
+          });
+        })
+        .catch(function (e) { fail(e); loadRoster(); });
+    }
+
+    function renderRoster() {
+      var count = App.session ? App.session.islands_count : 10;
+      var moving = movingId ? findPerson(movingId) : null;
+      if (!moving) movingId = null;
+      var origin = moving ? (moving.island || 0) : null;
+      var byIsland = groupByIsland(rosterRows, count);
+
+      rosterEl.classList.toggle('moving', !!moving);
+      moveBar.hidden = !moving;
+      if (moving) {
+        moveText.textContent = 'Déplacer ' + shortName(moving.username) + ' (' + islandName(origin) +
+          ') → touchez la tablée d’arrivée';
+      }
+
+      rosterEl.textContent = '';
+      Object.keys(byIsland).map(Number).sort(function (a, b) {
+        return (a === 0) - (b === 0) || a - b;       // « sans tablée » en dernier
+      }).forEach(function (isl) {
+        var members = byIsland[isl];
+        // « Sans tablée » n'apparaît que s'il y a du monde, ou comme cible.
+        if (isl === 0 && !members.length && !moving) return;
+
+        var card = el('div', 'isl' + (moving && isl === origin ? ' is-origin' : '') +
+          (isl === flash.island && Date.now() < flash.until ? ' just-moved' : ''));
+        var head = el('div', 'isl-head');
+        head.appendChild(el('span', 'isl-n' + (isl === 0 ? ' unassigned' : ''),
+          isl === 0 ? 'Sans tablée' : window.islandLabel(isl)));
+        head.appendChild(el('span', 'isl-theme', isl === 0 ? '' : (window.islandTheme(isl) || '')));
+        head.appendChild(el('span', 'isl-count', String(members.length)));
+        card.appendChild(head);
+
+        var list = el('div', 'isl-members');
+        if (!members.length) list.appendChild(el('span', 'isl-empty', moving ? 'toucher pour y envoyer' : 'vide'));
+        members.forEach(function (m) {
+          var b = el('button', null, shortName(m.username));
+          b.type = 'button';
+          b.title = m.username;
+          b.setAttribute('aria-pressed', String(m.id === movingId));
+          b.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (!moving) { setMoving(m.id); return; }
+            if (m.id === movingId) { setMoving(null); return; }   // second toucher : on relâche
+            // Une autre personne de la même tablée : on change de choix ;
+            // d'une autre tablée : c'est cette tablée qui est visée.
+            if ((m.island || 0) === origin) setMoving(m.id);
+            else moveTo(m.island || 0);
+          });
+          list.appendChild(b);
+        });
+        card.appendChild(list);
+
+        card.addEventListener('click', function () {
+          if (moving && isl !== origin) moveTo(isl);
+        });
+        rosterEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('moveCancel').addEventListener('click', function () { setMoving(null); });
 
     document.getElementById('refreshRoster').addEventListener('click', function () {
       ok(); loadRoster();
@@ -1312,137 +1224,186 @@
     }
     function syncProjectButtons() {
       var cur = projectedId();
-      propListEl.querySelectorAll('[data-projprop]').forEach(function (b) {
+      propPanel.querySelectorAll('[data-projprop]').forEach(function (b) {
         var on = b.dataset.projprop === cur;
         b.setAttribute('aria-pressed', String(on));
         b.textContent = on ? 'Retirer de l’écran' : 'Projeter à l’écran';
       });
     }
 
+    var propPanel = document.querySelector('.tab-panel[data-tab="propositions"]');
+    var onScreenBox = document.getElementById('onScreenBox');
+    var onScreenNote = document.getElementById('onScreenNote');
+    var propOnScreenEl = document.getElementById('propOnScreen');
+    var propRows = null;          // dernière lecture, pour redessiner sans relire
+    var lastOnScreenKey = null;
+
+    /* La proposition à l'écran : celle dont l'énoncé est épinglé aux
+     * Résultats, ou celle projetée avec « Projeter à l'écran ». */
+    function onScreenInfo() {
+      var s = App.session;
+      if (!s) return null;
+      if (s.stage === 'resultats' && s.projection_view === 'vote' && s.projection_statement) {
+        return { statement: s.projection_statement, note: 'Résultats de cet énoncé projetés — le vote reste ' + (s.vote_open ? 'ouvert.' : 'fermé.') };
+      }
+      var pp = s.projection_proposition;
+      if (s.projection_view === 'proposition' && pp && pp.id) {
+        return { id: pp.id, note: 'Proposition projetée seule (sans résultats).' };
+      }
+      return null;
+    }
+    function onScreenKey() {
+      var i = onScreenInfo();
+      return i ? (i.statement || '') + '|' + (i.id || '') : '';
+    }
+
     function loadProps() {
       return R().collection('propositions')
         .getFullList({ sort: 'island,created', requestKey: null })
         .then(function (rows) {
-          propListEl.textContent = '';
-
-          var counts = { draft: 0, validated: 0, rejected: 0 };
-          rows.forEach(function (p) { counts[p.status] = (counts[p.status] || 0) + 1; });
-          var modifiedCount = rows.filter(function (p) { return p.modified; }).length;
-          propStats.textContent = rows.length + ' proposition(s) — ' +
-            counts.draft + ' en attente, ' + counts.validated + ' retenue(s), ' +
-            counts.rejected + ' écartée(s), ' + modifiedCount + ' modifiée(s) par la régie';
-
-          rows.forEach(function (p) {
-            var row = document.createElement('div');
-            row.className = 'prop-row';
-
-            var head = document.createElement('div');
-            head.className = 'prop-head';
-            var tag = document.createElement('span');
-            tag.className = 'tag ' + p.status;
-            tag.textContent = p.status;
-            var isl = document.createElement('strong');
-            isl.textContent = 'Tablée ' + window.islandLabel(p.island) +
-              (window.islandTheme(p.island) ? ' · ' + window.islandTheme(p.island) : '');
-            head.appendChild(isl); head.appendChild(tag);
-            if (p.modified) {
-              var mtag = document.createElement('span');
-              mtag.className = 'tag modified';
-              mtag.textContent = 'modifié';
-              head.appendChild(mtag);
-            }
-
-            var desc = document.createElement('div');
-            desc.className = 'prop-desc';
-            desc.textContent = p.description || '(vide)';
-
-            var meta = document.createElement('div');
-            meta.className = 'prop-meta';
-            meta.textContent = 'Problème : ' + (p.problem || '—');
-
-            row.appendChild(head); row.appendChild(desc); row.appendChild(meta);
-
-            if (p.modified) {
-              var finalBlock = document.createElement('div');
-              finalBlock.className = 'prop-final';
-              var finalTitle = document.createElement('strong');
-              finalTitle.textContent = 'Version finale (régie), envoyée au vote';
-              var finalDesc = document.createElement('div');
-              finalDesc.textContent = p.description_final || '(vide)';
-              finalBlock.appendChild(finalTitle);
-              finalBlock.appendChild(finalDesc);
-              row.appendChild(finalBlock);
-            }
-
-            var actions = document.createElement('div');
-            actions.className = 'prop-actions';
-
-            if (p.status === 'draft') {
-              var vb = document.createElement('button');
-              vb.type = 'button';
-              vb.textContent = 'Valider → énoncé';
-              vb.addEventListener('click', function () { validate(p, vb); });
-
-              var rb = document.createElement('button');
-              rb.type = 'button';
-              rb.textContent = 'Écarter';
-              rb.addEventListener('click', function () {
-                ok();
-                R().collection('propositions').update(p.id, { status: 'rejected' })
-                  .then(loadProps).catch(fail);
-              });
-
-              actions.appendChild(vb); actions.appendChild(rb);
-            } else {
-              var ub = document.createElement('button');
-              ub.type = 'button';
-              ub.textContent = 'Remettre en attente';
-              ub.addEventListener('click', function () {
-                ok();
-                R().collection('propositions').update(p.id, { status: 'draft' })
-                  .then(function () { return syncProjectedText(p, effectiveText(p), ''); })
-                  .then(loadProps).catch(fail);
-              });
-              actions.appendChild(ub);
-            }
-
-            if (p.status !== 'rejected') {
-              var pjb = document.createElement('button');
-              pjb.type = 'button';
-              pjb.dataset.projprop = p.id;
-              pjb.textContent = 'Projeter à l’écran';
-              pjb.addEventListener('click', function () { toggleProjectProp(p); });
-              actions.appendChild(pjb);
-            }
-
-            var eb = document.createElement('button');
-            eb.type = 'button';
-            eb.textContent = propEditOpen[p.id] ? 'Fermer l’édition' : 'Modifier';
-            eb.addEventListener('click', function () {
-              propEditOpen[p.id] = !propEditOpen[p.id];
-              loadProps();
-            });
-            actions.appendChild(eb);
-
-            if (p.modified) {
-              var revertBtn = document.createElement('button');
-              revertBtn.type = 'button';
-              revertBtn.textContent = 'Revenir à la version initiale';
-              revertBtn.addEventListener('click', function () { revertEdit(p, revertBtn); });
-              actions.appendChild(revertBtn);
-            }
-
-            row.appendChild(actions);
-
-            if (propEditOpen[p.id]) {
-              row.appendChild(buildEditBox(p));
-            }
-
-            propListEl.appendChild(row);
-          });
-          syncProjectButtons();
+          propRows = rows;
+          renderProps();
         })
         .catch(fail);
+    }
+
+    function renderProps() {
+      var rows = propRows || [];
+      lastOnScreenKey = onScreenKey();
+      var info = onScreenInfo();
+      var shown = null;
+      rows.forEach(function (p) {
+        if (info && ((info.statement && p.statement === info.statement) || (info.id && p.id === info.id))) shown = p;
+      });
+      propOnScreenEl.textContent = '';
+      onScreenBox.hidden = !shown;
+      if (shown) {
+        onScreenNote.textContent = info.note;
+        propOnScreenEl.appendChild(buildPropRow(shown));
+      }
+
+      propListEl.textContent = '';
+      var counts = { draft: 0, validated: 0, rejected: 0 };
+      rows.forEach(function (p) { counts[p.status] = (counts[p.status] || 0) + 1; });
+      var modifiedCount = rows.filter(function (p) { return p.modified; }).length;
+      propStats.textContent = rows.length + ' proposition(s) — ' +
+        counts.draft + ' en attente, ' + counts.validated + ' retenue(s), ' +
+        counts.rejected + ' écartée(s), ' + modifiedCount + ' modifiée(s) par la régie';
+
+      rows.forEach(function (p) {
+        if (p === shown) return;              // déjà en tête
+        propListEl.appendChild(buildPropRow(p));
+      });
+      syncProjectButtons();
+    }
+
+    function buildPropRow(p) {
+      var row = document.createElement('div');
+      row.className = 'prop-row';
+
+      var head = document.createElement('div');
+      head.className = 'prop-head';
+      var tag = document.createElement('span');
+      tag.className = 'tag ' + p.status;
+      tag.textContent = p.status;
+      var isl = document.createElement('strong');
+      isl.textContent = 'Tablée ' + window.islandLabel(p.island) +
+        (window.islandTheme(p.island) ? ' · ' + window.islandTheme(p.island) : '');
+      head.appendChild(isl); head.appendChild(tag);
+      if (p.modified) {
+        var mtag = document.createElement('span');
+        mtag.className = 'tag modified';
+        mtag.textContent = 'modifié';
+        head.appendChild(mtag);
+      }
+
+      var desc = document.createElement('div');
+      desc.className = 'prop-desc';
+      desc.textContent = p.description || '(vide)';
+
+      var meta = document.createElement('div');
+      meta.className = 'prop-meta';
+      meta.textContent = 'Problème : ' + (p.problem || '—');
+
+      row.appendChild(head); row.appendChild(desc); row.appendChild(meta);
+
+      if (p.modified) {
+        var finalBlock = document.createElement('div');
+        finalBlock.className = 'prop-final';
+        var finalTitle = document.createElement('strong');
+        finalTitle.textContent = 'Version finale (régie), envoyée au vote';
+        var finalDesc = document.createElement('div');
+        finalDesc.textContent = p.description_final || '(vide)';
+        finalBlock.appendChild(finalTitle);
+        finalBlock.appendChild(finalDesc);
+        row.appendChild(finalBlock);
+      }
+
+      var actions = document.createElement('div');
+      actions.className = 'prop-actions';
+
+      if (p.status === 'draft') {
+        var vb = document.createElement('button');
+        vb.type = 'button';
+        vb.textContent = 'Valider → énoncé';
+        vb.addEventListener('click', function () { validate(p, vb); });
+
+        var rb = document.createElement('button');
+        rb.type = 'button';
+        rb.textContent = 'Écarter';
+        rb.addEventListener('click', function () {
+          ok();
+          R().collection('propositions').update(p.id, { status: 'rejected' })
+            .then(loadProps).catch(fail);
+        });
+
+        actions.appendChild(vb); actions.appendChild(rb);
+      } else {
+        var ub = document.createElement('button');
+        ub.type = 'button';
+        ub.textContent = 'Remettre en attente';
+        ub.addEventListener('click', function () {
+          ok();
+          R().collection('propositions').update(p.id, { status: 'draft' })
+            .then(function () { return syncProjectedText(p, effectiveText(p), ''); })
+            .then(loadProps).catch(fail);
+        });
+        actions.appendChild(ub);
+      }
+
+      if (p.status !== 'rejected') {
+        var pjb = document.createElement('button');
+        pjb.type = 'button';
+        pjb.dataset.projprop = p.id;
+        pjb.textContent = 'Projeter à l’écran';
+        pjb.addEventListener('click', function () { toggleProjectProp(p); });
+        actions.appendChild(pjb);
+      }
+
+      var eb = document.createElement('button');
+      eb.type = 'button';
+      eb.textContent = propEditOpen[p.id] ? 'Fermer l’édition' : 'Modifier';
+      eb.addEventListener('click', function () {
+        propEditOpen[p.id] = !propEditOpen[p.id];
+        renderProps();
+      });
+      actions.appendChild(eb);
+
+      if (p.modified) {
+        var revertBtn = document.createElement('button');
+        revertBtn.type = 'button';
+        revertBtn.textContent = 'Revenir à la version initiale';
+        revertBtn.addEventListener('click', function () { revertEdit(p, revertBtn); });
+        actions.appendChild(revertBtn);
+      }
+
+      row.appendChild(actions);
+
+      if (propEditOpen[p.id]) {
+        row.appendChild(buildEditBox(p));
+      }
+
+      return row;
     }
 
     /* Mêmes règles que la saisie participant (index.html) : 300 mots par champ,
@@ -1787,8 +1748,9 @@
       // Ne pas écraser ce que le facilitateur est en train de taper.
       if (document.activeElement !== islandsEl) islandsEl.value = s.islands_count;
 
-      summaryPreview.textContent = s.text_summary || '';
       syncProjectButtons();
+      // Ce qui est à l'écran a changé : la carte du haut suit.
+      if (propRows && onScreenKey() !== lastOnScreenKey) renderProps();
 
       // Le nombre de tablées a changé (cette régie ou l'autre) : le remplissage
       // se redessine tout seul, sans attendre « Rafraîchir ».
@@ -2331,17 +2293,14 @@
         ctxLine('Vote', s.vote_open ? 'ouvert — les points bougent en direct' : 'fermé');
         ctxLine('Résumé IA', s.text_summary ? 'affiché' : 'pas encore');
         dockMore([
-          { label: s.text_summary ? 'Régénérer le résumé IA' : 'Générer le résumé IA', fn: function () {
-            toast('Résumé IA en cours…');
-            genSummaryBtn.click();
-          } },
+          { label: s.text_summary ? 'Régénérer le résumé IA' : 'Générer le résumé IA', fn: genSummary },
           { label: 'Revenir au premier énoncé', fn: pageFirst },
           s.vote_open
             ? { label: 'Fermer le vote', cls: 'danger', fn: function () {
               if (window.confirm('Fermer le vote ? Les téléphones ne pourront plus voter.')) patch({ vote_open: false }).catch(fail);
             } }
             : { label: 'Rouvrir le vote', fn: function () { patch({ vote_open: true }).catch(fail); } },
-          { label: 'Masquer le résumé', cls: 'danger', fn: function () { clearSummaryBtn.click(); } }
+          { label: 'Masquer le résumé', cls: 'danger', fn: clearSummary }
         ]);
       }
 
