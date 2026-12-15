@@ -506,7 +506,7 @@ Le mode suit `session.stage` :
 | `polquiz` | `polquiz` | question : la tablée a répondu ou non ; révélation : la case de la réponse choisie par la tablée |
 | `propositions` | `props` | l'état de la tablée : écrit (dernière modif. < 30 s), en pause, pas commencé, retenue ; cercle en pointillé = 2e proposition |
 | `vote` | `vote` | nombre d'énoncés votés : 0, 1, 2, 3, 4 et +, toutes |
-| `projection_view = 'vote'` | `results` (`?want=results&statement=`) | la réponse à cet énoncé (5 colonnes) — remplace la courbe de sable, qui reste sur `?viz=sable` |
+| `projection_view = 'vote'` | `results` (`?want=results&statement=`) | la réponse à cet énoncé (5 colonnes) — remplace la courbe de sable, qui reste sur `?viz=sable`. Depuis le 15 déc., chaque vote y est une poignée de 14 à 32 grains (nombre tiré de la clé, stable) : ils tombent du ciel sans rebond, et glissent grain par grain vers une autre colonne quand l'avis change |
 
 Anonymat : aucun identifiant ne sort. Chaque point porte une clé hachée avec
 un sel tiré au démarrage et le mode (et l'énoncé en `results`) : on ne peut

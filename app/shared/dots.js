@@ -14,7 +14,10 @@
  *            arrêtée depuis 30 s se pose, un cercle en pointillé dit qu'elle a
  *            entamé une 2e proposition, le ciel dit « retenue par la régie »
  *   vote     une colonne par nombre d'énoncés votés : 1, 2, 3… toutes
- *   results  un énoncé : chaque votant tombe dans la colonne de sa réponse
+ *   results  un énoncé : chaque vote est une poignée de 14 à 32 grains de
+ *            sable qui tombent du ciel dans la colonne de la réponse, sans
+ *            rebond ; un avis qui change glisse, grain après grain, vers sa
+ *            nouvelle colonne (moteur « sable » à part, voir sandLayout)
  *
  * Les données viennent de GET /api/projection-dots (server/pb_hooks/
  * projection-dots.pb.js), qui ne donne jamais d'identifiant : la clé d'un
@@ -529,30 +532,268 @@
         });
         if (S) labels.push({ text: 'propositions votées →', x: B.x + B.w, y: B.y + B.h + lblSize * 2.9, size: lblSize * 0.85, font: FONT_TEXT, weight: 400, color: C.muted, align: 'right' });
         return null;
-      },
-
-      results: function (data, F, T, cols) {
-        var lists = [[], [], [], [], []];
-        data.dots.forEach(function (d) {
-          var i = VOTE_INDEX[d.v];
-          if (i !== undefined) lists[i].push(d.k);
-        });
-        if (!cols || cols.length !== 5) return null;
-        var max = 0;
-        lists.forEach(function (l) { max = Math.max(max, l.length); });
-        var rects = cols.map(function (c) { return { x: c.x + c.w * 0.08, y: c.y, w: c.w * 0.84, h: c.h }; });
-        var r = fitColumns(max, rects[0].w, rects[0].h, vh(3.4));
-        lists.forEach(function (keys, i) {
-          stack(keys, rects[i], r, function (k, x, y) {
-            T[k] = { x: x, y: y, r: r, color: VOTE_COLORS[i], group: 'v' + i };
-          });
-        });
-        return function (k) {   // le vote tombe, comme le sable d'avant
-          var t = T[k];
-          return { x: t.x, y: -20 - hash(k + 'f') * H * 0.5 };
-        };
       }
     };
+
+    /* ---- Résultats : du sable ---------------------------------------------
+     * Moteur à part, réservé à « results » (la vue Vote de la projection et
+     * son aperçu dans la régie). Chaque vote = une poignée de 14 à 32 grains
+     * (nombre tiré de la clé du votant : stable d'une relecture à l'autre).
+     *
+     *  - arrivée : les grains tombent du ciel, accélérés par la gravité, et
+     *    s'arrêtent net à leur place dans le tas — pas de rebond. Le bas du
+     *    tas tombe d'abord, pour que rien ne se pose en l'air ;
+     *  - avis qui change : les grains du votant quittent l'ancien tas un par
+     *    un, par le haut, glissent en arc bas vers la nouvelle colonne et s'y
+     *    posent ; ceux restés au-dessus du trou se tassent par gravité ;
+     *  - autre énoncé : l'ancien sable s'écoule par le bas, le nouveau tombe.
+     *
+     * Les positions dans le tas : un pavage hexagonal serré, rangée par
+     * rangée depuis le fond, l'ordre des cases mélangé dans chaque rangée pour
+     * que le haut du tas reste irrégulier. Un grain arrivé après les autres va
+     * en haut de sa colonne. */
+    var SAND_MIN = 14, SAND_SPAN = 19;           // 14 à 32 grains par vote
+    var grains = Object.create(null);           // id -> grain
+    var sandCols = [[], [], [], [], []];         // ids par colonne, du fond vers le haut
+    var sandVoter = Object.create(null);         // clé du votant -> colonne
+    var sandStatement = null;
+    var sandR = 3;
+    var sandPalette = VOTE_COLORS.map(function (c) {
+      // Quatre nuances par couleur : du sable, pas des pastilles.
+      return [mix(c, '#000000', 0.10), c, mix(c, '#FFFFFF', 0.12), mix(c, '#FFFFFF', 0.24)];
+    });
+    var sandLast = 0;
+
+    function grainCount(k) { return SAND_MIN + Math.floor(hash(k + 'n') * SAND_SPAN * 0.9999); }
+    function sandGravity() { return H * 2.4; }   // px/s² : ~1 s pour traverser l'écran
+
+    function sandDrain(g, now, delay) {
+      g.mode = 'drain';
+      g.at = now + delay;
+      g.vy = Math.max(0, g.vy || 0);
+    }
+
+    function sandDrainAll(now) {
+      Object.keys(grains).forEach(function (id) {
+        var g = grains[id];
+        if (g.mode !== 'drain') sandDrain(g, now, hash(id + 'd') * 500);
+      });
+      sandCols = [[], [], [], [], []];
+      sandVoter = Object.create(null);
+    }
+
+    var SAND_SPACING = 0.96;                    // grains presque jointifs
+
+    // Plus grand grain qui fait tenir la colonne la plus pleine.
+    function sandFit(maxN, w, h, maxR) {
+      var lo = 0.6, hi = Math.max(0.8, maxR);
+      for (var it = 0; it < 22; it++) {
+        var r = (lo + hi) / 2, d = 2 * r * SAND_SPACING;
+        var per = Math.max(1, Math.floor((w - d / 2) / d));
+        var rows = Math.ceil(Math.max(1, maxN) / per);
+        if ((rows - 1) * d * 0.866 + 2 * r <= h) lo = r; else hi = r;
+      }
+      return lo;
+    }
+
+    function sandPack(ids, rect, r) {
+      var d = 2 * r * SAND_SPACING;
+      var per = Math.max(1, Math.floor((rect.w - d / 2) / d));
+      var stride = [7, 11, 13, 17, 19, 23].filter(function (p) { return per % p !== 0; })[0] || 1;
+      var x0 = rect.x + (rect.w - per * d) / 2;
+      ids.forEach(function (id, n) {
+        var g = grains[id];
+        var row = Math.floor(n / per), slot = n % per;
+        var cell = per > 1 ? (slot * stride + row * 5) % per : 0;
+        g.tx = x0 + cell * d + d / 2 + (row % 2 ? d / 4 : -d / 4) + (hash(id + 'x') - 0.5) * r * 0.5;
+        g.ty = rect.y + rect.h - r - row * d * 0.866 + (hash(id + 'y') - 0.5) * r * 0.3;
+        g.n = n;
+      });
+    }
+
+    function sandLayout(data, cols) {
+      var now = performance.now();
+      if (!cols || cols.length !== 5) { sandDrainAll(now); return; }
+      var stmt = data.statement || '';
+      var fresh = stmt !== sandStatement;
+      if (fresh) { sandDrainAll(now); sandStatement = stmt; }
+
+      var want = Object.create(null);
+      (data.dots || []).forEach(function (d) {
+        var i = VOTE_INDEX[d.v];
+        if (i !== undefined) want[d.k] = i;
+      });
+
+      function idsOf(k) {
+        var out = [];
+        for (var i = 0, n = grainCount(k); i < n; i++) out.push(k + '#' + i);
+        return out;
+      }
+      function pull(col, ids) {
+        var drop = Object.create(null);
+        ids.forEach(function (id) { drop[id] = true; });
+        sandCols[col] = sandCols[col].filter(function (id) { return !drop[id]; });
+      }
+
+      // Votes retirés (« passer », ou vote supprimé) : le sable s'écoule.
+      Object.keys(sandVoter).forEach(function (k) {
+        if (want[k] !== undefined) return;
+        var ids = idsOf(k);
+        pull(sandVoter[k], ids);
+        ids.forEach(function (id) { if (grains[id]) sandDrain(grains[id], now, hash(id + 'd') * 400); });
+        delete sandVoter[k];
+      });
+
+      // Avis qui changent : départ par le haut de l'ancien tas, un grain après l'autre.
+      var arrivals = [[], [], [], [], []];
+      Object.keys(want).forEach(function (k) {
+        var c = want[k], old = sandVoter[k];
+        if (old === undefined || old === c) return;
+        var ids = idsOf(k);
+        pull(old, ids);
+        ids.sort(function (a, b) { return grains[a].y - grains[b].y; });
+        ids.forEach(function (id, i) {
+          var g = grains[id];
+          g.mode = 'hold';
+          g.at = now + i * 55 + hash(id + 's') * 60;
+          g.toCol = c;
+        });
+        arrivals[c] = arrivals[c].concat(ids);
+        sandVoter[k] = c;
+      });
+
+      // Nouveaux votes : des grains au-dessus de l'écran.
+      var born = [[], [], [], [], []];
+      Object.keys(want).forEach(function (k) {
+        if (sandVoter[k] !== undefined) return;
+        var c = want[k];
+        idsOf(k).forEach(function (id) {
+          grains[id] = {
+            id: id, col: c, from: c, x: 0, y: 0, vy: 0, tx: 0, ty: 0, n: 0,
+            size: 0.78 + hash(id + 'r') * 0.4, shade: Math.floor(hash(id + 'c') * 4 * 0.9999),
+            mode: 'sky', at: 0
+          };
+          born[c].push(id);
+        });
+        sandVoter[k] = c;
+      });
+      born.forEach(function (ids, c) {
+        // Premier affichage : les votants se mêlent dans le tas. Ensuite, un
+        // nouveau vote se pose en haut, d'un seul tenant.
+        if (fresh) ids.sort(function (a, b) { return hash(a + 'o') - hash(b + 'o'); });
+        sandCols[c] = sandCols[c].concat(ids);
+      });
+      arrivals.forEach(function (ids, c) { sandCols[c] = sandCols[c].concat(ids); });
+
+      // Géométrie : un même grain pour toutes les colonnes.
+      var rects = cols.map(function (c) { return { x: c.x + c.w * 0.06, y: c.y, w: c.w * 0.88, h: c.h }; });
+      var max = 0;
+      sandCols.forEach(function (l) { max = Math.max(max, l.length); });
+      sandR = sandFit(max, rects[0].w, rects[0].h * 0.96, vh(0.7));
+      sandCols.forEach(function (ids, c) { sandPack(ids, rects[c], sandR); });
+
+      // Départs dans le ciel : le bas du tas tombe d'abord.
+      born.forEach(function (ids, c) {
+        var len = sandCols[c].length || 1;
+        ids.forEach(function (id, i) {
+          var g = grains[id];
+          g.x = g.tx + (hash(id + 'h') - 0.5) * sandR * 6;
+          g.y = -sandR * 2 - hash(id + 'v') * H * 0.12;
+          g.at = fresh
+            ? now + (g.n / len) * 2400 + hash(id + 'w') * 300
+            : now + i * 28 + hash(id + 'w') * 80;
+        });
+      });
+
+      if (!running && visible) { running = true; global.requestAnimationFrame(frame); }
+    }
+
+    function sandStep(now) {
+      var dt = Math.min(0.05, Math.max(0, (now - (sandLast || now)) / 1000));
+      sandLast = now;
+      var G = sandGravity(), vmax = H * 1.6;
+      var ids = Object.keys(grains);
+      if (!ids.length) return;
+      var batches = Object.create(null);
+      function put(color, g) { (batches[color] = batches[color] || []).push(g); }
+
+      ids.forEach(function (id) {
+        var g = grains[id];
+        if (g.mode === 'sky' || g.mode === 'fall') {
+          if (now < g.at) return;                       // pas encore lâché
+          g.mode = 'fall';
+          g.vy = Math.min(vmax, g.vy + G * dt);
+          g.y += g.vy * dt;
+          g.x += (g.tx - g.x) * Math.min(1, dt * 5);
+          if (g.y >= g.ty) { g.y = g.ty; g.vy = 0; g.mode = 'rest'; }   // posé, net
+        } else if (g.mode === 'rest') {
+          g.x += (g.tx - g.x) * Math.min(1, dt * 4);
+          if (g.ty > g.y + 0.5) { g.mode = 'fall'; g.vy = 0; g.at = 0; }   // un trou dessous : il se tasse
+          else g.y += (g.ty - g.y) * Math.min(1, dt * 6);
+        } else if (g.mode === 'hold') {
+          if (now >= g.at) {
+            // Arc bas : on monte juste au-dessus du plus haut des deux points,
+            // puis la gravité ramène le grain pile sur sa place.
+            var x0 = g.x, y0 = g.y, x1 = g.tx, y1 = g.ty;
+            var yA = Math.min(y0, y1) - (H * 0.025 + sandR * 3);
+            var T = 0.7 + Math.min(1, Math.abs(x1 - x0) / W) * 1.1;
+            var a = Math.sqrt(y0 - yA), b = Math.sqrt(y1 - yA);
+            var tu = T * a / (a + b);
+            var gg = 2 * (y1 - yA) / Math.pow(T - tu, 2);
+            g.fly = { x0: x0, x1: x1, yA: yA, tu: tu, T: T, g: gg, t0: now };
+            g.from = g.col; g.col = g.toCol;
+            g.mode = 'fly';
+          }
+        } else if (g.mode === 'fly') {
+          var f = g.fly, t = (now - f.t0) / 1000;
+          if (t >= f.T) {
+            g.x = f.x1; g.y = f.yA + f.g * Math.pow(f.T - f.tu, 2) / 2;
+            g.mode = 'rest'; g.vy = 0; g.from = g.col;
+          } else {
+            g.x = f.x0 + (f.x1 - f.x0) * (t / f.T);
+            g.y = f.yA + f.g * Math.pow(t - f.tu, 2) / 2;
+          }
+        } else if (g.mode === 'drain') {
+          if (now >= g.at) {
+            g.vy = Math.min(vmax, g.vy + G * dt);
+            g.y += g.vy * dt;
+            if (g.y > H + sandR * 4) { delete grains[id]; return; }
+          }
+        }
+
+        if (g.y < -sandR * 2) return;                  // encore hors de l'écran
+        var color;
+        if (g.mode === 'fly' && g.from !== g.col) {
+          // Le grain garde sa couleur en glissant et prend la nouvelle en
+          // fin de course (un mélange à mi-chemin donnerait du gris).
+          var p = (now - g.fly.t0) / 1000 / g.fly.T;
+          var q = Math.round(Math.max(0, Math.min(1, (p - 0.65) / 0.35)) * 5) / 5;
+          color = mix(VOTE_COLORS[g.from], VOTE_COLORS[g.col], q);
+        } else {
+          color = sandPalette[g.col][g.shade];
+        }
+        put(color, g);
+      });
+
+      Object.keys(batches).forEach(function (color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        batches[color].forEach(function (g) {
+          var rr = sandR * g.size;
+          ctx.moveTo(g.x + rr, g.y);
+          ctx.arc(g.x, g.y, rr, 0, Math.PI * 2);
+        });
+        ctx.fill();
+      });
+    }
+
+    function sandClear() {
+      grains = Object.create(null);
+      sandCols = [[], [], [], [], []];
+      sandVoter = Object.create(null);
+      sandStatement = null;
+      sandLast = 0;
+    }
 
     function layout() {
       if (!spec || !spec.data) return;
@@ -567,6 +808,10 @@
       if (data.mode !== mode) { labelAlpha = 0; }
       var changedMode = data.mode !== mode;
       mode = data.mode;
+
+      // Résultats : le sable prend le relais, les points d'avant s'effacent.
+      if (mode === 'results') sandLayout(data, spec.columns);
+      else if (changedMode) sandDrainAll(performance.now());
 
       // Points qui partent : ils rapetissent. Si le mode a changé, ils
       // serviront de point de départ aux nouveaux (même nuage, autre ordre).
@@ -688,6 +933,8 @@
       });
       order = alive;
 
+      sandStep(now);
+
       ripples = ripples.filter(function (p) {
         var age = (now - p.t) / 900;
         if (age >= 1) return false;
@@ -747,6 +994,7 @@
         dots = Object.create(null);
         order = [];
         ripples = [];
+        sandClear();
         mode = null;
         spec = null;
       },
