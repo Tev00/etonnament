@@ -728,23 +728,60 @@
       pquestionsEl.appendChild(b);
     });
 
-    /* Pagination des résultats projetés. La régie ne connaît pas le nombre de
-     * pages — c'est la projection qui range et borne. On envoie donc un numéro
-     * et l'écran s'en accommode : une page au-delà de la fin retombe sur la
-     * dernière plutôt que d'afficher du vide devant la salle. */
-    function pageBy(delta) {
-      var s = App.session;
-      if (!s) return;
-      var next = Math.max(0, (s.projection_page || 0) + delta);
+    /* Défilement des énoncés projetés. Depuis le 15 déc., le vote reste
+     * ouvert pendant les résultats : le classement bouge à chaque vote, et un
+     * simple numéro de rang ferait sauter l'écran d'un énoncé à l'autre sous
+     * les yeux de la salle. On épingle donc l'énoncé par son id
+     * (`projection_statement`) ; `projection_page` suit, pour l'écran à barres
+     * de secours qui pagine encore par rang. « Suivant », c'est le suivant
+     * dans le classement du moment. */
+    function currentRanking() {
+      return R().collection('vote_results').getFullList({ requestKey: null }).then(rankStatements);
+    }
+    function pinnedIndex(all, s) {
+      var id = s.projection_statement;
+      for (var i = 0; id && i < all.length; i++) if (all[i].id === id) return i;
+      return Math.min(Math.max(s.projection_page || 0, 0), Math.max(all.length - 1, 0));
+    }
+    function statementAt(all, idx) {
+      if (!all.length) return { projection_page: 0, projection_statement: '' };
+      idx = Math.min(Math.max(idx, 0), all.length - 1);
+      return { projection_page: idx, projection_statement: all[idx].id };
+    }
+    function pageTo(pick) {
+      if (!App.session) return;
       ok();
-      patch({ projection_page: next }).catch(fail);
+      currentRanking().then(function (all) {
+        return patch(statementAt(all, pick(all, App.session)));
+      }).catch(fail);
+    }
+    function pageBy(delta) {
+      pageTo(function (all, s) { return pinnedIndex(all, s) + delta; });
+    }
+    function pageFirst() {
+      pageTo(function () { return 0; });
     }
     document.getElementById('pagePrev').addEventListener('click', function () { pageBy(-1); });
     document.getElementById('pageNext').addEventListener('click', function () { pageBy(1); });
-    document.getElementById('pageFirst').addEventListener('click', function () {
-      ok();
-      patch({ projection_page: 0 }).catch(fail);
-    });
+    document.getElementById('pageFirst').addEventListener('click', pageFirst);
+
+    /* Modifier le texte de l'énoncé à l'écran : on retrouve la proposition
+     * qui l'a produit (le lien est sur la proposition, spec §1.4) et on
+     * ouvre son édition, la même que dans l'onglet Propositions. */
+    function editProjectedStatement() {
+      var sid = (resultsInfo && resultsInfo.id) || (App.session && App.session.projection_statement);
+      if (!sid) return fail('aucun énoncé à l’écran');
+      R().collection('propositions').getFirstListItem('statement = "' + sid + '"', { requestKey: null })
+      .then(function (prop) {
+        propEditOpen[prop.id] = true;
+        showTab('propositions');
+        return loadProps();
+      }).catch(function (e) {
+        fail(e && e.status === 404
+          ? 'cet énoncé ne vient pas d’une proposition (graine) : il se modifie dans l’admin'
+          : e);
+      });
+    }
 
     // --- résumé IA du vote ---
     var genSummaryBtn = document.getElementById('genSummary');
@@ -1265,7 +1302,11 @@
         projection_view: 'proposition',
         projection_proposition: {
           id: p.id,
-          description: effectiveText(p)
+          description: effectiveText(p),
+          // L'énoncé déjà en vote, s'il y en a un : les téléphones le
+          // mettent en avant pour qu'on puisse (re)voter. Un id d'énoncé ne
+          // dit rien de la tablée.
+          statement: p.status === 'validated' ? (p.statement || '') : ''
         }
       }).catch(fail);
     }
@@ -1359,6 +1400,7 @@
               ub.addEventListener('click', function () {
                 ok();
                 R().collection('propositions').update(p.id, { status: 'draft' })
+                  .then(function () { return syncProjectedText(p, effectiveText(p), ''); })
                   .then(loadProps).catch(fail);
               });
               actions.appendChild(ub);
@@ -1483,6 +1525,17 @@
       return box;
     }
 
+    /* La proposition projetée est une COPIE dans `session` (la projection ne
+     * lit pas `propositions`) : une édition doit aussi réécrire la copie,
+     * sinon l'écran garde l'ancien texte. */
+    function syncProjectedText(p, text, statement) {
+      var pp = App.session && App.session.projection_proposition;
+      if (!pp || pp.id !== p.id) return null;
+      var st = statement !== undefined ? statement : (pp.statement || '');
+      if (pp.description === text && (pp.statement || '') === st) return null;
+      return patch({ projection_proposition: { id: p.id, description: text, statement: st } });
+    }
+
     function saveEdit(p, descVal, button) {
       if (!descVal) return fail('description vide : rien à enregistrer');
       ok();
@@ -1500,6 +1553,8 @@
         });
       }
 
+      op = op.then(function () { return syncProjectedText(p, descVal); });
+
       op.then(function () { propEditOpen[p.id] = false; delete propEditDraft[p.id]; })
         .then(loadProps)
         .catch(function (e) { button.disabled = false; fail(e); });
@@ -1515,6 +1570,7 @@
           return R().collection('statements').update(p.statement, { text: p.description || '', constat: p.problem || '' });
         });
       }
+      op = op.then(function () { return syncProjectedText(p, p.description || ''); });
       op.then(loadProps).catch(function (e) { button.disabled = false; fail(e); });
     }
 
@@ -1531,6 +1587,7 @@
           .then(function () {
             return R().collection('propositions').update(p.id, { status: 'validated' });
           })
+          .then(function () { return syncProjectedText(p, text, p.statement); })
           .then(loadProps).catch(fail);
       }
 
@@ -1539,7 +1596,8 @@
         .then(function (st) {
           // Le lien est écrit sur la proposition, jamais sur l'énoncé.
           return R().collection('propositions')
-            .update(p.id, { status: 'validated', statement: st.id });
+            .update(p.id, { status: 'validated', statement: st.id })
+            .then(function () { return syncProjectedText(p, text, st.id); });
         })
         .then(loadProps)
         .catch(function (e) { button.disabled = false; fail(e); });
@@ -2022,8 +2080,8 @@
         hint: 'Les propositions retenues partent au vote.',
         set: withPhases('vote_open', { projection_view: 'idle' }) },
       { stage: 'resultats', label: 'Résultats',
-        hint: 'Le vote est fermé ; faites défiler les énoncés, puis le résumé IA.',
-        set: withPhases(null, { projection_view: 'vote', projection_page: 0 }) },
+        hint: 'Le vote reste ouvert : les points bougent en direct. Faites défiler les énoncés, puis le résumé IA.',
+        set: withPhases('vote_open', { projection_view: 'vote', projection_page: 0, projection_statement: '' }) },
       { stage: 'cloture', label: 'Questionnaire | Fin',
         hint: 'Le questionnaire de clôture s’ouvre sur les téléphones.',
         set: withPhases('feedback_open', { projection_view: 'idle' }) }
@@ -2050,6 +2108,9 @@
       Object.keys(data).forEach(function (k) { if (s[k] !== undefined) before[k] = s[k]; });
       ok();
       patch(data).then(function () {
+        // Résultats : on épingle tout de suite l'énoncé en tête, sinon
+        // l'écran suivrait le rang 1 du moment, qui change à chaque vote.
+        if (step.stage === 'resultats') pageFirst();
         toast('Étape : ' + step.label, {
           action: 'Annuler',
           onAction: function () { patch(before).catch(fail); }
@@ -2102,6 +2163,8 @@
       stepWarnEl.hidden = true;
       if (cur) {
         var diff = Object.keys(cur.set).filter(function (k) {
+          // Fermer le vote pendant les résultats est un choix, pas un écart.
+          if (cur.stage === 'resultats' && k === 'vote_open') return false;
           return /_open$/.test(k) && !!s[k] !== cur.set[k];
         });
         if (diff.length) {
@@ -2257,19 +2320,27 @@
           dockBtn('Projeter les résultats', function () { patch({ projection_view: 'vote' }).catch(fail); }, 'primary');
         } else {
           if (resultsInfo && resultsInfo.total) {
-            ctxLine('À l’écran', 'énoncé ' + (resultsInfo.idx + 1) + ' / ' + resultsInfo.total);
+            ctxLine('À l’écran', 'énoncé ' + (resultsInfo.idx + 1) + ' / ' + resultsInfo.total +
+              (miniData && miniData.mode === 'results' ? ' · ' + miniData.dots.length + ' vote(s)' : ''));
             ctxEl.appendChild(el('p', 'ctx-q', '« ' + resultsInfo.text + ' »'));
           }
           dockBtn('◀', function () { pageBy(-1); });
+          dockBtn('Modifier le texte', editProjectedStatement);
           dockBtn('Énoncé suivant ▶', function () { pageBy(1); }, 'primary');
         }
+        ctxLine('Vote', s.vote_open ? 'ouvert — les points bougent en direct' : 'fermé');
         ctxLine('Résumé IA', s.text_summary ? 'affiché' : 'pas encore');
         dockMore([
           { label: s.text_summary ? 'Régénérer le résumé IA' : 'Générer le résumé IA', fn: function () {
             toast('Résumé IA en cours…');
             genSummaryBtn.click();
           } },
-          { label: 'Revenir au premier énoncé', fn: function () { patch({ projection_page: 0 }).catch(fail); } },
+          { label: 'Revenir au premier énoncé', fn: pageFirst },
+          s.vote_open
+            ? { label: 'Fermer le vote', cls: 'danger', fn: function () {
+              if (window.confirm('Fermer le vote ? Les téléphones ne pourront plus voter.')) patch({ vote_open: false }).catch(fail);
+            } }
+            : { label: 'Rouvrir le vote', fn: function () { patch({ vote_open: true }).catch(fail); } },
           { label: 'Masquer le résumé', cls: 'danger', fn: function () { clearSummaryBtn.click(); } }
         ]);
       }
@@ -2327,8 +2398,8 @@
         p = R().collection('vote_results').getFullList({ requestKey: null }).then(function (rows) {
           var all = rankStatements(rows);
           if (!all.length) { resultsInfo = { total: 0 }; return { mode: 'results', dots: [] }; }
-          var idx = Math.min(Math.max(s.projection_page || 0, 0), all.length - 1);
-          resultsInfo = { idx: idx, total: all.length, text: all[idx].text };
+          var idx = pinnedIndex(all, s);
+          resultsInfo = { idx: idx, total: all.length, id: all[idx].id, text: all[idx].text };
           return R().send('/api/projection-dots', {
             method: 'GET', query: { want: 'results', statement: all[idx].id }, requestKey: null
           });

@@ -316,6 +316,37 @@
     }
     .vote-note { margin-top: 14px; font-size: 14px; }
 
+    /* L'énoncé projeté : on retrouve son vote surligné, on peut en changer. */
+    .focus-kicker {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--accent); font-weight: 600; margin-bottom: 10px;
+    }
+    .focus-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+      animation: focus-pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes focus-pulse { 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .focus-dot { animation: none; } }
+    #focusCard { border-color: var(--accent); border-width: 2px; }
+    .focus-hint { margin: 14px 0 0; font-size: 15px; line-height: 1.4; text-align: center; }
+    #focusSaved { text-align: center; }
+    /* Les pictos ont un fond blanc : pas de bouton plein, un cadre épais,
+       une coche, et les autres réponses en retrait. */
+    #voteFocus .lk { position: relative; transition: opacity .2s ease; }
+    #voteFocus .lk[aria-pressed="true"] {
+      background: #fff; color: var(--accent); font-weight: 700;
+      border: 3px solid var(--accent); padding: 10px 0 8px;
+    }
+    #voteFocus .lk[aria-pressed="true"]::after {
+      content: "✓"; position: absolute; top: -9px; right: -6px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 12px; line-height: 20px; text-align: center;
+    }
+    #voteFocus.has-vote .lk[aria-pressed="false"] { opacity: .5; }
+    #voteFocus .lk.just-saved { animation: focus-saved .5s ease; }
+    @keyframes focus-saved { 40% { transform: scale(1.08); } }
+
     /* ---- Clôture ----
        Les cinq questions tiennent sur un écran. À 21h15 les gens ont leur
        manteau sur le bras : un questionnaire qui défile ne se finit pas. */
@@ -550,6 +581,27 @@
       <h1>Vote</h1>
       <p class="closed" data-when-closed="vote_open">Le vote n'est pas encore ouvert.</p>
 
+      <!-- L'énoncé projeté à l'écran (ajouté le 15 déc.) : chacun y retrouve
+           son vote surligné et peut changer d'avis tant que le vote est
+           ouvert. Prend la place de la pile le temps de la projection. -->
+      <div id="voteFocus" hidden>
+        <div class="focus-kicker"><span class="focus-dot" aria-hidden="true"></span>À l'écran en ce moment</div>
+        <div class="vote-constat" id="focusConstat" hidden>
+          <span class="vote-constat-label">Le constat de départ</span>
+          <span id="focusConstatText"></span>
+        </div>
+        <div class="card" id="focusCard"></div>
+        <p class="focus-hint" id="focusHint" aria-live="polite"></p>
+        <div class="vote-actions">
+          <button type="button" class="lk" data-focus-vote="disagree_strong"><img src="assets/Vote - No.png" alt="" /><span>Pas du tout d'accord</span></button>
+          <button type="button" class="lk" data-focus-vote="disagree"><img src="assets/Vote - plutot pas d'accord.png" alt="" /><span>Plutôt pas d'accord</span></button>
+          <button type="button" class="lk" data-focus-vote="neutral"><img src="assets/Vote - Motus.png" alt="" /><span>Motus</span></button>
+          <button type="button" class="lk" data-focus-vote="agree"><img src="assets/Vote - plutot d'accord.png" alt="" /><span>Plutôt d'accord</span></button>
+          <button type="button" class="lk" data-focus-vote="agree_strong"><img src="assets/Vote - Yes.png" alt="" /><span>Tout à fait d'accord</span></button>
+        </div>
+        <p class="vote-note muted" id="focusSaved"></p>
+      </div>
+
       <div id="voteWrap" hidden>
         <div class="vote-progress">
           <span id="voteCount"></span>
@@ -734,8 +786,12 @@
       maybeAutoJoin(s);
       stageName.textContent = s.stage;
 
+      // Résultats avec le vote encore ouvert (depuis le 15 déc.) : on garde
+      // la pile de vote — ceux qui n'ont pas fini votent pendant que les
+      // points bougent à l'écran ; les autres y lisent « Regardez l'écran ».
+      var panelStage = s.stage === 'resultats' && s.vote_open ? 'vote' : s.stage;
       panels.forEach(function (p) {
-        p.classList.toggle('is-active', p.dataset.stage === s.stage);
+        p.classList.toggle('is-active', p.dataset.stage === panelStage);
       });
 
       // Un panneau peut être l'écran courant tout en étant fermé à l'écriture :
@@ -754,6 +810,8 @@
       if (s.vote_open && !voteLoaded && App.participant) {
         loadVote().then(watchVote);
       }
+      // La régie a pu changer l'énoncé à l'écran, ou fermer le vote.
+      renderVote();
       // On construit le questionnaire même sans compte : mieux vaut des
       // questions à l'écran qu'un panneau vide. L'envoi, lui, exige le compte.
       if (s.feedback_open) openFeedback();
@@ -1583,8 +1641,91 @@
       return statements.filter(function (st) { return !myVotes[st.id]; });
     }
 
+    /* ---- L'énoncé projeté : voter encore, changer d'avis ------------------
+     * Quand la régie met un énoncé à l'écran (résultats épinglés, ou
+     * « Projeter à l'écran » sur une proposition validée) et que le vote est
+     * ouvert, il passe devant la pile : son vote surligné, et un geste pour
+     * en changer. La règle d'update de `votes` le permet tant que
+     * `vote_open` est vrai (spec §4) ; App.saveVote met à jour plutôt que de
+     * recréer. Les points de la projection suivent. */
+    var voteFocus = document.getElementById('voteFocus');
+    var focusCard = document.getElementById('focusCard');
+    var focusConstatEl = document.getElementById('focusConstat');
+    var focusHint = document.getElementById('focusHint');
+    var focusSaved = document.getElementById('focusSaved');
+    var focusBtns = Array.prototype.slice.call(document.querySelectorAll('[data-focus-vote]'));
+    var VOTE_LABELS = {
+      disagree_strong: 'Pas du tout d’accord', disagree: 'Plutôt pas d’accord', neutral: 'Motus',
+      agree: 'Plutôt d’accord', agree_strong: 'Tout à fait d’accord'
+    };
+    var focusId = null;
+
+    function projectedStatementId(s) {
+      if (!s || !s.vote_open) return null;
+      if (s.projection_view === 'vote') return s.projection_statement || null;
+      if (s.projection_view === 'proposition') {
+        var pp = s.projection_proposition;
+        return (pp && pp.statement) || null;
+      }
+      return null;
+    }
+
+    function renderFocus() {
+      var id = projectedStatementId(lastSession);
+      var st = null;
+      for (var i = 0; id && i < statements.length; i++) if (statements[i].id === id) st = statements[i];
+      if (!st) { voteFocus.hidden = true; focusId = null; return false; }
+
+      if (focusId !== st.id) { focusId = st.id; focusSaved.textContent = ''; }
+      voteFocus.hidden = false;
+      var constat = (st.constat || '').trim();
+      focusConstatEl.hidden = !constat;
+      document.getElementById('focusConstatText').textContent = constat;
+      focusCard.textContent = st.text;
+
+      var mine = myVotes[st.id];
+      voteFocus.classList.toggle('has-vote', !!VOTE_LABELS[mine]);
+      focusBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.focusVote === mine));
+      });
+      focusHint.textContent = VOTE_LABELS[mine]
+        ? 'Votre vote : « ' + VOTE_LABELS[mine] + ' ». Vous avez changé d’avis ? Touchez une autre réponse.'
+        : mine === 'skip'
+          ? 'Vous aviez passé cette proposition. Vous pouvez voter maintenant.'
+          : 'Vous n’avez pas encore voté sur cette proposition : à vous !';
+      return true;
+    }
+
+    focusBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!focusId || myVotes[focusId] === b.dataset.focusVote) return;
+        var id = focusId, value = b.dataset.focusVote;
+        var changed = !!VOTE_LABELS[myVotes[id]];
+        myVotes[id] = value;
+        renderVote();
+        b.classList.remove('just-saved');
+        void b.offsetWidth;                   // relance l'animation
+        b.classList.add('just-saved');
+        if (window.navigator.vibrate) window.navigator.vibrate(20);
+        focusSaved.textContent = 'Envoi…';
+        App.saveVote(id, value).then(function () {
+          if (focusId !== id) return;
+          focusSaved.textContent = App.pendingWrites
+            ? App.pendingWrites + ' en attente d’envoi'
+            : changed ? 'Vote modifié — regardez l’écran.' : 'Vote enregistré — regardez l’écran.';
+        });
+      });
+    });
+
     function renderVote() {
       if (!voteLoaded) return;
+
+      // Un énoncé à l'écran passe devant la pile, qui reprendra après.
+      if (renderFocus()) {
+        voteWrap.hidden = true;
+        voteDone.hidden = true;
+        return;
+      }
 
       var left = pending();
       var seen = statements.length - left.length;

@@ -166,9 +166,18 @@ Une seule ligne, `key = "main"`. Tout le monde la lit, seule la régie l'écrit.
 | `feedback_open` | bool | `false` | questionnaire de clôture |
 | `projection_view` | select | `idle` | `idle` \| `entry` \| `vote` \| `programme` \| `proposition` |
 | `projection_question` | text | `q1` | quelle question projeter |
-| `projection_page` | number | `0` | pagination des résultats de vote |
+| `projection_page` | number | `0` | pagination des résultats de vote (rang ; ne sert plus que de repli quand `projection_statement` est vide ou inconnu) |
+| `projection_statement` | text (max 50) | `""` | ajouté le 15 déc. — id de l'énoncé projeté pendant les résultats, écrit par la régie (« Énoncé suivant », etc.). Le vote reste ouvert pendant les résultats et le classement bouge à chaque vote : épingler par id évite que l'écran change d'énoncé tout seul. Migration `server/pb_migrations/1765800000_session_projection_statement.js`. |
 | `text_summary` | text | `""` | résumé IA des propositions les plus consensuelles (§2.4), écrit par `/api/summarize-votes` |
-| `projection_proposition` | json | vide | ajouté le 20 nov. — la proposition projetée (`projection_view = proposition`) : `{id, description}`, texte *effectif* copié par le bouton « Projeter à l'écran » de la régie. Jamais de numéro de tablée : la projection ne lit pas `propositions` (§1.4), tout passe par `session`. |
+| `projection_proposition` | json | vide | ajouté le 20 nov. — la proposition projetée (`projection_view = proposition`) : `{id, description}`, texte *effectif* copié par le bouton « Projeter à l'écran » de la régie. Jamais de numéro de tablée : la projection ne lit pas `propositions` (§1.4), tout passe par `session`. Depuis le 15 déc. : `{id, description, statement}` — `statement` = l'id de l'énoncé si la proposition est validée, pour que les téléphones puissent la mettre en avant (voir ci-dessous). |
+
+**Revoter sur l'énoncé projeté (15 déc.).** Quand le vote est ouvert et qu'un
+énoncé est à l'écran — `projection_view = vote` avec `projection_statement`, ou
+`projection_view = proposition` avec `projection_proposition.statement` — le
+téléphone le met en tête du panneau Vote, à la place de la pile : son vote
+surligné (ou « pas encore voté » / « passé »), et un geste pour en changer
+(update du `votes` existant, permis tant que `vote_open`). La pile reprend
+quand l'écran passe à autre chose. Les points de la projection suivent.
 
 ### 1.8 `facilitators` — collection de type **auth**
 
@@ -581,7 +590,9 @@ Déroulé nominal, chaque transition déclenchée **manuellement** par la régie
 20h00  propositions  propositions_open=true
        ─────────────  régie valide → statements.active=true
 20h45  vote          vote_open=true, propositions_open=false
-21h00  resultats     vote_open=false, projection_view=vote
+21h00  resultats     projection_view=vote, vote_open reste true (depuis le 15 déc. :
+                     les retardataires votent, les points bougent en direct ;
+                     la régie ferme le vote quand elle veut, menu ⋯)
 21h15  cloture       feedback_open=true
 ```
 

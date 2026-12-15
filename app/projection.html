@@ -656,6 +656,17 @@
       renderVote();
     }
 
+    /* L'énoncé à l'écran : celui que la régie a épinglé par son id
+     * (`projection_statement`), sinon le rang `projection_page`. Le vote reste
+     * ouvert pendant les résultats : le classement bouge à chaque vote, et
+     * suivre un rang ferait changer l'énoncé sous les yeux de la salle. Le
+     * numéro affiché, lui, est le rang du moment. */
+    function pinnedIndex(all) {
+      var id = App.session && App.session.projection_statement;
+      for (var i = 0; id && i < all.length; i++) if (all[i].id === id) return i;
+      return Math.min(Math.max(votePage, 0), all.length - 1);
+    }
+
     function renderVote2() {
       if (!SAND) return renderVoteDots();
       if (!window.VoteSand) return;           // module pas encore chargé
@@ -674,7 +685,7 @@
         sand.reset();
         return;
       }
-      var idx = Math.min(Math.max(votePage, 0), all.length - 1);
+      var idx = pinnedIndex(all);
       var r = all[idx];
       var levels = [r.disagreeStrong, r.disagree - r.disagreeStrong, r.neutral,
         r.agree - r.agreeStrong, r.agreeStrong];
@@ -704,7 +715,7 @@
         setDotsStatement(null);
         return;
       }
-      var idx = Math.min(Math.max(votePage, 0), all.length - 1);
+      var idx = pinnedIndex(all);
       var r = all[idx];
       var levels = [r.disagreeStrong, r.disagree - r.disagreeStrong, r.neutral,
         r.agree - r.agreeStrong, r.agreeStrong];
@@ -895,6 +906,7 @@
     var dotsStatement = null;
     var lastDots = null;
     var DOTS_POLL_MS = 2000;
+    var RESULTS_POLL_MS = 1000;   // résultats : le vote reste ouvert, les points bougent en direct
 
     function dotsField() {
       var W = window.innerWidth, H = window.innerHeight;
@@ -968,10 +980,20 @@
       window.requestAnimationFrame(function () { drawDots(); fetchDots(); });
     }
 
-    if (dots) {
-      setInterval(fetchDots, DOTS_POLL_MS);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawDots);
+    /* Résultats : en plus des points, on relit `vote_results` à chaque tour.
+     * La projection n'a pas le droit de lire `votes` (spec §4), donc aucun
+     * événement temps réel ne lui parvient : sans cette relecture, compteurs
+     * et texte (que la régie peut encore modifier) attendraient le GET de
+     * 15 s pendant que les points, eux, bougent. */
+    function pollTick() {
+      var onResults = voteview2.classList.contains('is-active') || voteview.classList.contains('is-active');
+      if (onResults) reloadVotes();
+      fetchDots();
+      setTimeout(pollTick, onResults ? RESULTS_POLL_MS : DOTS_POLL_MS);
     }
+    setTimeout(pollTick, DOTS_POLL_MS);   // tourne aussi sans points (?points=non) : les compteurs en ont besoin
+
+    if (dots && document.fonts && document.fonts.ready) document.fonts.ready.then(drawDots);
 
     App.onSession(function (s) {
       var showEntry = s.projection_view === 'entry';
