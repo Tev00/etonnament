@@ -1,0 +1,60 @@
+---
+permalink: /rencontres/
+layout: base.njk
+classe: page-rencontres
+scripts: [programmation]
+eleventyComputed:
+  titre_onglet: "{{ contenu.rencontres.titre_onglet }}"
+  description: "{{ contenu.rencontres.description }}"
+---
+{%- import "blocs.njk" as b -%}
+{%- set c = contenu.rencontres -%}
+    <header class="page-tete wrap-large">
+      <h1 class="page-titre">{{ c.titre | typo | safe }}</h1>
+      {%- if c.chapo %}<p class="page-chapo">{{ c.chapo | typo | safe }}</p>{% endif %}
+    </header>
+
+    <section class="section-prog">
+      {{ b.programmation(donnees.rencontres) }}
+    </section>
+
+    {%- if donnees.a_venir.length %}
+    <section class="bloc">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">{{ c.a_venir_titre | typo | safe }}</h2>
+        <div class="rcartes">{% for r in donnees.a_venir %}{{ b.carte_rencontre(r) }}{% endfor %}</div>
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if donnees.en_discussion.length or donnees.discussion_sans_date.length %}
+    <section class="bloc bloc-discussion">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">{{ (c.discussion_titre or 'En discussion') | typo | safe }}</h2>
+        {%- if c.discussion_texte %}<p class="bloc-chapo">{{ c.discussion_texte | typo | safe }}</p>{% endif %}
+        <div class="rcartes">{% for r in donnees.en_discussion %}{{ b.carte_rencontre(r) }}{% endfor %}</div>
+        {{ b.sans_date(donnees.discussion_sans_date) }}
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if donnees.passees.length %}
+    <section class="bloc">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">{{ c.passees_titre | typo | safe }}</h2>
+        <div class="rcartes">{% for r in donnees.passees %}{{ b.carte_rencontre(r) }}{% endfor %}</div>
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if c.accueillir %}
+    <section class="bloc">
+      <div class="wrap">
+        <div class="encart">
+          <h2 class="bloc-titre petit">{{ c.accueillir.titre | typo | safe }}</h2>
+          <p>{{ c.accueillir.texte | typo | safe }}</p>
+          <a class="btn" href="{{ c.accueillir.lien }}">{{ c.accueillir.bouton }}</a>
+        </div>
+      </div>
+    </section>
+    {%- endif %}

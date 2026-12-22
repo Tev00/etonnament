@@ -1,0 +1,21 @@
+{
+  "name": "etonnamment-site",
+  "private": true,
+  "type": "module",
+  "description": "Site vitrine etonnamment.fr — Eleventy. Textes : contenu/. Données : Google Sheet (donnees/source.json).",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve --port 8080",
+    "verifier": "node outils/verifier-donnees.mjs",
+    "impact": "node outils/impact.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@11ty/eleventy": "3.1.8",
+    "gray-matter": "4.0.3",
+    "markdown-it": "14.3.3",
+    "read-excel-file": "9.3.31"
+  }
+}

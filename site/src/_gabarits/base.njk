@@ -1,0 +1,83 @@
+{#- Gabarit commun à toutes les pages. Variables de page : titre_onglet, description, classe, accueil (bool), og_image, scripts (liste). -#}
+{%- set commun = contenu.commun -%}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ titre_onglet | typo | safe }}</title>
+  <meta name="description" content="{{ description }}" />
+  <link rel="canonical" href="https://etonnamment.fr{{ page.url }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="Étonnamment d'accord" />
+  <meta property="og:title" content="{{ titre_onglet }}" />
+  <meta property="og:description" content="{{ description }}" />
+  <meta property="og:url" content="https://etonnamment.fr{{ page.url }}" />
+  <meta property="og:image" content="https://etonnamment.fr{{ og_image or '/assets/Main_Logo.png' }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  {%- if accueil %}
+  <script>
+    /* set synchronously so the hero's final state never flashes before the intro */
+    try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-pending'); } catch (e) {}
+  </script>
+  {%- endif %}
+  <link rel="preload" href="/assets/fonts/londrina-solid-900.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/site.css?v={{ donnees.construit_le | replace(':', '') | replace('.', '') }}" />
+  <noscript><style>.site-header { transform: none; opacity: 1; pointer-events: auto; }</style></noscript>
+</head>
+<body id="top" class="{{ classe }}">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  {%- if accueil %}
+  <div class="intro-veil" aria-hidden="true"></div>
+  {%- endif %}
+
+  <header class="site-header{% if not accueil %} is-visible{% endif %}" id="site-header">
+    <a class="header-logo" href="/" aria-label="Étonnamment d'accord — accueil">
+      <img width="114" height="132" src="/assets/Header_logo.webp" alt="Étonnamment d'accord" />
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="header-nav" id="site-nav" aria-label="Navigation principale">
+      {%- for m in commun.menu %}
+      <a href="{{ m.lien }}"{% if page.url.startsWith(m.lien) %} aria-current="page"{% endif %}>{{ m.libelle }}</a>
+      {%- endfor %}
+    </nav>
+    <a class="header-contact" href="/contact/">
+      <img width="251" height="300" decoding="async" src="/assets/Phone.webp" alt="" />
+      <span>{{ commun.contact_menu }}</span>
+    </a>
+  </header>
+
+  <main id="main"{% if not accueil %} class="page-main"{% endif %}>
+{{ content | safe }}
+  </main>
+
+  {%- if not sans_bandeau %}
+  <section class="bandeau-contact">
+    <div class="wrap bandeau-inner">
+      <p>{{ commun.bandeau.texte | typo | safe }}</p>
+      <a class="btn" href="{{ commun.bandeau.lien }}">{{ commun.bandeau.bouton }}</a>
+    </div>
+  </section>
+  {%- endif %}
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>{{ commun.pied | typo | safe }}</span>
+      <nav class="footer-nav" aria-label="Pied de page">
+        {%- for m in commun.menu %}<a href="{{ m.lien }}">{{ m.libelle }}</a>{% endfor %}<a href="/contact/">Contact</a>
+      </nav>
+      <span>© <span id="year">{{ donnees.construit_le | truncate(4, true, '') }}</span></span>
+    </div>
+  </footer>
+
+  <script src="/js/site.js" defer></script>
+  {%- for s in scripts %}
+  <script src="/js/{{ s }}.js" defer></script>
+  {%- endfor %}
+</body>
+</html>

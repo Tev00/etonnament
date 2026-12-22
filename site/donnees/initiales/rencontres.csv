@@ -1,0 +1,21 @@
+id,publie,date,heure,ville,lieu,titre,theme,description,lien_inscription,texte_bouton,partenaire,logo_partenaire,lat,lon,statut
+2026-09-10-paris,oui,2026-09-10,,Paris,,"Réparer la démocratie, chacun dans son coin ?",Lancement,"Réunissons-nous au lancement d’Étonnamment d’accord, un programme citoyen pour préparer les présidentielles 2027.",https://www.eventbrite.fr/e/reparer-la-democratie-chacun-dans-son-coin-tickets-1998431041040,,,,,,
+2026-09-17-paris,oui,2026-09-17,19:00 - 21:30,Paris,Gaîté Lyrique,Nuit des Controverses,Façons de voir,Étonnamment d’accord organise un format « Façons de voir » de la Maison de la Conversation à l’occasion de la Nuit des Controverses.,https://www.gaite-lyrique.net/agenda/2026/2eme-nuit-des-controverses/,,,,,,
+2026-10-14-toulouse,non,2026-10-14,,Toulouse,Sciences Po Toulouse,"Nos politiques, tous les mêmes ?",,,https://www.eventbrite.fr/e/nos-politiques-tous-les-memes-tickets-2002504041494,,,,,,
+2026-11-21-paris,oui,2026-11-21,,Paris,,Comment préparer notre jeunesse à demain ?,Jeunesse,,https://www.eventbrite.fr/e/etonnamment-daccord-comment-preparer-notre-jeunesse-a-demain-tickets-2004235138251,,,,,,
+2026-12-05-rochefort,oui,2026-12-05,,Rochefort,,Fiscalité : qui doit payer quoi ?,Fiscalité,,https://rochefortnouveaumonde.info/index.php/rec-rochefort-2025/,,,,,,
+2026-12-15-lille,oui,2026-12-15,11h - 16h,Lille,,Égalité des chances,Égalité des chances,,https://www.helloasso.com/associations/appc-lille/evenements/repas-de-fin-d-annee,,,,,,
+2027-01-20-le-mans,oui,2027-01-20,19h - 21h30,Le Mans,,"L’écologie, oui… mais à quel prix ?",Écologie,,https://www.eventbrite.com/e/billets-lecologie-oui-mais-a-quel-prix-2007165191118,,,,,,
+2027-02-04-marseille,oui,2027-02-04,,Marseille,,Mobilités : les différentes mobilités peuvent-elles coexister ?,Mobilités,,https://evenements-marseille.kawaa.co/home/5115/rencontre/16920,,,,,,
+2027-01-loir-et-cher,oui,2027-01,,Loir-et-Cher,,,,,,,,,47.59,1.33,en discussion
+2027-01-27-toulouse,oui,2027-01-27,,Toulouse,,Comment faire mieux marcher notre démocratie ?,,,,,,,,,en discussion
+2027-02-06-paris,oui,2027-02-06,,Paris,,Le vote : pour qui ? Et à quoi bon ?,,Date à confirmer.,,,,,,,en discussion
+2027-03-18-strasbourg,oui,2027-03-18,,Strasbourg,,La France dans le monde,,"Souveraineté : défense, compétitivité, Union européenne, géopolitique.",,,,,,,en discussion
+2027-03-27-toulouse,oui,2027-03-27,,Toulouse,,,,,,,,,,,en discussion
+2027-04-gennevilliers,oui,2027-04,,Gennevilliers,,"Sujets envisagés : IA, numérique, politiques culturelles, vivre-ensemble",,,,,,,48.93,2.30,en discussion
+discussion-bordeaux,oui,,,Bordeaux,,,,,,,,,,,en discussion
+discussion-la-rochelle,oui,,,La Rochelle,,,,,,,,,,,en discussion
+discussion-paris,oui,,,Paris,,,,,,,,,,,en discussion
+discussion-nantes,oui,,,Nantes,,,,,,,,,,,en discussion
+discussion-la-roche-sur-yon,oui,,,La Roche-sur-Yon,,,,,,,,,,,en discussion
+discussion-lyon,oui,,,Lyon,,,,,,,,,,,en discussion

@@ -1,0 +1,13 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for u in ['/', '/rencontres/', '/le-format/', '/resultats/', '/qui-sommes-nous/', '/contact/'] %}
+  <url><loc>https://etonnamment.fr{{ u }}</loc></url>
+{%- endfor %}
+{%- for r in donnees.calees %}
+  <url><loc>https://etonnamment.fr{{ r.url }}</loc></url>
+{%- endfor %}
+</urlset>

@@ -1,0 +1,19 @@
+publie,rencontre,ordre,valeur,libelle,detail
+oui,toutes,1,4,soirées de délibération,
+oui,toutes,2,Plus de 150,participantes et participants,
+oui,toutes,3,19,propositions écrites et votées,
+non,toutes,4,+14,points de chaleur envers l’autre camp,"à Rochefort, entre l’arrivée et la fin de soirée (thermomètre 0-100)"
+oui,2026-11-21-paris,1,18,participantes et participants,personnes ayant répondu au questionnaire d’arrivée ou voté
+oui,2026-11-21-paris,2,4,propositions soumises au vote,
+oui,2026-11-21-paris,3,67,votes exprimés,« Passer » non compté
+oui,2026-12-05-rochefort,1,45,participantes et participants,personnes ayant répondu au questionnaire d’arrivée ou voté
+oui,2026-12-05-rochefort,2,8,propositions soumises au vote,
+oui,2026-12-05-rochefort,3,266,votes exprimés,« Passer » non compté
+oui,2026-12-05-rochefort,4,+14,points de chaleur envers l’autre camp,"thermomètre 0-100 : 36 à l’arrivée, 50 en fin de soirée (10 personnes ayant répondu aux deux)"
+oui,2026-12-05-rochefort,5,54 %,ont soutenu une proposition qu’ils auraient rejetée en arrivant,13 sur 24 réponses au questionnaire de fin
+oui,2026-12-05-rochefort,6,"8,8 / 10",recommanderaient la soirée à un proche,moyenne de 20 réponses
+oui,2026-12-15-lille,1,31,participantes et participants,personnes ayant répondu au questionnaire d’arrivée ou voté
+oui,2026-12-15-lille,2,7,propositions soumises au vote,
+oui,2026-12-15-lille,3,109,votes exprimés,« Passer » non compté
+oui,2026-12-15-lille,4,40 %,ont soutenu une proposition qu’ils auraient rejetée en arrivant,4 sur 10 réponses au questionnaire de fin
+oui,2026-12-15-lille,5,"7,9 / 10",recommanderaient la soirée à un proche,moyenne de 9 réponses

@@ -1,0 +1,46 @@
+---
+permalink: /resultats/
+layout: base.njk
+classe: page-resultats
+eleventyComputed:
+  titre_onglet: "{{ contenu.resultats.titre_onglet }}"
+  description: "{{ contenu.resultats.description }}"
+---
+{%- import "blocs.njk" as b -%}
+{%- set c = contenu.resultats -%}
+{%- set t = contenu.accueil.impact.thermometre if contenu.accueil.impact else null -%}
+    <header class="page-tete wrap-large">
+      <h1 class="page-titre">{{ c.titre | typo | safe }}</h1>
+      {%- if c.chapo %}<p class="page-chapo">{{ c.chapo | typo | safe }}</p>{% endif %}
+      {{ b.chiffres(donnees.chiffres.global) }}
+    </header>
+
+    {%- if t or c.mesures %}
+    <section class="bloc bloc-impact" id="mesures">
+      <div class="wrap-large">
+        {%- if t %}{{ b.thermometre(t) }}{% endif %}
+        {%- if c.mesures %}{{ b.preuves(c.mesures) }}{% endif %}
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if c.corps %}
+    <section class="bloc bloc-lecture">
+      <div class="wrap">
+        <details class="lecture">
+          <summary>{{ c.lecture_titre | typo | safe }}</summary>
+          <div class="prose">{{ c.corps | md | safe }}</div>
+        </details>
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if donnees.avec_resultats.length %}
+    <section class="bloc" id="soirees">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">{{ c.soirees_titre | typo | safe }}</h2>
+        {%- if c.soirees_texte %}<p class="bloc-chapo">{{ c.soirees_texte | typo | safe }}</p>{% endif %}
+        <div class="rcartes">{% for r in donnees.avec_resultats %}{{ b.carte_rencontre(r) }}{% endfor %}</div>
+      </div>
+    </section>
+    {%- endif %}

@@ -1,0 +1,81 @@
+---
+permalink: /
+layout: base.njk
+accueil: true
+classe: page-accueil
+scripts: [programmation]
+eleventyComputed:
+  titre_onglet: "{{ contenu.accueil.titre_onglet }}"
+  description: "{{ contenu.accueil.description }}"
+---
+{%- import "blocs.njk" as b -%}
+{%- set c = contenu.accueil -%}
+    <section class="hero">
+      <div class="hero-center">
+        <h1 class="logo-h1"><img width="1200" height="378" class="logo" src="/assets/Main_Logo.webp" alt="Étonnamment d'accord" /></h1>
+        <div class="hero-text">{{ c.corps | md | marque | safe }}</div>
+      </div>
+      <a class="hero-next" href="#chiffres"><span>{{ c.fleche }}</span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </section>
+
+    {%- if donnees.chiffres.global.length %}
+    <section class="bloc bloc-chiffres" id="chiffres">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">{{ c.chiffres.titre | typo | safe }}</h2>
+        {%- if c.chiffres.texte %}<p class="bloc-chapo">{{ c.chiffres.texte | typo | safe }}</p>{% endif %}
+        {{ b.chiffres(donnees.chiffres.global, 'chiffres-grands') }}
+        <p class="bloc-suite"><a class="lien-fleche" href="/resultats/">{{ c.chiffres.lien }} →</a></p>
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if c.impact %}{% set i = c.impact %}{% set t = i.thermometre %}
+    <section class="bloc bloc-impact" id="impact">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">{{ i.titre | typo | safe }}</h2>
+        {%- if i.texte %}<p class="bloc-chapo">{{ i.texte | typo | safe }}</p>{% endif %}
+        {%- if t %}
+        {{ b.thermometre(t) }}
+        {%- endif %}
+        {%- if i.preuves %}
+        {{ b.preuves(i.preuves) }}
+        {%- endif %}
+        {%- if i.lien %}<p class="bloc-suite"><a class="lien-fleche" href="/resultats/">{{ i.lien }} →</a></p>{% endif %}
+      </div>
+    </section>
+    {%- endif %}
+
+    <section class="section-prog" id="programmation">
+      <div class="org-head"><h2 class="bloc-titre">{{ c.rencontres.titre | typo | safe }}</h2></div>
+      {{ b.programmation(donnees.rencontres) }}
+      {{ b.sans_date(donnees.discussion_sans_date) }}
+      <p class="bloc-suite"><a class="lien-fleche" href="/rencontres/">{{ c.rencontres.lien }} →</a></p>
+    </section>
+
+    <section class="bloc bloc-appels">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">{{ c.appels.titre | typo | safe }}</h2>
+        <div class="appels">
+          {%- for a in c.appels.liste %}
+          <div class="appel">
+            <p class="appel-pour">{{ a.pour }}</p>
+            <h3 class="appel-titre">{{ a.titre | typo | safe }}</h3>
+            <p class="appel-texte">{{ a.texte | typo | safe }}</p>
+            <a class="btn" href="{{ a.lien }}">{{ a.bouton }}</a>
+          </div>
+          {%- endfor %}
+        </div>
+      </div>
+    </section>
+
+    {%- if donnees.partenaires.length %}
+    <section class="bloc bloc-logos">
+      <div class="wrap-large">
+        <h2 class="bloc-titre petit">{{ c.partenaires.titre | typo | safe }}</h2>
+        <ul class="logos-bande">
+          {%- for p in donnees.partenaires %}<li>{% if p.lien %}<a href="{{ p.lien }}" target="_blank" rel="noopener">{% endif %}<img src="{{ p.logo }}" alt="{{ p.nom }}" loading="lazy" />{% if p.lien %}</a>{% endif %}</li>{% endfor %}
+        </ul>
+        <p class="bloc-suite"><a class="lien-fleche" href="/qui-sommes-nous/">{{ c.partenaires.lien }} →</a></p>
+      </div>
+    </section>
+    {%- endif %}

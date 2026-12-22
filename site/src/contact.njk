@@ -1,0 +1,43 @@
+---
+permalink: /contact/
+layout: base.njk
+classe: page-contact
+sans_bandeau: true
+scripts: [contact]
+eleventyComputed:
+  titre_onglet: "{{ contenu.contact.titre_onglet }}"
+  description: "{{ contenu.contact.description }}"
+---
+{%- set c = contenu.contact -%}
+    <section class="contact" id="contact">
+      <div class="contact-inner">
+        <div class="contact-aside">
+          <p class="contact-hook">{{ c.accroche | typo | safe }}</p>
+          <h1 class="contact-title">{{ c.titre | typo | safe }}</h1>
+          <p class="contact-lede">{{ c.texte | typo | safe }}</p>
+          <div class="phone-hang"><img width="251" height="300" loading="lazy" decoding="async" src="/assets/Phone.webp" alt="" /></div>
+        </div>
+        <form class="contact-form" id="contact-form" novalidate data-merci="{{ c.merci }}">
+          <div class="field">
+            <label for="profil">{{ c.profil_question }}</label>
+            <select id="profil" name="profil">
+              {%- for p in c.profils %}<option value="{{ p.valeur }}">{{ p.libelle }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="name">Nom <span class="req">*</span></label>
+            <input type="text" id="name" name="name" autocomplete="name" placeholder="Votre nom" required />
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="vous@exemple.fr" required />
+          </div>
+          <div class="field">
+            <label for="message">Message <span class="req">*</span></label>
+            <textarea id="message" name="message" placeholder="Dites-nous tout…" required></textarea>
+          </div>
+          <button type="submit" class="submit" id="submit-btn">Envoyer</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>

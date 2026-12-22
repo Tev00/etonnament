@@ -1,0 +1,71 @@
+---
+permalink: /le-format/
+layout: base.njk
+classe: page-format
+scripts: [sable, deroule]
+eleventyComputed:
+  titre_onglet: "{{ contenu.format.titre_onglet }}"
+  description: "{{ contenu.format.description }}"
+---
+{%- import "blocs.njk" as b -%}
+{%- set c = contenu.format -%}
+{%- set thermo = contenu.accueil.impact.thermometre if contenu.accueil.impact else null -%}
+{%- set etapes = c.etapes | concat_fin(c.fin) -%}
+
+{#- Une illustration, selon son type -#}
+{%- macro illustration(il, n) -%}
+  {%- if il.type == 'photo' %}
+  <div class="illus-photo"><img src="/{{ il.src | replace(r/^\//, '') }}" alt="{{ il.legende }}" loading="lazy" /></div>
+  {%- elif il.type == 'quiz' %}
+  <div class="illus-tel">{{ b.telephone(il.ecran, il.legende, 'quiz', il) }}</div>
+  {%- elif il.type == 'vote' %}{% set p = donnees.propositions | par_id(il.proposition) %}
+  <div class="illus-vote">
+    <div class="illus-vote-tel">{{ b.telephone(il.ecran, il.legende, 'vote', p) }}</div>
+    {%- if p %}<div class="grand-ecran">{{ b.proposition(p, true, false) }}</div>{% endif %}
+  </div>
+  {%- elif il.type == 'resultat' %}{% set p = donnees.propositions | par_id(il.proposition) %}
+  {%- if p %}<div class="grand-ecran">{{ b.proposition(p, true, false) }}</div>{% endif %}
+  {%- elif il.type == 'thermometre' and thermo %}
+  {{ b.thermometre(thermo) }}
+  {%- endif %}
+  {%- if il.type == 'vote' or il.type == 'resultat' %}{{ b.legende() }}{% endif %}
+  {%- if il.legende %}<figcaption>{{ il.legende | typo | safe }}</figcaption>{% endif %}
+{%- endmacro -%}
+
+    <section class="deroule" aria-labelledby="deroule-titre">
+      <div class="deroule-grille">
+        <div class="deroule-gauche">
+          <p class="deroule-surtitre">{{ c.surtitre | typo | safe }}</p>
+          <h1 class="deroule-titre" id="deroule-titre">{{ c.titre | typo | replace("?", "<span>?</span>") | safe }}</h1>
+          <p class="deroule-sous">{{ c.sous_titre | typo | safe }}</p>
+          {%- if c.consigne %}<p class="deroule-consigne">{{ c.consigne | typo | safe }}</p>{% endif %}
+          <ol class="bandes">
+            {%- for e in etapes %}
+            <li class="bande-li{% if e.est_fin %} est-fin{% endif %}">
+              <button type="button" class="bande{% if e.est_fin %} bande-fin{% endif %}{% if loop.first %} is-on{% endif %}" id="bande-{{ loop.index }}" aria-controls="illus-{{ loop.index }}" aria-expanded="{{ 'true' if loop.first else 'false' }}">
+                <span class="bande-num{% if not e.est_fin %} c-{{ e.couleur or 'terre' }}{% endif %}" aria-hidden="true">{{ '★' if e.est_fin else loop.index }}</span>
+                <span class="bande-corps">
+                  <span class="bande-titre">{{ e.titre | typo | safe }}</span>
+                  <span class="bande-texte">{{ e.texte | typo | safe }}</span>
+                </span>
+                {%- if e.etiquette %}<span class="bande-tag{% if 'politique' in e.etiquette %} t-terre{% endif %}">{{ e.etiquette }}</span>{% endif %}
+              </button>
+            </li>
+            {%- endfor %}
+          </ol>
+        </div>
+        <div class="deroule-droite">
+          {%- if c.accroche %}<p class="deroule-accroche" aria-hidden="true">{{ c.accroche | typo | safe }}</p>{% endif %}
+          <div class="scene" id="scene">
+            {%- for e in etapes %}{% if e.illustration %}
+            <figure class="illus illus-{{ e.illustration.type }}-f" id="illus-{{ loop.index }}" role="region" aria-labelledby="bande-{{ loop.index }}"{% if not loop.first %} hidden{% endif %}>
+              {{ illustration(e.illustration, loop.index) }}
+            </figure>
+            {%- endif %}{% endfor %}
+          </div>
+          {%- if c.etiquettes %}
+          <ul class="deroule-etiquettes" aria-hidden="true">{% for t in c.etiquettes %}<li class="et-{{ loop.index0 % 3 }}">{{ t | typo | safe }}</li>{% endfor %}</ul>
+          {%- endif %}
+        </div>
+      </div>
+    </section>

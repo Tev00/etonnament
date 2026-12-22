@@ -131,8 +131,45 @@
   "logos": []
  },
  "2026-12-15-lille": {
-  "sig": "e3cd2d3098349c6bb9bac3bde4fd63371976e1ea",
-  "media": [],
+  "sig": "9183d06dc1872d035bd78614e4964f43134eaa4b",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/events/2026-12-15-lille/01.mp4",
+    "w": 720,
+    "h": 1280
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-15-lille/02.jpg",
+    "w": 1400,
+    "h": 1050
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-15-lille/03.jpg",
+    "w": 1400,
+    "h": 1050
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-15-lille/04.jpg",
+    "w": 1400,
+    "h": 1054
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-15-lille/05.jpg",
+    "w": 360,
+    "h": 640
+   },
+   {
+    "type": "image",
+    "src": "assets/events/2026-12-15-lille/06.jpg",
+    "w": 360,
+    "h": 640
+   }
+  ],
   "logos": [
    {
     "src": "assets/events/2026-12-15-lille/partner.png",

@@ -1,0 +1,4 @@
+{
+  "_lisez_moi": "Lien du classeur Google Sheet du site, au format export .xlsx. Vide = le site utilise les fichiers de donnees/initiales/.",
+  "classeur_xlsx": ""
+}

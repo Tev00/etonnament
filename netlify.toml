@@ -2,9 +2,20 @@
 #
 # L'app événementielle vit dans app/ et part sur Scaleway
 # (app.etonnamment.fr) via deploy-app.sh. Netlify ne la voit jamais.
+#
+# Depuis déc. 2026 le site est construit par Eleventy (site/package.json) :
+# textes dans site/contenu/, données lues dans le Google Sheet indiqué par
+# site/donnees/source.json. Si le Sheet est injoignable ou mal formé, la
+# construction échoue et Netlify garde la version précédente en ligne.
+# Mode d'emploi : site/LISEZMOI.md.
 
 [build]
-  publish = "site"
+  base = "site"
+  command = "npm run build"
+  publish = "_site"
+
+[build.environment]
+  NODE_VERSION = "22"
 
 [[headers]]
   for = "/*"

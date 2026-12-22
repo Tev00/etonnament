@@ -1,0 +1,83 @@
+---
+permalink: /qui-sommes-nous/
+layout: base.njk
+classe: page-qui
+eleventyComputed:
+  titre_onglet: "{{ contenu.qui_sommes_nous.titre_onglet }}"
+  description: "{{ contenu.qui_sommes_nous.description }}"
+---
+{%- set c = contenu.qui_sommes_nous -%}
+{#- Emplacements des cadres (dessinés à la main) : les organisations prennent les grands, l'équipe les petits. -#}
+{%- set grands = [
+  { pos: 'left:3%; top:4%; z-index:3; --r:-5deg', cap: '' },
+  { pos: 'left:39%; top:0%; z-index:4; --r:3deg', cap: '' },
+  { pos: 'left:70%; top:6%; z-index:3; --r:6deg', cap: ' cap-r' }
+] -%}
+{%- set petits = [
+  { pos: 'left:16%; top:47%; z-index:5; --r:4deg', cap: '' },
+  { pos: 'left:2%; top:56%; z-index:4; --r:-8deg', cap: '' },
+  { pos: 'left:33%; top:41%; z-index:6; --r:-4deg', cap: '' },
+  { pos: 'left:52%; top:45%; z-index:5; --r:5deg', cap: ' cap-r' },
+  { pos: 'left:77%; top:52%; z-index:2; --r:-3deg', cap: ' cap-r' }
+] -%}
+    <header class="page-tete wrap-large">
+      <h1 class="page-titre">{{ c.titre | typo | safe }}</h1>
+      {%- if c.chapo %}<p class="page-chapo">{{ c.chapo | typo | safe }}</p>{% endif %}
+      {%- if c.corps %}<div class="prose">{{ c.corps | md | safe }}</div>{% endif %}
+    </header>
+
+    <section class="section-org" id="organisations">
+      <div class="org-head"><h2>{{ c.organisations_titre | typo | safe }}</h2></div>
+      <div class="org-cluster">
+        {%- for o in donnees.organisations | limite(3) %}{% set s = grands[loop.index0] %}
+        <div class="org-item big{{ s.cap }}" style="{{ s.pos }}"{% if o.lien %} data-href="{{ o.lien }}"{% endif %}>
+          <img loading="lazy" decoding="async" src="{{ o.image }}" alt="{{ o.nom }}" />
+          <div class="org-caption">
+            <p class="org-name">{{ o.nom }}</p>
+            {%- if o.description %}<p>{{ o.description | typo | safe }}</p>{% endif %}
+            {%- if o.lien %}<a class="org-link" href="{{ o.lien }}" target="_blank" rel="noopener">Voir le site ↗</a>{% endif %}
+          </div>
+        </div>
+        {%- endfor %}
+        {%- for o in donnees.equipe | limite(5) %}{% set s = petits[loop.index0] %}
+        <div class="org-item small{{ s.cap }}" style="{{ s.pos }}"{% if o.lien %} data-href="{{ o.lien }}"{% endif %}>
+          <img loading="lazy" decoding="async" src="{{ o.photo }}" alt="{{ o.nom }}" />
+          <div class="org-caption">
+            <p class="org-name">{{ o.nom }}</p>
+            {%- if o.role %}<p>{{ o.role | typo | safe }}</p>{% endif %}
+            {%- if o.lien %}<a class="org-link" href="{{ o.lien }}" target="_blank" rel="noopener">{% if 'linkedin' in o.lien %}Voir le profil LinkedIn{% else %}Voir le site{% endif %} ↗</a>{% endif %}
+          </div>
+        </div>
+        {%- endfor %}
+      </div>
+      {%- if donnees.organisations.length > 3 or donnees.equipe.length > 5 %}
+      <ul class="org-suite wrap-large">
+        {%- for o in donnees.organisations %}{% if loop.index > 3 %}<li><strong>{{ o.nom }}</strong>{% if o.description %} — {{ o.description | typo | safe }}{% endif %}</li>{% endif %}{% endfor %}
+        {%- for o in donnees.equipe %}{% if loop.index > 5 %}<li><strong>{{ o.nom }}</strong>{% if o.role %} — {{ o.role }}{% endif %}</li>{% endif %}{% endfor %}
+      </ul>
+      {%- endif %}
+    </section>
+
+    {%- if donnees.partenaires.length %}
+    <section class="section-partners" id="partenaires">
+      <div class="org-head"><h2>{{ c.partenaires_titre | typo | safe }}</h2></div>
+      <div class="partners-frame{% if donnees.partenaires.length > 8 %} is-many{% endif %}">
+        <ul class="partners-logos">
+          {%- for p in donnees.partenaires %}<li>{% if p.lien %}<a href="{{ p.lien }}" target="_blank" rel="noopener">{% endif %}<img src="{{ p.logo }}" alt="{{ p.nom }}" loading="lazy" />{% if p.lien %}</a>{% endif %}</li>{% endfor %}
+        </ul>
+        <img width="1100" height="831" loading="lazy" decoding="async" src="/assets/partners/cadre.webp" alt="" />
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if c.rejoindre %}
+    <section class="bloc">
+      <div class="wrap">
+        <div class="encart">
+          <h2 class="bloc-titre petit">{{ c.rejoindre.titre | typo | safe }}</h2>
+          <p>{{ c.rejoindre.texte | typo | safe }}</p>
+          <a class="btn" href="{{ c.rejoindre.lien }}">{{ c.rejoindre.bouton }}</a>
+        </div>
+      </div>
+    </section>
+    {%- endif %}

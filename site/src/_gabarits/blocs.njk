@@ -1,0 +1,173 @@
+{#- Blocs réutilisables. Import : {% import "blocs.njk" as b %} -#}
+
+{#- Un rendez-vous sur la frise (même balisage que l'ancienne page, lu par js/programmation.js) -#}
+{% macro rdv(r) -%}
+<div class="tl-event{% if r.discussion %} is-discussion{% endif %}" data-date="{{ r.date }}"{% if r.discussion %} data-statut="discussion"{% endif %} data-city="{{ r.ville }}" data-id="{{ r.id }}" data-page="{{ r.url }}"
+  {%- if r.lat and r.lon %} data-lat="{{ r.lat }}" data-lon="{{ r.lon }}"{% endif %}
+  {%- if r.heure %} data-heure="{{ r.heure }}"{% endif %}{% if r.lieu %} data-lieu="{{ r.lieu }}"{% endif %}
+  {%- if r.logos.length %} data-logo="{{ r.logos | join('|') }}"{% endif %}{% if r.partenaire %} data-partner="{{ r.partenaire }}"{% endif %} style="--l:0%; --top:5%; --w:1.4%; --h:20%">
+  <button class="tl-hit" type="button" aria-label="Rendez-vous {% if r.discussion %}en discussion, {% endif %}{{ r.date_fr }}, {{ r.ville }}"></button><span class="tl-dot" aria-hidden="true"></span>
+  <div class="tl-card" role="dialog" aria-label="{{ r.date_fr }}"><div class="tl-date">{{ r.date_fr }}</div>
+    {%- if r.media.length %}<div class="tl-carousel"><div class="tl-track">
+      {%- for m in r.media %}{% if m.type == 'video' %}<video src="{{ m.src }}" data-w="{{ m.w }}" data-h="{{ m.h }}" preload="none"></video>{% else %}<img src="{{ m.src }}" data-w="{{ m.w }}" data-h="{{ m.h }}" alt="" loading="lazy" />{% endif %}{% endfor -%}
+    </div></div>{% endif %}
+    <div class="tl-text"><p><strong>{{ r.titre }}</strong></p>{% if r.description %}<p>{{ r.description | typo | safe }}</p>{% endif %}</div>
+    {%- if r.lien_inscription and not r.passee %}<a class="tl-more" href="{{ r.lien_inscription }}" target="_blank" rel="noopener">{{ r.texte_bouton }}</a>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{#- La frise + la carte (ancienne section « Programmation ») -#}
+{% macro programmation(rencontres) -%}
+<p class="tl-hint"><span class="hint-mouse">↔ Faites glisser pour parcourir la manifestation · cliquez sur un rendez-vous</span><span class="hint-touch">↔ Faites défiler la manifestation · touchez un rendez-vous</span></p>
+<div class="prog-layout">
+  <div class="ev-nav" id="ev-nav"></div>
+  <div class="tl-scroll">
+    <div class="tl-stage">
+      <img width="2048" height="123" class="tl-img" src="/assets/Timeline.webp" alt="Une longue manifestation illustrée : de nombreuses personnes marchent de la gauche vers la droite en brandissant des pancartes vierges" />
+      {% for r in rencontres %}{{ rdv(r) }}{% endfor %}
+    </div>
+  </div>
+  <div class="prog-board">
+    <div class="ev-map" id="ev-map">
+      {% include "carte.njk" %}
+    </div>
+    <div class="ev-panel" id="ev-panel" aria-live="polite"></div>
+  </div>
+</div>
+{%- endmacro %}
+
+{#- Villes en discussion sans date (sous la frise et sur la page Rencontres) -#}
+{% macro sans_date(liste) -%}
+{%- if liste.length %}<p class="sans-date"><span>Aussi en discussion, date à définir :</span> {% for r in liste %}{{ r.ville }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{%- endmacro %}
+
+{#- Grille de chiffres -#}
+{% macro chiffres(liste, classe='') -%}
+{%- if liste.length %}
+<dl class="chiffres {{ classe }}">
+  {%- for c in liste %}
+  <div class="chiffre">
+    <dt class="chiffre-valeur">{{ c.valeur | valeur | safe }}</dt>
+    <dd class="chiffre-libelle">{{ c.libelle | typo | safe }}{% if c.detail %}<small>{{ c.detail | typo | safe }}</small>{% endif %}</dd>
+  </div>
+  {%- endfor %}
+</dl>
+{%- endif %}
+{%- endmacro %}
+
+{#- Légende des cinq niveaux de vote -#}
+{% macro legende(texte='') -%}
+<ul class="vote-legende" aria-label="Légende">
+  <li><i class="v0"></i>pas du tout d’accord</li><li><i class="v1"></i>plutôt pas d’accord</li><li><i class="v2"></i>motus</li><li><i class="v3"></i>plutôt d’accord</li><li><i class="v4"></i>tout à fait d’accord</li>
+  {%- if texte %}<li class="vote-legende-note">{{ texte | typo | safe }}</li>{% endif %}
+</ul>
+{%- endmacro %}
+
+{#- Une proposition votée, en sable -#}
+{% macro proposition(p, avec_rencontre=true, grand=false) -%}
+<article class="prop{% if grand %} prop-grand{% endif %}">
+  {%- if avec_rencontre %}<p class="prop-meta"><a href="{{ p.rencontre.url }}">{{ p.rencontre.ville }} · {{ p.rencontre.date_fr }}</a>{% if p.sous_theme %} · {{ p.sous_theme }}{% endif %}</p>
+  {%- elif p.sous_theme %}<p class="prop-meta">{{ p.sous_theme }}</p>{% endif %}
+  <h3 class="prop-texte">{{ p.texte | typo | safe }}</h3>
+  {#- Les colonnes de sable sont mises à l'échelle (40 poignées en tout) : seul le pourcentage se lit. -#}
+  <canvas class="sable" data-votes="{{ p.poignees | join(',') }}" data-cle="{{ p.id }}" role="img"
+    aria-label="{{ p.pcts[0] }} % pas du tout d’accord, {{ p.pcts[1] }} % plutôt pas d’accord, {{ p.pcts[2] }} % motus, {{ p.pcts[3] }} % plutôt d’accord, {{ p.pcts[4] }} % tout à fait d’accord"></canvas>
+  <ol class="prop-compte" aria-hidden="true">{% for n in p.pcts %}<li class="v{{ loop.index0 }}">{{ n }}<small>&#8239;%</small></li>{% endfor %}</ol>
+  <p class="prop-bilan"><strong>{{ p.accord_pct }} % d’accord</strong> · {{ p.desaccord_pct }} % pas d’accord</p>
+</article>
+{%- endmacro %}
+
+{#- Carte d'une rencontre (listes) -#}
+{% macro carte_rencontre(r) -%}
+{%- set balise = 'div' if r.discussion else 'a' -%}
+<{{ balise }} class="rcarte{% if r.passee %} is-past{% endif %}{% if r.discussion %} is-discussion{% endif %}"{% if not r.discussion %} href="{{ r.url }}"{% endif %}>
+  {%- set photo = r.couverture %}
+  {%- if photo %}<span class="rcarte-photo"><img src="{{ photo.src }}" alt="" loading="lazy" width="{{ photo.w }}" height="{{ photo.h }}" /></span>{% endif %}
+  <span class="rcarte-corps">
+    <span class="rcarte-date">{{ r.date_fr }}{% if r.heure %} · {{ r.heure }}{% endif %}</span>
+    <span class="rcarte-ville">{{ r.ville }}</span>
+    {%- if r.titre != r.ville %}<span class="rcarte-titre">{{ r.titre | typo | safe }}</span>{% endif %}
+    {%- if r.passee and r.propositions.length %}<span class="rcarte-info">{{ r.propositions.length }} proposition{% if r.propositions.length > 1 %}s{% endif %} votée{% if r.propositions.length > 1 %}s{% endif %}</span>{% endif %}
+    {%- if r.discussion %}<span class="rcarte-statut">En discussion</span>
+    {%- else %}<span class="rcarte-lien">{% if r.passee %}Voir la soirée{% else %}En savoir plus{% endif %} →</span>{% endif %}
+  </span>
+</{{ balise }}>
+{%- endmacro %}
+
+{#- Cartes de mesures (accueil, résultats) : valeur, texte, pastilles facultatives, détail -#}
+{% macro preuves(liste) -%}
+<div class="preuves">
+  {%- for p in liste %}
+  <div class="preuve">
+    <p class="preuve-valeur">{{ p.valeur | typo | safe }}</p>
+    <p class="preuve-texte">{{ p.texte | typo | safe }}</p>
+    {%- if p.sur %}
+    <p class="pastilles" role="img" aria-label="{{ p.oui }} sur {{ p.sur }}">{% for n in range(0, p.sur) %}<span{% if n < p.oui %} class="on"{% endif %}></span>{% endfor %}</p>
+    {%- endif %}
+    {%- if p.detail %}<p class="preuve-detail">{{ p.detail | typo | safe }}</p>{% endif %}
+  </div>
+  {%- endfor %}
+</div>
+{%- endmacro %}
+
+{#- Thermomètre avant / après : deux courbes de Gauss (réglées dans contenu/accueil.md, impact.thermometre) -#}
+{% macro thermometre(t) -%}
+{%- set k = t | courbes -%}
+{%- set av = t.avant.moyenne -%}{%- set ap = t.apres.moyenne -%}{%- set ecart = (ap - av) | round -%}
+<figure class="thermo" data-reveal style="--x-avant:{{ av }}%; --x-apres:{{ ap }}%">
+  <figcaption class="thermo-question">« {{ t.question | typo | safe }} »</figcaption>
+  <div class="thermo-gain"><span class="thermo-delta">{{ "+" if ecart >= 0 }}{{ ecart }}</span><span class="thermo-unite">{{ t.unite | typo | safe }}</span></div>
+  <div class="courbes" role="img" aria-label="{{ t.avant_libelle }} : moyenne {{ av | nombre_fr }} sur 100. {{ t.apres_libelle }} : moyenne {{ ap | nombre_fr }} sur 100.">
+    <svg viewBox="0 0 {{ k.L }} {{ k.H }}" preserveAspectRatio="none" aria-hidden="true">
+      <g class="courbe courbe-avant">
+        <path class="courbe-aire" d="{{ k.avant.aire }}" />
+        <path class="courbe-ligne" d="{{ k.avant.ligne }}" />
+        <line class="courbe-moy" x1="{{ k.avant.x }}" x2="{{ k.avant.x }}" y1="{{ k.H }}" y2="0" />
+      </g>
+      <g class="courbe courbe-apres" style="--dx:{{ k.avant.x - k.apres.x }}px">
+        <path class="courbe-aire" d="{{ k.apres.aire }}" />
+        <path class="courbe-ligne" d="{{ k.apres.ligne }}" />
+        <line class="courbe-moy" x1="{{ k.apres.x }}" x2="{{ k.apres.x }}" y1="{{ k.H }}" y2="0" />
+      </g>
+      <line class="courbes-axe" x1="0" x2="{{ k.L }}" y1="{{ k.H }}" y2="{{ k.H }}" />
+    </svg>
+    <span class="courbe-etq etq-avant">{{ t.avant_libelle | typo | safe }}<b>{{ av | nombre_fr }}</b><small>{{ t.avant.reponses }} {{ t.unite_reponses or "réponses" }}</small></span>
+    <span class="courbe-etq etq-apres">{{ t.apres_libelle | typo | safe }}<b>{{ ap | nombre_fr }}</b><small>{{ t.apres.reponses }} {{ t.unite_reponses or "réponses" }}</small></span>
+  </div>
+  <div class="thermo-echelle" aria-hidden="true"><span>0 · {{ t.froid }}</span><span>50</span><span>{{ t.chaud }} · 100</span></div>
+  {%- if t.source %}<p class="thermo-source">{{ t.source | typo | safe }}</p>{% endif %}
+</figure>
+{%- endmacro %}
+
+{#- Téléphone : capture d'écran si « ecran » est rempli, sinon maquette de l'app -#}
+{% macro telephone(ecran, alt, mode, contenu) -%}
+<div class="tel">
+  <div class="tel-ecran">
+    {%- if ecran %}
+    <img src="/{{ ecran | replace(r/^\//, '') }}" alt="{{ alt }}" loading="lazy" />
+    {%- elif mode == 'quiz' %}
+    <div class="tel-maquette">
+      <p class="tel-haut"><span>Pol’ quiz</span><span>2 / 3</span></p>
+      <p class="tel-cat">{{ contenu.categorie | typo | safe }}</p>
+      <p class="tel-question">{{ contenu.question | typo | safe }}</p>
+      <div class="tel-choix">
+        {%- for r in contenu.reponses %}<span class="tel-rep{% if loop.index == contenu.choisie %} on{% endif %}">{{ r | typo | safe }}</span>{% endfor %}
+      </div>
+      <p class="tel-passer">Réponse de la tablée enregistrée</p>
+    </div>
+    {%- else %}
+    <div class="tel-maquette">
+      <p class="tel-haut"><span>Vote</span><span>3 / 8</span></p>
+      <p class="tel-carte">{{ (contenu.texte if contenu else "Une proposition écrite par une tablée") | typo | safe }}</p>
+      <div class="tel-boutons">
+        {%- for l in ["Pas du tout d’accord", "Plutôt pas d’accord", "Motus", "Plutôt d’accord", "Tout à fait d’accord"] %}
+        <span class="tel-bt{% if loop.index0 == 3 %} on{% endif %}"><img src="/assets/format/vote-{{ loop.index0 }}.png" alt="" width="30" height="30" />{{ l }}</span>
+        {%- endfor %}
+      </div>
+      <p class="tel-passer">Passer</p>
+    </div>
+    {%- endif %}
+  </div>
+</div>
+{%- endmacro %}

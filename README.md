@@ -16,8 +16,12 @@ Elles ne se parlent pas et ne tombent pas ensemble — c'est voulu. Voir
 
 ```
 .
-├── site/                  → Netlify  (etonnamment.fr)
-│   ├── index.html
+├── site/                  → Netlify  (etonnamment.fr), construit par Eleventy
+│   ├── LISEZMOI.md        où modifier textes et données
+│   ├── contenu/           textes des pages (Markdown)
+│   ├── donnees/           CSV de départ ; les données vivent dans un Google Sheet
+│   ├── src/ css/ js/      gabarits et mise en page
+│   ├── outils/            vérification, export d'une soirée, script du Sheet
 │   └── assets/
 ├── app/                   → Scaleway (app.etonnamment.fr/app/)
 │   ├── index.html         page d'attente (à remplacer par l'app)
@@ -33,15 +37,18 @@ Elles ne se parlent pas et ne tombent pas ensemble — c'est voulu. Voir
 ├── deploy-app.sh          app/ → app.etonnamment.fr/app/ (Caddy, statique)
 ├── deploy-hooks.sh        server/pb_hooks/ → PocketBase (redémarre le service)
 ├── deploy-prompts.sh      server/pb_hooks/prompts/ seul (pas de redémarrage)
-└── netlify.toml           publish = "site"
+└── netlify.toml           base = "site", npm run build → _site
 ```
 
 ---
 
 ## Déployer
 
-**Le site** — `git push`. Netlify construit depuis `site/` (voir
-`netlify.toml`). Rollback en un clic dans l'interface Netlify.
+**Le site** — `git push` pour les textes et la mise en page ; les données
+se publient seules depuis le Google Sheet. Netlify lance `npm run build`
+dans `site/` (voir `netlify.toml`). Le `package.json` ne concerne que le
+site : l'app reste sans dépendances. Rollback en un clic dans l'interface
+Netlify. Détails : `site/LISEZMOI.md`.
 
 **L'app** :
 

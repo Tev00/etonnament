@@ -1,0 +1,67 @@
+---
+pagination:
+  data: donnees.calees
+  size: 1
+  alias: r
+permalink: "/rencontres/{{ r.id }}/"
+layout: base.njk
+classe: page-rencontre
+scripts: [sable]
+eleventyComputed:
+  titre_onglet: "{{ r.titre }} — {{ r.ville }}, {{ r.date_fr }} — Étonnamment d'accord"
+  og_image: "{{ r.couverture.src if r.couverture else '' }}"
+  description: "{{ r.description or ('Soirée Étonnamment d’accord à ' + r.ville + ', le ' + r.date_fr + '.') }}"
+---
+{%- import "blocs.njk" as b -%}
+{%- set recit = contenu.rencontres_recits[r.id] -%}
+{%- set i = donnees.calees.indexOf(r) -%}
+    <header class="page-tete wrap-large">
+      <p class="page-sur"><a href="/rencontres/">Les rencontres</a> · {% if r.passee %}soirée passée{% else %}à venir{% endif %}</p>
+      <h1 class="page-titre">{{ r.titre | typo | safe }}</h1>
+      {%- set chapo = recit.chapo if recit and recit.chapo else r.description %}
+      {%- if chapo %}<p class="page-chapo">{{ chapo | typo | safe }}</p>{% endif %}
+      <dl class="faits">
+        <div><dt>Date</dt><dd>{{ r.date_fr }}{% if r.heure %} · {{ r.heure }}{% endif %}</dd></div>
+        <div><dt>Ville</dt><dd>{{ r.ville }}{% if r.lieu %} · {{ r.lieu }}{% endif %}</dd></div>
+        {%- if r.theme %}<div><dt>Thème</dt><dd>{{ r.theme }}</dd></div>{% endif %}
+        {%- if r.partenaire %}<div><dt>Avec</dt><dd>{{ r.partenaire }}</dd></div>{% endif %}
+      </dl>
+      {%- if not r.passee and r.lien_inscription %}<p><a class="btn" href="{{ r.lien_inscription }}" target="_blank" rel="noopener">{{ r.texte_bouton }} →</a></p>{% endif %}
+      {%- if r.logos.length and not r.passee %}<p class="logos-ligne">{% for l in r.logos %}<img src="{{ l }}" alt="{{ r.partenaire or 'Partenaire' }}" />{% endfor %}</p>{% endif %}
+    </header>
+
+    {%- if recit and recit.corps %}
+    <section class="bloc"><div class="wrap prose">{{ recit.corps | md | safe }}</div></section>
+    {%- endif %}
+
+    {%- if r.chiffres.length %}
+    <section class="bloc"><div class="wrap-large">{{ b.chiffres(r.chiffres) }}</div></section>
+    {%- endif %}
+
+    {%- if r.propositions.length %}
+    <section class="bloc">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">Les propositions votées</h2>
+        {{ b.legende(contenu.resultats.legende) }}
+        <div class="props">{% for p in r.propositions %}{{ b.proposition(p, false) }}{% endfor %}</div>
+      </div>
+    </section>
+    {%- endif %}
+
+    {%- if r.media.length %}
+    <section class="bloc">
+      <div class="wrap-large">
+        <h2 class="bloc-titre">En images</h2>
+        <div class="galerie">
+          {%- for m in r.media %}
+          <figure>{% if m.type == 'video' %}<video src="{{ m.src }}#t=0.1" controls preload="metadata" playsinline width="{{ m.w }}" height="{{ m.h }}"></video>{% else %}<img src="{{ m.src }}" alt="Soirée à {{ r.ville }}" loading="lazy" width="{{ m.w }}" height="{{ m.h }}" />{% endif %}</figure>
+          {%- endfor %}
+        </div>
+      </div>
+    </section>
+    {%- endif %}
+
+    <nav class="soirees-nav wrap-large" aria-label="Autres soirées">
+      {%- if i > 0 %}{% set p = donnees.calees[i - 1] %}<a href="{{ p.url }}">← {{ p.ville }}, {{ p.date_fr }}</a>{% else %}<span></span>{% endif %}
+      {%- if i < donnees.calees.length - 1 %}{% set n = donnees.calees[i + 1] %}<a href="{{ n.url }}">{{ n.ville }}, {{ n.date_fr }} →</a>{% endif %}
+    </nav>
